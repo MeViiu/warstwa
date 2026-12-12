@@ -142,4 +142,17 @@ class InventoryIntegrationTest extends IntegrationTestBase {
         deleteAs(WAREHOUSE, MATERIALS + "/" + id).andExpect(status().isForbidden());
         getAs(WAREHOUSE, MATERIALS + "/trash").andExpect(status().isForbidden());
     }
+
+    @Test
+    void productsKeepUniqueSku() throws Exception {
+        Map<String, Object> product = Map.of("sku", "brl-logo", "name", "Brelok z logo", "price", 15,
+                "quantity", 12, "minQuantity", 10);
+
+        postAs(WAREHOUSE, "/api/v1/products", product)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sku").value("BRL-LOGO"))
+                .andExpect(jsonPath("$.availability").value("IN_STOCK"));
+        postAs(WAREHOUSE, "/api/v1/products", product).andExpect(status().isConflict());
+        getAs(SALES, "/api/v1/products").andExpect(status().isOk());
+    }
 }
