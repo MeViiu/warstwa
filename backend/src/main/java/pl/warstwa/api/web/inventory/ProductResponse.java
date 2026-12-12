@@ -1,7 +1,10 @@
 package pl.warstwa.api.web.inventory;
 
 import pl.warstwa.api.domain.inventory.Availability;
+import pl.warstwa.api.domain.inventory.FilamentMaterial;
 import pl.warstwa.api.domain.inventory.Product;
+import pl.warstwa.api.domain.inventory.ProductCategory;
+import pl.warstwa.api.domain.inventory.ShopListing;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -10,25 +13,42 @@ public record ProductResponse(
         Long id,
         String sku,
         String name,
+        String nameEn,
         BigDecimal price,
         BigDecimal quantity,
         BigDecimal minQuantity,
         boolean low,
         Availability availability,
         String location,
+        ProductCategory category,
+        String description,
+        String descriptionEn,
+        FilamentMaterial material,
+        String color,
+        boolean featured,
+        int leadTimeDays,
         Instant deletedAt) {
 
     public static ProductResponse from(Product product) {
+        ShopListing listing = product.shopListing();
         return new ProductResponse(
                 product.getId(),
                 product.getSku(),
                 product.getName(),
+                product.getNameEn(),
                 product.getPrice(),
                 product.getQuantity(),
                 product.getMinQuantity(),
                 product.isLow(),
                 product.availability(),
                 product.getLocation(),
+                listing.category(),
+                listing.description(),
+                listing.descriptionEn(),
+                listing.material(),
+                listing.color(),
+                listing.featured(),
+                listing.leadTimeDays(),
                 product.getDeletedAt());
     }
 }

@@ -5,7 +5,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.warstwa.api.application.inventory.ProductService;
 import pl.warstwa.api.domain.inventory.Availability;
+import pl.warstwa.api.domain.inventory.FilamentMaterial;
 import pl.warstwa.api.domain.inventory.Product;
+import pl.warstwa.api.domain.inventory.ProductCategory;
+import pl.warstwa.api.domain.inventory.ShopListing;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -32,16 +35,27 @@ public class PublicCatalogController {
                 .toList();
     }
 
-    public record PublicProductResponse(String sku, String name, BigDecimal price, Availability availability,
-                                        int inStock, Instant createdAt) {
+    public record PublicProductResponse(String sku, String name, String nameEn, BigDecimal price, Availability availability,
+                                        int inStock, ProductCategory category, String description, String descriptionEn,
+                                        FilamentMaterial material, String color, boolean featured, int leadTimeDays,
+                                        Instant createdAt) {
 
         static PublicProductResponse from(Product product) {
+            ShopListing listing = product.shopListing();
             return new PublicProductResponse(
                     product.getSku(),
                     product.getName(),
+                    product.getNameEn(),
                     product.getPrice(),
                     product.availability(),
                     product.getQuantity().intValue(),
+                    listing.category(),
+                    listing.description(),
+                    listing.descriptionEn(),
+                    listing.material(),
+                    listing.color(),
+                    listing.featured(),
+                    listing.leadTimeDays(),
                     product.getCreatedAt());
         }
     }

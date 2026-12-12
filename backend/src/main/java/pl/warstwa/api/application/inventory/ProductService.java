@@ -28,6 +28,8 @@ public class ProductService extends SoftDeleteCrudService<Product> {
         requireUniqueSku(command.sku());
         Product product = new Product(command.sku(), command.name(), command.price(),
                 command.quantity(), command.minQuantity(), command.location());
+        product.changeEnglishName(command.nameEn());
+        product.changeShopListing(command.listing());
         return repository.save(product);
     }
 
@@ -40,6 +42,8 @@ public class ProductService extends SoftDeleteCrudService<Product> {
         }
         product.changePrice(command.price());
         product.updateDetails(command.name(), command.minQuantity(), command.location());
+        product.changeEnglishName(command.nameEn());
+        product.changeShopListing(command.listing());
         return product;
     }
 
