@@ -1,0 +1,1240 @@
+<title>System sklepu Warstwa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: jedna kolumna dokumentu (max 1120px) z przyklejoną nawigacją; makiety w siatce telefonów + szerokie okna (sklep WWW, aplikacja desktopowa). Motyw: warstwy wydruku 3D. */
+:root{
+  --bg:#f3f4f7;
+  --surface:#ffffff;
+  --ink:#16192b;
+  --muted:#5b6078;
+  --line:#dcdfe8;
+  --accent:#e2550f;        /* pomarańcz filamentu */
+  --accent-soft:#fde8dc;
+  --cool:#2b4bd8;          /* niebieski PETG */
+  --cool-soft:#e2e8ff;
+  --ok:#1d8a52; --ok-soft:#dcf3e6;
+  --warn:#b7791f; --warn-soft:#fbf0d7;
+  --bad:#c53030; --bad-soft:#fde2e2;
+  --phone:#0f1120;
+  --cam:#0b0d18;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1120; --surface:#181b2e; --ink:#e9ebf5; --muted:#9aa0bd; --line:#2a2f4a;
+  --accent:#ff7a3d; --accent-soft:#3a2216; --cool:#7d95ff; --cool-soft:#1f2650;
+  --ok:#4cc488; --ok-soft:#14301f; --warn:#e3b04f; --warn-soft:#33280f; --bad:#f07070; --bad-soft:#3a1717;
+  --phone:#05060c; --cam:#05060c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1120; --surface:#181b2e; --ink:#e9ebf5; --muted:#9aa0bd; --line:#2a2f4a;
+  --accent:#ff7a3d; --accent-soft:#3a2216; --cool:#7d95ff; --cool-soft:#1f2650;
+  --ok:#4cc488; --ok-soft:#14301f; --warn:#e3b04f; --warn-soft:#33280f; --bad:#f07070; --bad-soft:#3a1717;
+  --phone:#05060c; --cam:#05060c; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.6rem,3.2vw,2.2rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+a{color:var(--cool)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--f-mono);font-size:.82em;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.top .brand{font-family:var(--f-display);font-weight:800;margin-right:12px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+nav.top a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 10px;border-radius:6px;white-space:nowrap}
+nav.top a:hover{background:var(--bg);color:var(--ink)}
+.logo{width:22px;height:22px;display:grid;gap:2px}
+.logo i{display:block;height:4px;border-radius:2px;background:var(--accent)}
+.logo i:nth-child(2){margin:0 3px;background:var(--cool)}
+.logo i:nth-child(3){margin:0 6px;background:var(--ink)}
+
+header.hero{padding-block:56px 40px}
+header.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+header.hero h1{font-size:clamp(2.2rem,5.2vw,3.5rem);font-weight:800;letter-spacing:-.02em;margin-top:10px}
+header.hero h1 em{font-style:normal;color:var(--accent)}
+header.hero p.lead{margin-top:18px;color:var(--muted);font-size:1.08rem;max-width:58ch}
+.layers{display:grid;gap:6px}
+.layer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.92rem}
+.layer b{font-weight:600}
+.layer .mono{font-size:.75rem;color:var(--muted);text-align:right}
+.layer:nth-child(1){margin-inline:30px}
+.layer:nth-child(2){margin-inline:20px}
+.layer:nth-child(3){margin-inline:10px}
+.layer.base{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.layer.base .mono{color:var(--bg);opacity:.75}
+
+section{padding-block:56px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:10px;margin-bottom:28px;max-width:72ch}
+.sec-head p{color:var(--muted)}
+
+.changes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.chg .mono{font-size:.72rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.chg b{display:block;margin:4px 0 6px;font-family:var(--f-display);font-size:1.05rem}
+.chg p{font-size:.9rem;color:var(--muted)}
+
+.props{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prop{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.prop.rec{border:2px solid var(--accent)}
+.prop .tag{align-self:flex-start;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--bg);color:var(--muted)}
+.prop.rec .tag{background:var(--accent);color:#fff}
+.prop p{font-size:.93rem;color:var(--muted)}
+.prop ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:4px}
+.prop .pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.84rem}
+.prop .pc div{min-width:0}
+.prop .pc strong{display:block;font-size:.72rem;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.prop .pc .plus strong{color:var(--ok)} .prop .pc .minus strong{color:var(--bad)}
+.prop .pc ul{padding-left:16px}
+
+.tbl-wrap{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.dots{letter-spacing:2px;color:var(--accent);font-family:var(--f-mono)}
+.dots s{text-decoration:none;color:var(--line)}
+
+/* architecture */
+.arch{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.zone{border:1px dashed var(--muted);border-radius:10px;padding:12px;display:grid;gap:8px}
+.zone.dmz{border-color:var(--accent)}
+.zone.lan{border-color:var(--cool)}
+.zone.iot{border-color:var(--ok)}
+.zone .zh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.82rem}
+.zone .zh b{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.zone.dmz .zh b{color:var(--accent)} .zone.lan .zh b{color:var(--cool)} .zone.iot .zh b{color:var(--ok)}
+.zone .zh span{color:var(--muted)}
+.row{display:grid;gap:8px}
+.c2{grid-template-columns:repeat(2,1fr)} .c3{grid-template-columns:repeat(3,1fr)} .c4{grid-template-columns:repeat(4,1fr)}
+.node{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.85rem;background:var(--bg);min-width:0}
+.node b{display:block;font-size:.92rem}
+.node span{color:var(--muted);font-size:.8rem}
+.node.client{border-color:var(--cool);background:var(--cool-soft)}
+.node.hot{border-color:var(--accent);background:var(--accent-soft)}
+.arrow{text-align:center;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.host{border:2px solid var(--ink);border-radius:12px;padding:12px;display:grid;gap:10px}
+.host > .zh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem}
+
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.mod h3{font-size:1rem;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod h3 .mono{font-size:.72rem;color:var(--muted);font-weight:400}
+.mod p{font-size:.9rem;color:var(--muted);margin-top:6px}
+.mod.new{border-color:var(--accent)}
+.newtag{font-family:var(--f-mono);font-size:.62rem;padding:1px 6px;border-radius:4px;background:var(--accent);color:#fff;letter-spacing:.06em}
+
+/* bambu flow */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:8px;align-items:stretch}
+.flow .node{display:grid;align-content:start;gap:4px}
+.flow .ar{display:grid;place-items:center;font-family:var(--f-mono);color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+pre.json{margin:0;background:var(--cam);color:#d7dbef;border-radius:12px;padding:16px;font-family:var(--f-mono);font-size:.78rem;line-height:1.55;overflow-x:auto;min-width:0}
+pre.json .k{color:#8fb0ff} pre.json .s{color:#ffb38a} pre.json .n{color:#7fe0aa} pre.json .c{color:#7d84a6}
+.facts{display:grid;gap:10px;min-width:0}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.9rem}
+.fact b{display:block}
+.fact span{color:var(--muted)}
+.fact.warn{border-color:var(--warn);background:var(--warn-soft)}
+.fact.warn b{color:var(--warn)}
+
+.sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.sbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.sbox h3{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sbox h3 .lvl{font-family:var(--f-mono);font-size:.68rem;padding:2px 7px;border-radius:4px;background:var(--bad-soft);color:var(--bad);letter-spacing:.06em}
+.sbox ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:6px}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--muted)} .part{color:var(--warn);font-weight:600}
+
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;justify-items:center}
+.ph-cap{text-align:center;margin-top:12px;font-size:.88rem;color:var(--muted);max-width:280px;margin-inline:auto}
+.ph-cap b{color:var(--ink);display:block}
+.phone{width:100%;max-width:290px;aspect-ratio:9/18.5;background:var(--phone);border-radius:38px;padding:10px;box-shadow:0 18px 40px -18px rgba(15,17,32,.45)}
+.screen{height:100%;border-radius:30px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;font-size:12px;line-height:1.4}
+.sbar{display:flex;justify-content:space-between;padding:10px 20px 4px;font-family:var(--f-mono);font-size:10px}
+.appbar{padding:6px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.appbar h4{margin:0;font-family:var(--f-display);font-size:17px;font-weight:800}
+.ic{width:28px;height:28px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:10px;font-family:var(--f-mono);flex:none}
+.scr-body{flex:1;overflow:hidden;padding:0 14px;display:flex;flex-direction:column;gap:9px}
+.tabbar{display:flex;justify-content:space-around;padding:10px 6px 14px;background:var(--surface);border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.tabbar span{display:grid;justify-items:center;gap:2px}
+.tabbar span::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--line)}
+.tabbar span.on{color:var(--accent);font-weight:600}
+.tabbar span.on::before{background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+.minikpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.minikpi .card small{color:var(--muted);display:block;font-size:10px}
+.minikpi .card b{font-family:var(--f-mono);font-size:16px;font-weight:500}
+.alert{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:8px 10px;font-size:11px}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert b{display:block}
+.alert span{color:var(--ink);opacity:.8}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li small{display:block;color:var(--muted);font-size:10px;font-family:var(--f-mono)}
+.st{font-family:var(--f-mono);font-size:9.5px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.st.run{background:var(--cool-soft);color:var(--cool)} .st.idle{background:var(--ok-soft);color:var(--ok)}
+.st.err{background:var(--bad-soft);color:var(--bad)} .st.low{background:var(--warn-soft);color:var(--warn)}
+.cam{aspect-ratio:16/10;border-radius:12px;background:var(--cam);position:relative;overflow:hidden;display:grid;place-items:center}
+.cam .live{position:absolute;top:8px;left:8px;font-family:var(--f-mono);font-size:9px;color:#fff;background:#c53030;padding:1px 6px;border-radius:3px}
+.cam .res{position:absolute;bottom:6px;right:8px;font-family:var(--f-mono);font-size:9px;color:#9aa0bd}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 4px)}
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.temps div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px;text-align:center}
+.temps small{display:block;color:var(--muted);font-size:9px}
+.temps b{font-family:var(--f-mono);font-size:11px;font-weight:500}
+.ams{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 4px;display:grid;justify-items:center;gap:3px;text-align:center}
+.slot.act{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.spoolv{width:24px;height:42px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.spoolv u{position:absolute;left:0;right:0;bottom:0;text-decoration:none}
+.slot small{font-size:9px;color:var(--muted);font-family:var(--f-mono)}
+.slot b{font-size:10px;font-family:var(--f-mono);font-weight:500}
+.cta{margin-top:auto;margin-bottom:14px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px;text-align:center;font-weight:600;display:flex;justify-content:space-between}
+.cta.acc{background:var(--accent);color:#fff}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg span{flex:1;text-align:center;padding:4px;border-radius:6px;font-size:10.5px}
+.seg span.on{background:var(--ink);color:var(--bg)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:3px}
+.bar u{display:block;height:100%;text-decoration:none}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;color:#fff;flex:none}
+.person{display:flex;gap:8px;align-items:center;min-width:0}
+
+/* wide windows */
+.win-wrap{overflow-x:auto;margin-top:36px;padding-bottom:6px}
+.win{min-width:980px;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;box-shadow:0 18px 40px -24px rgba(15,17,32,.4)}
+.chrome{display:flex;gap:6px;align-items:center;padding:9px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.chrome .url{margin-left:14px;font-family:var(--f-mono);font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+.chrome .ttl{margin-left:14px;font-size:12px;font-weight:600}
+/* shop */
+.shop{font-size:13px}
+.shop .hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line)}
+.shop .hdr .brand{font-family:var(--f-display);font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center}
+.shop .hdr nav{display:flex;gap:20px;color:var(--muted)}
+.shop .hdr .cart{display:flex;gap:10px;align-items:center}
+.shop .hero2{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:26px 28px;background:var(--accent-soft)}
+.shop .hero2 h5{margin:0;font-family:var(--f-display);font-size:30px;line-height:1.1}
+.shop .hero2 p{color:var(--muted);margin-top:8px}
+.shop .hero2 .btn{display:inline-block;margin-top:14px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600}
+.shop .hero2 .viz{display:grid;place-items:center}
+.shop .body{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:22px 28px}
+.shop .filters{display:grid;gap:14px;align-content:start;font-size:12px}
+.shop .filters b{font-size:11px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.shop .filters label{display:flex;gap:6px;align-items:center}
+.shop .filters .box{width:12px;height:12px;border:1px solid var(--muted);border-radius:3px}
+.shop .filters .box.on{background:var(--ink);border-color:var(--ink)}
+.prods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.prod{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.prod .img{aspect-ratio:1.1;background:var(--bg);display:grid;place-items:center}
+.prod .m{padding:10px;display:grid;gap:5px}
+.prod .m b{font-size:13px}
+.prod .m .pr{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+.avail{font-size:11px;display:flex;gap:6px;align-items:center}
+.avail.ok{color:var(--ok)} .avail.lo{color:var(--warn)} .avail.mto{color:var(--cool)}
+.sync{display:flex;justify-content:space-between;padding:8px 28px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:10.5px;color:var(--muted);background:var(--bg)}
+/* desktop app */
+.dk{display:grid;grid-template-columns:190px 1fr;font-size:12.5px}
+.side{background:var(--ink);color:var(--bg);padding:16px 12px;display:grid;align-content:start;gap:3px}
+.side .brand{font-family:var(--f-display);font-weight:800;font-size:15px;padding:0 8px 14px;display:flex;gap:8px;align-items:center}
+.side a{color:inherit;opacity:.7;text-decoration:none;padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between}
+.side a.on{opacity:1;background:rgba(255,255,255,.1)}
+.side a em{font-style:normal;font-family:var(--f-mono);font-size:10.5px;background:var(--accent);color:#fff;border-radius:4px;padding:0 5px}
+.side .user{margin-top:18px;border-top:1px solid rgba(255,255,255,.15);padding:12px 10px 0;font-size:11px;opacity:.8}
+.main{padding:18px 20px;display:grid;gap:14px;background:var(--bg)}
+.mhead{display:flex;justify-content:space-between;align-items:center}
+.mhead h4{margin:0;font-family:var(--f-display);font-size:20px}
+.btns{display:flex;gap:8px}
+.b{padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.b.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.farm{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pr-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.pr-card .top{display:flex;justify-content:space-between;align-items:center}
+.pr-card .top b{font-size:13px}
+.pr-card .top small{color:var(--muted);font-family:var(--f-mono);font-size:10.5px;display:block;font-weight:400}
+.pr-card .job{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+.mams{display:flex;gap:4px}
+.mams div{flex:1;border-radius:5px;background:var(--line);height:28px;position:relative;overflow:hidden}
+.mams u{position:absolute;inset:auto 0 0;text-decoration:none}
+.mams span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:9.5px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.7)}
+.mams div.act{outline:2px solid var(--accent);outline-offset:1px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.panel h5{margin:0 0 10px;font-size:13px;display:flex;justify-content:space-between}
+.panel h5 span{color:var(--muted);font-weight:400;font-family:var(--f-mono);font-size:11px}
+.panel table{min-width:0;font-size:12px}
+.panel th,.panel td{padding:6px 8px}
+
+.road{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.road div{padding:18px;border-right:1px solid var(--line);min-width:0}
+.road div:last-child{border-right:0}
+.road .mono{font-size:.75rem;color:var(--accent)}
+.road h3{margin:4px 0 8px;font-size:1.02rem}
+.road ul{margin:0;padding-left:16px;font-size:.86rem;color:var(--muted);display:grid;gap:3px}
+
+/* course requirements */
+.req td:first-child{font-weight:600}
+.req td:last-child{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.req table{min-width:760px}
+.kv + .kv{margin-top:16px}
+.sub{margin:36px 0 14px;font-size:1.25rem}
+
+/* two warehouses */
+.wh{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.whc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0;display:grid;gap:12px;align-content:start}
+.whc .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.whc p{color:var(--muted);font-size:.92rem}
+.whc table,.vis table{min-width:0;font-size:.86rem}
+.whc th,.whc td{padding:7px 6px}
+.big .st,.whc .st{font-size:.72rem;padding:3px 8px}
+.flow.f6{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr auto 1fr;margin-top:20px}
+.vis table{min-width:720px}
+
+/* shop demo */
+.shopdemo.light{--bg:#f3f4f7;--surface:#ffffff;--ink:#16192b;--muted:#5b6078;--line:#dcdfe8;--accent:#e2550f;--accent-soft:#fde8dc;--cool:#2b4bd8;--cool-soft:#e2e8ff;--ok:#1d8a52;--ok-soft:#dcf3e6;--warn:#b7791f;--warn-soft:#fbf0d7;--bad:#c53030;--bad-soft:#fde2e2;--phone:#0f1120;color-scheme:light}
+.shopdemo.dark{--bg:#0f1120;--surface:#181b2e;--ink:#e9ebf5;--muted:#9aa0bd;--line:#2a2f4a;--accent:#ff7a3d;--accent-soft:#3a2216;--cool:#7d95ff;--cool-soft:#1f2650;--ok:#4cc488;--ok-soft:#14301f;--warn:#e3b04f;--warn-soft:#33280f;--bad:#f07070;--bad-soft:#3a1717;--phone:#05060c;color-scheme:dark}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.feat .chg ul{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:4px}
+.demo-bar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:16px;font-size:.9rem}
+.demo-bar > b{font-family:var(--f-display)}
+.demo-bar label{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--surface)}
+.tog button{font:inherit;font-size:.85rem;border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+.tog button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
+.shopdemo .win-wrap{margin-top:0}
+.shopdemo .win{min-width:820px}
+.shopdemo .shop .body{grid-template-columns:150px 1fr;gap:18px;padding:18px 22px}
+.shopdemo .shop .hero2 h5{font-size:24px}
+.shopdemo .prods{gap:10px}
+.lgsw{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.lgsw span.on{color:var(--ink);font-weight:600}
+.th-ic{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:inline-grid;place-items:center;font-size:12px;flex:none}
+.screen.mshop{gap:10px;background:var(--bg);color:var(--ink)}
+.mhdr{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 0;gap:8px}
+.mhdr .brand{font-family:var(--f-display);font-weight:800;font-size:15px;display:flex;gap:6px;align-items:center}
+.mhdr .tools{display:flex;gap:6px;align-items:center}
+.mhero{margin:0 14px;border-radius:14px;background:var(--accent-soft);padding:12px;display:grid;gap:4px}
+.mhero b{font-family:var(--f-display);font-size:15px;line-height:1.15}
+.mhero i{font-style:normal;justify-self:start;background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;margin-top:4px}
+.mchips{display:flex;gap:6px;padding:0 14px;overflow:hidden}
+.mchips span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);white-space:nowrap;font-size:10.5px}
+.mchips span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+.mprod{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mprod .img{aspect-ratio:1.2;background:var(--bg);display:grid;place-items:center}
+.mprod .m{padding:6px 8px;display:grid;gap:2px}
+.mprod b{font-size:11px}
+.mprod .pr{font-family:var(--f-mono);color:var(--accent);font-size:11px}
+.mprod .avail{font-size:9.5px}
+@media (max-width:900px){
+  .wh,.feat{grid-template-columns:1fr}
+  .flow.f6{grid-template-columns:1fr}
+  .demo-grid{grid-template-columns:1fr;justify-items:center}
+  .demo-grid .win-wrap{width:100%}
+}
+.note{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--cool-soft);font-size:.92rem;max-width:84ch}
+.note b{color:var(--cool)}
+footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+
+@media (max-width:900px){
+  header.hero .wrap{grid-template-columns:1fr}
+  .props,.changes{grid-template-columns:1fr}
+  .sec-grid,.mods,.kv{grid-template-columns:1fr}
+  .c4{grid-template-columns:1fr 1fr} .c3{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+  .flow .ar{transform:rotate(90deg);padding:2px 0}
+  .road{grid-template-columns:1fr 1fr}
+  .road div:nth-child(2){border-right:0}
+  .road div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media (max-width:520px){
+  .road{grid-template-columns:1fr}
+  .road div{border-right:0;border-bottom:1px solid var(--line)}
+  .prop .pc,.c2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  .prog i{animation:grow 2.4s ease-out both}
+  @keyframes grow{from{width:0}}
+}
+</style>
+
+<nav class="top" aria-label="Sekcje">
+  <div class="wrap">
+    <span class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Warstwa</span>
+    <a href="#zmiany">Co się zmieniło</a>
+    <a href="#wymagania">Wymagania z zajęć</a>
+    <a href="#aplikacja">Telefon + desktop</a>
+    <a href="#architektura">Architektura</a>
+    <a href="#bambu">Bambu Lab</a>
+    <a href="#magazyny">Magazyny</a>
+    <a href="#moduly">Moduły</a>
+    <a href="#bezpieczenstwo">Bezpieczeństwo</a>
+    <a href="#sklep">Sklep WWW</a>
+    <a href="#makiety">Makiety</a>
+    <a href="#plan">Plan</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Projekt systemu · Java · v0.4</span>
+      <h1>Sklep w internecie, <em>pracownia</em> w telefonie i na komputerze</h1>
+      <p class="lead">Klienci kupują przez stronę WWW, która na bieżąco pokazuje stan magazynu. Ty i pracownicy zarządzacie produkcją, magazynem, zamówieniami, ofertami, zakupami u dostawców, ludźmi i drukarkami Bambu Lab z jednej aplikacji na telefonie i komputerze. Wszystko działa na Twoim własnym serwerze.</p>
+      <p class="lead" style="font-size:.9rem">„Warstwa” to robocza nazwa sklepu na potrzeby makiet.</p>
+    </div>
+    <div class="layers" aria-label="Warstwy systemu">
+      <div class="layer"><b>Sklep WWW dla klientów</b><span class="mono">Spring Boot · Thymeleaf</span></div>
+      <div class="layer"><b>Aplikacja zarządzania</b><span class="mono">Android + Windows · Java</span></div>
+      <div class="layer"><b>Serwer systemu + Bambu</b><span class="mono">Spring Boot · MQTT</span></div>
+      <div class="layer base"><b>Twoja maszyna</b><span class="mono">Docker · PostgreSQL · VPN</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="zmiany">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Wersje 0.2 i 0.3</span>
+      <h2>Co się zmieniło po Twoich uwagach</h2>
+    </div>
+    <div class="changes">
+      <div class="chg"><span class="mono">v0.3 · Magazyn</span><b>Dwa osobne magazyny</b><p>Magazyn produkcyjny (filamenty, akcesoria do breloków, opakowania) widzą tylko pracownicy. Magazyn sprzedażowy z gotowymi produktami zasila dostępność w sklepie.</p></div>
+      <div class="chg"><span class="mono">v0.3 · Sklep</span><b>Responsywny na każde urządzenie</b><p>Sklep projektujemy od telefonu w górę: od małego smartfona po szeroki monitor, z obsługą dotyku i klawiatury.</p></div>
+      <div class="chg"><span class="mono">v0.3 · Sklep</span><b>PL / EN, jasny i ciemny</b><p>Przełącznik języka z osobnymi adresami dla Google i przełącznik motywu, który domyślnie idzie za ustawieniem urządzenia.</p></div>
+      <div class="chg"><span class="mono">Klient</span><b>Sklep jest stroną WWW</b><p>Zamiast aplikacji dla klientów jest sklep internetowy. Dostępność produktów czyta ze stanu magazynu w systemie, więc nie sprzedasz czegoś, czego nie ma.</p></div>
+      <div class="chg"><span class="mono">Zespół</span><b>Aplikacja to narzędzie pracy</b><p>Aplikacja na telefon i komputer służy Tobie i pracownikom: produkcja, magazyn, zamówienia, oferty, zakupy, pracownicy, drukarki i zadania.</p></div>
+      <div class="chg"><span class="mono">Sprzęt</span><b>Bambu Lab i własny serwer</b><p>System odczytuje z drukarek, co drukują, postęp, temperatury i filamenty w AMS. Wszystko stoi na Twojej maszynie, a panel zarządzania nie jest wystawiony do internetu.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="wymagania">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">v0.4 · Wymagania z zajęć</span>
+      <h2>Jak projekt spełnia wymagania techniczne</h2>
+      <p>Każde wymaganie prowadzącego ma konkretne miejsce w kodzie. Projekt jest w Javie, w Android Studio, w publicznym repozytorium GitHub i jest przygotowany do pracy w 2–3 osoby.</p>
+    </div>
+
+    <div class="tbl-wrap req">
+      <table>
+        <thead><tr><th>Wymaganie</th><th>Jak je spełniamy</th><th>Gdzie w kodzie</th></tr></thead>
+        <tbody>
+          <tr><td>Język, IDE</td><td>Java 17 w Android Studio (aplikacja); Java 21 + Spring Boot (mikroserwis)</td><td>android/, api/</td></tr>
+          <tr><td>Git, GitHub publiczny</td><td>Jedno publiczne repozytorium, gałęzie <code>feature/*</code>, pull requesty z przeglądem, Conventional Commits</td><td>github.com/…/warstwa</td></tr>
+          <tr><td>Singleton</td><td>Baza Room (<code>AppDatabase.getInstance</code>), klient Retrofit (<code>ApiClient</code>), <code>SessionManager</code>; bezpieczne wątkowo (double-checked locking)</td><td>data/local, data/remote</td></tr>
+          <tr><td>Architektura MVVM</td><td>View (Activity/Fragment + XML) → ViewModel (LiveData) → Repository → Room / REST</td><td>ui/, viewmodel/, repository/</td></tr>
+          <tr><td>Relacyjna baza danych</td><td>Room (SQLite) w telefonie, PostgreSQL w mikroserwisie; relacje 1:N jak <code>students</code> → <code>student_items</code></td><td>recipes → recipe_items</td></tr>
+          <tr><td>OOP: klasy, klasy abstrakcyjne, interfejsy</td><td><code>BaseEntity</code> → <code>SoftDeletableEntity</code> → <code>InventoryItem</code> → <code>Filament</code>, <code>Accessory</code>, <code>FinishedProduct</code></td><td>domain/model</td></tr>
+          <tr><td>Wielodziedziczenie</td><td>W Javie klasa dziedziczy po jednej klasie, a wielodziedziczenie realizuje się przez interfejsy: <code>Filament extends InventoryItem implements QrTrackable, Consumable</code></td><td>domain/model</td></tr>
+          <tr><td>Polimorfizm</td><td>Lista <code>List&lt;InventoryItem&gt;</code> z różnymi typami, każdy z własną jednostką i progiem; <code>PrinterConnector</code> z implementacjami Bambu LAN, Bambu Cloud i testową</td><td>domain/, printers/</td></tr>
+          <tr><td>CRUD</td><td>Pełny CRUD dla filamentów, akcesoriów, produktów, receptur, zamówień, drukarek i pracowników</td><td>REST + DAO</td></tr>
+          <tr><td>Soft delete / Hard delete</td><td>Soft: kolumna <code>deleted_at</code>, rekord trafia do kosza i można go przywrócić. Hard: trwałe usunięcie z kosza, tylko Właściciel</td><td>DELETE …/{id}, …/{id}/permanent</td></tr>
+          <tr><td>Mikroserwis REST API</td><td>Spring Boot <code>/api/v1</code>, dokumentacja OpenAPI (Swagger), uruchamiany w Dockerze</td><td>api/</td></tr>
+          <tr><td>TDD</td><td>Testy pisane przed kodem (czerwony → zielony → refaktor), widoczne w historii commitów</td><td>src/test</td></tr>
+          <tr><td>Testy jednostkowe / integracyjne / mutacyjne</td><td>JUnit 5 + Mockito; Spring Boot Test + Testcontainers + MockMvc oraz Room in-memory; PIT (pitest) z progiem ≥ 70%</td><td>CI: GitHub Actions</td></tr>
+          <tr><td>SOLID, DRY, KISS, Clean Code</td><td>Małe klasy z jedną odpowiedzialnością, wstrzykiwanie przez konstruktor, wspólne klasy bazowe zamiast kopiowania, Checkstyle</td><td>cały kod</td></tr>
+          <tr><td>No Dead Code</td><td>Android Lint (nieużywane zasoby), SpotBugs, ostrzeżenia IDE traktowane jak błędy w CI</td><td>build.gradle</td></tr>
+          <tr><td>Oddanie</td><td>Plik <code>.txt</code> z linkiem do repozytorium wgrany do zadania „Oddanie projektu”, bez plików ZIP / RAR / 7z</td><td>link.txt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>Do potwierdzenia z prowadzącym:</b> w wymaganiach jest „MVVC”. Zakładam, że chodzi o MVVM (Model–View–ViewModel), standardową architekturę Androida. Jeśli chodziło o MVC, zmienia się tylko warstwa prezentacji.</p>
+
+    <h3 class="sub">Hierarchia klas i Singleton</h3>
+    <div class="kv">
+      <pre class="json" aria-label="Hierarchia klas"><span class="c">// domain/model: klasy abstrakcyjne, dziedziczenie, interfejsy</span>
+<span class="k">public abstract class</span> BaseEntity {
+    <span class="k">protected</span> Long id;
+    <span class="k">protected</span> Instant createdAt;
+}
+
+<span class="k">public abstract class</span> SoftDeletableEntity
+        <span class="k">extends</span> BaseEntity <span class="k">implements</span> SoftDeletable {
+    <span class="k">protected</span> Instant deletedAt;
+    <span class="k">public void</span> softDelete(Clock clock) { deletedAt = Instant.now(clock); }
+    <span class="k">public void</span> restore() { deletedAt = <span class="k">null</span>; }
+    <span class="k">public boolean</span> isDeleted() { <span class="k">return</span> deletedAt != <span class="k">null</span>; }
+}
+
+<span class="k">public abstract class</span> InventoryItem <span class="k">extends</span> SoftDeletableEntity {
+    <span class="k">protected</span> BigDecimal quantity, minQuantity;
+    <span class="k">public abstract</span> StockUnit unit();          <span class="c">// polimorfizm</span>
+    <span class="k">public boolean</span> isLow() { <span class="k">return</span> quantity.compareTo(minQuantity) &lt; <span class="n">0</span>; }
+}
+
+<span class="k">public class</span> Filament <span class="k">extends</span> InventoryItem
+        <span class="k">implements</span> QrTrackable, Consumable {       <span class="c">// „wielodziedziczenie”</span>
+    <span class="k">@Override public</span> StockUnit unit() { <span class="k">return</span> StockUnit.<span class="s">GRAM</span>; }
+}
+<span class="k">public class</span> Accessory <span class="k">extends</span> InventoryItem <span class="k">implements</span> Consumable {
+    <span class="k">@Override public</span> StockUnit unit() { <span class="k">return</span> StockUnit.<span class="s">PIECE</span>; }
+}</pre>
+      <pre class="json" aria-label="Singleton bazy Room"><span class="c">// data/local: Singleton bazy Room</span>
+<span class="k">@Database</span>(entities = {FilamentEntity.<span class="k">class</span>, RecipeEntity.<span class="k">class</span>,
+        RecipeItemEntity.<span class="k">class</span>}, version = <span class="n">1</span>)
+<span class="k">public abstract class</span> AppDatabase <span class="k">extends</span> RoomDatabase {
+    <span class="k">private static volatile</span> AppDatabase instance;
+
+    <span class="k">public static</span> AppDatabase getInstance(Context ctx) {
+        <span class="k">if</span> (instance == <span class="k">null</span>) {
+            <span class="k">synchronized</span> (AppDatabase.<span class="k">class</span>) {
+                <span class="k">if</span> (instance == <span class="k">null</span>) {
+                    instance = Room.databaseBuilder(
+                        ctx.getApplicationContext(),
+                        AppDatabase.<span class="k">class</span>, <span class="s">"warstwa.db"</span>).build();
+                }
+            }
+        }
+        <span class="k">return</span> instance;
+    }
+    <span class="k">public abstract</span> FilamentDao filamentDao();
+}
+
+<span class="c">// api/: soft i hard delete w REST</span>
+DELETE /api/v1/filaments/{id}            <span class="c">→ 204, do kosza</span>
+POST   /api/v1/filaments/{id}/restore    <span class="c">→ 200, przywrócenie</span>
+GET    /api/v1/filaments?deleted=true    <span class="c">→ zawartość kosza</span>
+DELETE /api/v1/filaments/{id}/permanent  <span class="c">→ 204, trwale (Właściciel)</span></pre>
+    </div>
+
+    <h3 class="sub">Przepływ MVVM w aplikacji</h3>
+    <div class="flow">
+      <div class="node client"><b>View</b><span>Fragment + layout XML, Material 3; tylko wyświetla i przekazuje kliknięcia</span></div>
+      <div class="ar">→</div>
+      <div class="node hot"><b>ViewModel</b><span>stan ekranu w LiveData, walidacja, bez referencji do widoków</span></div>
+      <div class="ar">→</div>
+      <div class="node"><b>Repository</b><span>jedno źródło prawdy, decyduje: cache Room czy API</span></div>
+      <div class="ar">→</div>
+      <div class="node"><b>Room DAO · Retrofit</b><span>SQLite w telefonie · REST do mikroserwisu</span></div>
+    </div>
+
+    <h3 class="sub">Repozytorium i testy</h3>
+    <div class="kv">
+      <pre class="json" aria-label="Struktura repozytorium">warstwa/                       <span class="c">// publiczne repo GitHub</span>
+├── android/                    <span class="c">// projekt Android Studio</span>
+│   ├── app/                    <span class="c">// View + ViewModel</span>
+│   ├── domain/                 <span class="c">// czysta Java: modele, reguły</span>
+│   └── data/                   <span class="c">// Room, Retrofit, repozytoria</span>
+├── api/                        <span class="c">// mikroserwis Spring Boot</span>
+│   ├── src/main/java/…/inventory
+│   ├── src/main/java/…/production
+│   ├── src/main/java/…/printers
+│   └── src/test/java/…         <span class="c">// unit + integration</span>
+├── docs/                       <span class="c">// ten projekt, diagram ERD</span>
+├── .github/workflows/ci.yml    <span class="c">// testy + PIT przy PR</span>
+├── .env.example                <span class="c">// bez prawdziwych sekretów</span>
+└── README.md</pre>
+      <div class="facts">
+        <div class="fact"><b>Testy jednostkowe</b><span>JUnit 5, Mockito, AssertJ. Logika w module <code>domain</code> (czysta Java, bez Androida), np. „ile breloków da się wyprodukować” albo „odpis filamentu po wydruku”. Szybkie i łatwe do pisania przed kodem.</span></div>
+        <div class="fact"><b>Testy integracyjne</b><span>API: Spring Boot Test + MockMvc + Testcontainers (prawdziwy PostgreSQL w Dockerze). Android: Room in-memory i testy DAO, ViewModel z <code>InstantTaskExecutorRule</code>. Drukarki: <code>FakePrinterConnector</code> zamiast prawdziwej Bambu.</span></div>
+        <div class="fact"><b>Testy mutacyjne</b><span>PIT (pitest) na <code>domain</code> i <code>api</code>, próg wykrytych mutantów ≥ 70%. Logika trzymana w czystej Javie, bo PIT działa z nią najlepiej.</span></div>
+        <div class="fact warn"><b>Repozytorium jest publiczne</b><span>Hasła, kody dostępu do drukarek Bambu i klucze nigdy nie trafiają do repo: <code>.gitignore</code>, <code>local.properties</code>, <code>.env.example</code>, włączone skanowanie sekretów i Dependabot w GitHubie.</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Zakres na zaliczenie i podział pracy</h3>
+    <div class="wh">
+      <div class="whc">
+        <div class="hd"><h3>Na zaliczenie (MVP)</h3><span class="st idle">priorytet</span></div>
+        <ul style="margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:4px">
+          <li>Aplikacja Android (Java, MVVM, Room) dla pracowników</li>
+          <li>Mikroserwis REST z PostgreSQL i logowaniem JWT (Spring Security)</li>
+          <li>Magazyn produkcyjny i sprzedażowy: CRUD, soft i hard delete, kosz</li>
+          <li>Receptury produktów i zlecenia produkcji z odpisem materiałów</li>
+          <li>Drukarki Bambu: odczyt statusu i AMS (z wersją testową bez drukarki)</li>
+          <li>Pracownicy i role, zamówienia</li>
+          <li>Testy jednostkowe, integracyjne i mutacyjne w CI</li>
+        </ul>
+      </div>
+      <div class="whc">
+        <div class="hd"><h3>Po zaliczeniu</h3><span class="st low">rozwój</span></div>
+        <ul style="margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:4px">
+          <li>Sklep WWW PL / EN z trybem jasnym i ciemnym</li>
+          <li>Panel na komputer (Vaadin PWA)</li>
+          <li>Keycloak z MFA zamiast prostego JWT</li>
+          <li>Płatności, wysyłka, faktury KSeF</li>
+          <li>Oferty B2B, grafik pracy, raporty</li>
+          <li>Wdrożenie na Twoim serwerze z VPN i kopiami</li>
+        </ul>
+      </div>
+    </div>
+    <div class="changes" style="margin-top:16px">
+      <div class="chg"><span class="mono">Osoba 1</span><b>Mikroserwis REST</b><p>Spring Boot, PostgreSQL, encje i hierarchia klas, soft / hard delete, bezpieczeństwo JWT, testy integracyjne.</p></div>
+      <div class="chg"><span class="mono">Osoba 2</span><b>Aplikacja Android</b><p>Ekrany, ViewModele, Room, Retrofit, Singletony, testy DAO i ViewModeli.</p></div>
+      <div class="chg"><span class="mono">Osoba 3 (lub wspólnie)</span><b>Domena, Bambu, jakość</b><p>Moduł <code>domain</code> w TDD, konektor Bambu, testy mutacyjne PIT, CI w GitHub Actions, README.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="aplikacja">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Odpowiedź na pytanie o desktop</span>
+      <h2>Tak, aplikacja zadziała też na komputerze</h2>
+      <p>Są trzy sposoby, żeby w Javie mieć aplikację na telefonie i na komputerze. Różnią się tym, ile kodu piszemy dwa razy i jak „natywnie” działa telefon.</p>
+    </div>
+    <div class="props">
+      <article class="prop rec">
+        <span class="tag">Rekomendowany</span>
+        <h3>A. Android + panel Vaadin jako aplikacja na PC</h3>
+        <p>Telefon: natywna aplikacja Android w Javie. Komputer: panel Vaadin (Java) zainstalowany jako aplikacja PWA. Otwiera się we własnym oknie z ikoną na pulpicie, bez paska przeglądarki.</p>
+        <ul>
+          <li>Skaner QR, aparat, powiadomienia push na telefonie</li>
+          <li>Desktop aktualizuje się sam razem z serwerem</li>
+          <li>Na komputerach nie zostają żadne dane</li>
+        </ul>
+        <div class="pc">
+          <div class="plus"><strong>Plusy</strong><ul><li>Najbezpieczniejszy</li><li>Panel jest częścią serwera, więc mniej kodu</li><li>Działa na Windows, macOS i Linux</li></ul></div>
+          <div class="minus"><strong>Minusy</strong><ul><li>Dwa interfejsy (Android i Vaadin)</li><li>Desktop wymaga połączenia z serwerem</li></ul></div>
+        </div>
+      </article>
+      <article class="prop">
+        <span class="tag">Jeden kod</span>
+        <h3>B. JavaFX + Gluon na wszystko</h3>
+        <p>Jedna aplikacja JavaFX skompilowana przez GluonFX na Androida, iOS, Windows, macOS i Linux.</p>
+        <ul>
+          <li>Ten sam kod interfejsu na telefonie i PC</li>
+          <li>Może działać offline z lokalną bazą</li>
+          <li>Dostęp do aparatu i powiadomień przez Gluon Attach</li>
+        </ul>
+        <div class="pc">
+          <div class="plus"><strong>Plusy</strong><ul><li>Jeden interfejs</li><li>Również iPhone</li></ul></div>
+          <div class="minus"><strong>Minusy</strong><ul><li>Mała społeczność</li><li>Część komponentów Gluon jest płatna</li><li>Wygląd mniej „androidowy”</li></ul></div>
+        </div>
+      </article>
+      <article class="prop">
+        <span class="tag">Najbardziej natywny</span>
+        <h3>C. Android + osobna aplikacja JavaFX</h3>
+        <p>Dwie natywne aplikacje, które korzystają ze wspólnej biblioteki Java (klient API, modele, logika).</p>
+        <ul>
+          <li>Pełna aplikacja instalowana na Windows</li>
+          <li>Tryb offline na stanowisku przy drukarkach</li>
+          <li>Wspólny moduł <code>warstwa-core</code></li>
+        </ul>
+        <div class="pc">
+          <div class="plus"><strong>Plusy</strong><ul><li>Najlepsze działanie na obu</li><li>Offline</li></ul></div>
+          <div class="minus"><strong>Minusy</strong><ul><li>Najwięcej pracy</li><li>Instalator i aktualizacje na każdym PC</li><li>Dane lokalne trzeba szyfrować</li></ul></div>
+        </div>
+      </article>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Kryterium</th><th>A. Android + Vaadin PWA</th><th>B. JavaFX + Gluon</th><th>C. Android + JavaFX</th></tr></thead>
+        <tbody>
+          <tr><td>Nakład pracy</td><td><span class="dots">●●<s>●●●</s></span> średni</td><td><span class="dots">●●<s>●●●</s></span> średni</td><td><span class="dots">●●●●<s>●</s></span> duży</td></tr>
+          <tr><td>Wygoda na telefonie</td><td><span class="dots">●●●●●</span></td><td><span class="dots">●●●<s>●●</s></span></td><td><span class="dots">●●●●●</span></td></tr>
+          <tr><td>Wygoda na komputerze</td><td><span class="dots">●●●●<s>●</s></span></td><td><span class="dots">●●●●<s>●</s></span></td><td><span class="dots">●●●●●</span></td></tr>
+          <tr><td>Bezpieczeństwo danych</td><td><span class="dots">●●●●●</span> nic na dysku PC</td><td><span class="dots">●●●<s>●●</s></span></td><td><span class="dots">●●●<s>●●</s></span></td></tr>
+          <tr><td>Praca bez internetu</td><td>nie (desktop), częściowo (telefon)</td><td>tak</td><td>tak</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>Rekomendacja: A.</b> Twój serwer stoi lokalnie, więc w pracowni panel i tak ma połączenie przez sieć LAN. Gdyby kiedyś potrzebne było stanowisko offline przy drukarkach, wariant C można dodać później, bo serwer i API się nie zmieniają.</p>
+  </div>
+</section>
+
+<section id="architektura">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Własny serwer</span>
+      <h2>Architektura na Twojej maszynie</h2>
+      <p>Maszyna jest podzielona na trzy strefy sieciowe. Z internetu widać tylko sklep. Aplikacja zarządzania łączy się przez VPN, a drukarki są w osobnej sieci, do której dostęp ma wyłącznie moduł Bambu.</p>
+    </div>
+    <div class="arch">
+      <div class="lbl">Z zewnątrz</div>
+      <div class="row c3">
+        <div class="node client"><b>Klienci sklepu</b><span>przeglądarka · sklep.warstwa.pl</span></div>
+        <div class="node client"><b>Telefon pracownika</b><span>Android · VPN WireGuard</span></div>
+        <div class="node client"><b>Komputer w biurze</b><span>panel jako aplikacja PWA · LAN lub VPN</span></div>
+      </div>
+      <div class="arrow">↓ HTTPS przez Cloudflare Tunnel (bez otwartych portów, ukryte IP) · panel tylko przez VPN ↓</div>
+      <div class="host">
+        <div class="zh"><b>Twoja maszyna · Proxmox lub Docker</b><span class="mono" style="color:var(--muted)">UPS · RAID 1 · zapora nftables</span></div>
+        <div class="zone dmz">
+          <div class="zh"><b>Strefa publiczna (DMZ)</b><span>to jedyne, co widzi internet</span></div>
+          <div class="row c2">
+            <div class="node hot"><b>Sklep WWW</b><span>Spring Boot + Thymeleaf · koszyk, płatności, konta klientów · PL / EN</span></div>
+            <div class="node hot"><b>Reverse proxy + WAF</b><span>Caddy · ModSecurity · limit zapytań</span></div>
+          </div>
+        </div>
+        <div class="arrow">↓ tylko: odczyt dostępności produktów · wysłanie nowego zamówienia ↓</div>
+        <div class="zone lan">
+          <div class="zh"><b>Strefa wewnętrzna</b><span>niedostępna z internetu</span></div>
+          <div class="row c4">
+            <div class="node"><b>Serwer systemu</b><span>Spring Boot · REST API · Vaadin</span></div>
+            <div class="node"><b>Keycloak</b><span>logowanie, MFA, role</span></div>
+            <div class="node"><b>PostgreSQL</b><span>magazyn, zamówienia, ludzie</span></div>
+            <div class="node"><b>Redis · MinIO</b><span>cache, pliki, zdjęcia</span></div>
+          </div>
+        </div>
+        <div class="arrow">↓ MQTT po TLS, port 8883 · kamera 322 / 6000 ↓</div>
+        <div class="zone iot">
+          <div class="zh"><b>Sieć drukarek (VLAN)</b><span>drukarki nie mają dostępu do reszty sieci</span></div>
+          <div class="row c4">
+            <div class="node"><b>X1 Carbon</b><span>AMS · 4 sloty</span></div>
+            <div class="node"><b>P1S</b><span>AMS · 4 sloty</span></div>
+            <div class="node"><b>P1S</b><span>AMS · 4 sloty</span></div>
+            <div class="node"><b>A1 mini</b><span>AMS lite</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow">↓ zaszyfrowane kopie zapasowe co noc ↓</div>
+      <div class="row c2">
+        <div class="node"><b>Kopia poza domem</b><span>Backblaze B2 lub drugi dysk w innym miejscu · szyfrowane restic</span></div>
+        <div class="node"><b>Monitoring</b><span>Uptime Kuma · alert na telefon, gdy sklep lub serwer padnie</span></div>
+      </div>
+    </div>
+    <p class="note"><b>Jak sklep czyta stan magazynu:</b> sklep nie ma dostępu do całej bazy. Ma osobne konto bazy, które widzi tylko widok <code>dostepnosc_produktow</code> zbudowany z magazynu sprzedażowego (produkt, wariant, liczba sztuk lub „na zamówienie”, szacowany czas realizacji) i może dopisywać nowe zamówienia do skrzynki <code>zamowienia_przychodzace</code>. Po każdej zmianie w magazynie sprzedażowym system odświeża widok, a sklep od razu go pokazuje. Nawet jeśli ktoś włamie się do sklepu, nie zobaczy danych pracowników, cen zakupu, dostępów do drukarek ani niczego z magazynu produkcyjnego.</p>
+  </div>
+</section>
+
+<section id="bambu">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Integracja z drukarkami</span>
+      <h2>Bambu Lab: co drukuje i ile filamentu jest w AMS</h2>
+      <p>Drukarki Bambu co sekundę wysyłają raport stanu przez protokół MQTT. Moduł <code>bambu-connector</code> w serwerze odbiera te raporty, zapisuje stan drukarek i łączy sloty AMS ze szpulami w magazynie.</p>
+    </div>
+    <div class="flow">
+      <div class="node"><b>Drukarka + AMS</b><span>raport: zadanie, postęp, warstwa, temperatury, błędy, 4 sloty AMS</span></div>
+      <div class="ar">→</div>
+      <div class="node hot"><b>bambu-connector</b><span>klient MQTT (Eclipse Paho) · tylko odczyt · osobne konto bez uprawnień do sterowania</span></div>
+      <div class="ar">→</div>
+      <div class="node"><b>Magazyn</b><span>slot AMS → szpula z kodem QR → stan w gramach</span></div>
+      <div class="ar">→</div>
+      <div class="node client"><b>Aplikacja i sklep</b><span>podgląd na żywo, alert „mało filamentu”, dostępność w sklepie</span></div>
+    </div>
+
+    <div class="kv">
+      <pre class="json" aria-label="Przykład raportu z drukarki"><span class="c">// device/{numer_seryjny}/report (fragment, uproszczony)</span>
+{
+  <span class="k">"print"</span>: {
+    <span class="k">"gcode_state"</span>: <span class="s">"RUNNING"</span>,
+    <span class="k">"subtask_name"</span>: <span class="s">"obudowa_rpi5"</span>,
+    <span class="k">"mc_percent"</span>: <span class="n">63</span>,
+    <span class="k">"mc_remaining_time"</span>: <span class="n">124</span>,   <span class="c">// minuty</span>
+    <span class="k">"layer_num"</span>: <span class="n">98</span>, <span class="k">"total_layer_num"</span>: <span class="n">155</span>,
+    <span class="k">"nozzle_temper"</span>: <span class="n">250.0</span>, <span class="k">"bed_temper"</span>: <span class="n">80.0</span>,
+    <span class="k">"ams"</span>: { <span class="k">"ams"</span>: [ { <span class="k">"id"</span>: <span class="s">"0"</span>, <span class="k">"tray"</span>: [
+      { <span class="k">"id"</span>: <span class="s">"0"</span>, <span class="k">"tray_type"</span>: <span class="s">"PETG"</span>,
+        <span class="k">"tray_color"</span>: <span class="s">"0A2CA5FF"</span>, <span class="k">"remain"</span>: <span class="n">22</span>,
+        <span class="k">"tag_uid"</span>: <span class="s">"…"</span> },
+      { <span class="k">"id"</span>: <span class="s">"1"</span>, <span class="k">"tray_type"</span>: <span class="s">"PLA"</span>,
+        <span class="k">"remain"</span>: <span class="n">-1</span> }  <span class="c">// szpula bez RFID</span>
+    ] } ], <span class="k">"tray_now"</span>: <span class="s">"0"</span> }
+  }
+}</pre>
+      <div class="facts">
+        <div class="fact"><b>Tryb LAN (zalecany)</b><span>Serwer łączy się bezpośrednio z drukarką w Twojej sieci: adres IP, numer seryjny i kod dostępu LAN z ekranu drukarki. Dane nie wychodzą do chmury, a opóźnienie jest poniżej sekundy.</span></div>
+        <div class="fact"><b>Konto Bambu (chmura)</b><span>Opcjonalnie system loguje się na Twoje konto Bambu Lab i odczytuje stan przez serwer MQTT Bambu. Daje to podgląd drukarek w innej lokalizacji. Token konta wygasa i co jakiś czas trzeba zalogować się ponownie. Przechowujemy go zaszyfrowanego.</span></div>
+        <div class="fact"><b>Ile filamentu zostało</b><span>Dla oryginalnych szpul Bambu z chipem RFID AMS podaje procent pozostałego filamentu. Dla innych producentów zwraca <code>-1</code>, więc system liczy sam: waga szpuli minus zużycie z każdego wydruku (gramy z pliku 3MF).</span></div>
+        <div class="fact warn"><b>Ryzyko do zaakceptowania</b><span>Bambu Lab nie udostępnia oficjalnego API. Protokół jest znany i szeroko używany (np. przez Home Assistant), ale aktualizacja firmware może go zmienić. Od 2025 r. sterowanie drukarką przez zewnętrzne programy wymaga trybu deweloperskiego LAN, natomiast odczyt stanu nadal działa. Dlatego projektujemy integrację domyślnie jako tylko do odczytu, a moduł jest odizolowany, żeby jego awaria nie zatrzymała reszty systemu.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="magazyny">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Dwa magazyny</span>
+      <h2>Magazyn produkcyjny i magazyn sprzedażowy</h2>
+      <p>Materiały do produkcji i gotowe produkty to dwa osobne magazyny, każdy z własnymi jednostkami, uprawnieniami i osobnym schematem w bazie danych. Klient sklepu widzi wyłącznie dostępność gotowych produktów.</p>
+    </div>
+    <div class="wh">
+      <div class="whc">
+        <div class="hd"><h3>Magazyn produkcyjny</h3><span class="st err">tylko pracownicy</span></div>
+        <p>Wszystko, z czego powstają produkty. Nie istnieje dla sklepu: konto bazy sklepu nie ma do niego żadnych uprawnień, a API sklepu nie ma takich adresów.</p>
+        <table>
+          <thead><tr><th>Kategoria</th><th>Przykłady</th><th>Jednostka</th></tr></thead>
+          <tbody>
+            <tr><td>Filamenty</td><td>PLA, PETG, ABS, TPU, ASA; szpule z QR</td><td class="mono">g</td></tr>
+            <tr><td>Akcesoria do breloków</td><td>kółka 25 mm, łańcuszki, karabińczyki, ogniwa</td><td class="mono">szt.</td></tr>
+            <tr><td>Elementy montażowe</td><td>magnesy 6×3 mm, inserty gwintowane M3, śruby</td><td class="mono">szt.</td></tr>
+            <tr><td>Chemia i wykończenie</td><td>klej, farby, podkład, lakier</td><td class="mono">ml</td></tr>
+            <tr><td>Opakowania</td><td>woreczki, kartony, etykiety, wypełniacz</td><td class="mono">szt.</td></tr>
+            <tr><td>Części do drukarek</td><td>dysze 0,4 mm, płyty PEI, smar, filtry</td><td class="mono">szt.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="whc">
+        <div class="hd"><h3>Magazyn sprzedażowy</h3><span class="st idle">dostępność widoczna w sklepie</span></div>
+        <p>Gotowe produkty po kontroli jakości. Stąd sklep bierze liczbę sztuk. Koszyk rezerwuje towar na 15 minut, opłacone zamówienie zdejmuje go ze stanu.</p>
+        <table>
+          <thead><tr><th>Dane</th><th>Przykład</th><th>W sklepie</th></tr></thead>
+          <tbody>
+            <tr><td>Produkt i wariant</td><td>Doniczka Spiral · M · pomarańczowa</td><td class="yes">tak</td></tr>
+            <tr><td>Liczba sztuk</td><td class="mono">14 szt.</td><td class="yes">tak</td></tr>
+            <tr><td>Rezerwacje</td><td class="mono">2 w koszykach</td><td class="part">odjęte od stanu</td></tr>
+            <tr><td>Lokalizacja</td><td>regał S2 · półka 4</td><td class="no">nie</td></tr>
+            <tr><td>Koszt wytworzenia</td><td class="mono">11,40 zł</td><td class="no">nie</td></tr>
+            <tr><td>Partia produkcyjna</td><td class="mono">PR-2611-031</td><td class="no">nie</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="flow f6">
+      <div class="node"><b>Dostawa</b><span>zamówienie u dostawcy, przyjęcie skanem QR</span></div>
+      <div class="ar">→</div>
+      <div class="node"><b>Magazyn produkcyjny</b><span>filamenty, akcesoria, opakowania</span></div>
+      <div class="ar">→</div>
+      <div class="node hot"><b>Zlecenie produkcji</b><span>zużycie wg receptury, filament z danych Bambu</span></div>
+      <div class="ar">→</div>
+      <div class="node"><b>Kontrola jakości</b><span>braki trafiają do rejestru odpadów</span></div>
+      <div class="ar">→</div>
+      <div class="node"><b>Magazyn sprzedażowy</b><span>gotowe sztuki na półce</span></div>
+      <div class="ar">→</div>
+      <div class="node client"><b>Sklep WWW</b><span>tylko liczba sztuk lub „na zamówienie”</span></div>
+    </div>
+
+    <div class="kv">
+      <div class="panel big">
+        <h5>Receptura: Brelok z logo <span>1 szt.</span></h5>
+        <table>
+          <thead><tr><th>Składnik</th><th>Zużycie</th><th>Na stanie</th><th>Wystarczy na</th></tr></thead>
+          <tbody>
+            <tr><td>PLA czarny</td><td class="mono">9 g</td><td class="mono">3 740 g</td><td class="mono">415 szt.</td></tr>
+            <tr><td>Kółko 25 mm</td><td class="mono">1 szt.</td><td class="mono">37 szt.</td><td><span class="st low">37 szt.</span></td></tr>
+            <tr><td>Łańcuszek 10 cm</td><td class="mono">1 szt.</td><td class="mono">220 szt.</td><td class="mono">220 szt.</td></tr>
+            <tr><td>Woreczek 6×8 cm</td><td class="mono">1 szt.</td><td class="mono">500 szt.</td><td class="mono">500 szt.</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Możesz wyprodukować jeszcze <b style="color:var(--ink)">37 breloków</b>. Ogranicza: kółka 25 mm. System dodał je do propozycji zamówienia u dostawcy.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>Rozdzielenie w bazie</b><span>Dwa schematy PostgreSQL: <code>produkcja</code> i <code>sprzedaz</code>. Konto sklepu ma uprawnienia tylko do widoku dostępności. Do schematu produkcji nie ma żadnego <code>GRANT</code>, więc nie odczyta go nawet przy błędzie w kodzie.</span></div>
+        <div class="fact"><b>Produkty na zamówienie</b><span>Gdy produktu nie ma na półce, sklep może pokazać „na zamówienie · wysyłka za 3 dni”. System sprawdza wtedy materiały w magazynie produkcyjnym i wolne drukarki, ale do sklepu wysyła tylko „tak / nie” i liczbę dni, nigdy stany materiałów.</span></div>
+        <div class="fact"><b>Inwentaryzacja</b><span>Osobna dla każdego magazynu, telefonem ze skanerem QR. Różnice zapisują się w dzienniku audytu razem z osobą, która liczyła.</span></div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap vis">
+      <table>
+        <thead><tr><th>Kto co widzi</th><th>Klient sklepu</th><th>Sprzedawca</th><th>Magazynier</th><th>Operator druku</th><th>Kierownik / Właściciel</th></tr></thead>
+        <tbody>
+          <tr><td>Materiały produkcyjne (filamenty, akcesoria)</td><td class="no">nie</td><td class="no">nie</td><td class="yes">tak</td><td class="yes">tak</td><td class="yes">tak</td></tr>
+          <tr><td>Ceny zakupu materiałów i dostawcy</td><td class="no">nie</td><td class="no">nie</td><td class="part">dostawcy, bez cen</td><td class="no">nie</td><td class="yes">tak</td></tr>
+          <tr><td>Receptury produktów</td><td class="no">nie</td><td class="no">nie</td><td class="part">podgląd</td><td class="part">podgląd</td><td class="yes">edycja</td></tr>
+          <tr><td>Gotowe produkty: liczba sztuk</td><td class="yes">tak</td><td class="yes">tak</td><td class="yes">tak</td><td class="part">podgląd</td><td class="yes">tak</td></tr>
+          <tr><td>Gotowe produkty: lokalizacja i koszt</td><td class="no">nie</td><td class="part">lokalizacja</td><td class="part">lokalizacja</td><td class="no">nie</td><td class="yes">tak</td></tr>
+          <tr><td>Rezerwacje i zamówienia</td><td class="part">tylko swoje</td><td class="yes">tak</td><td class="yes">tak</td><td class="no">nie</td><td class="yes">tak</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="moduly">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Zakres funkcjonalny</span>
+      <h2>Co robi aplikacja zarządzania</h2>
+      <p>Moduły odpowiadają obszarom pracy sklepu. Komunikują się przez zdarzenia, np. <code>WydrukZakonczony</code> z Bambu odpisuje filament z magazynu, zamyka zadanie pracownika i przesuwa zamówienie do kontroli jakości.</p>
+    </div>
+    <div class="mods">
+      <div class="mod new"><h3>Drukarki Bambu Lab <span class="newtag">NOWE</span> <span class="mono">MQTT · AMS · kamera</span></h3><p>Lista drukarek ze statusem na żywo, postęp, warstwa, czas do końca, temperatury, kody błędów (HMS), podgląd z kamery, 4 sloty AMS z kolorem, materiałem i pozostałą ilością. Powiadomienie push przy błędzie lub zakończeniu wydruku.</p></div>
+      <div class="mod new"><h3>Magazyn produkcyjny <span class="newtag">TYLKO ZESPÓŁ</span> <span class="mono">g · szt. · ml</span></h3><p>Filamenty w gramach ze szpulami QR i przypisaniem do slotów AMS, akcesoria do breloków, magnesy, inserty, opakowania, części do drukarek. Receptury produktów i automatyczne odpisy przy produkcji.</p></div>
+      <div class="mod new"><h3>Magazyn sprzedażowy <span class="newtag">NOWE</span> <span class="mono">szt. · warianty · rezerwacje</span></h3><p>Gotowe produkty po kontroli jakości, warianty (kolor, rozmiar), lokalizacje na półkach, rezerwacje z koszyka. Jedyne źródło dostępności, którą widzi sklep.</p></div>
+      <div class="mod new"><h3>Zamówienia magazynowe <span class="newtag">NOWE</span> <span class="mono">dostawcy · dostawy</span></h3><p>Zamówienia filamentu i materiałów u dostawców. System proponuje, co zamówić, na podstawie zużycia z ostatnich 30 dni i progów. Przyjęcie dostawy przez skan QR.</p></div>
+      <div class="mod"><h3>Produkcja <span class="mono">kolejka · zlecenia</span></h3><p>Kolejka zleceń z priorytetami i terminami. System podpowiada drukarkę, która ma w AMS właściwy materiał i kolor. Rejestr nieudanych wydruków i zmarnowanego materiału.</p></div>
+      <div class="mod"><h3>Zamówienia ze sklepu <span class="mono">statusy · wysyłka · faktury</span></h3><p>Zamówienia spływają ze sklepu WWW. Statusy, płatności (PayU / Przelewy24), etykiety InPost / DPD, faktury w KSeF. Zmiana statusu wraca do klienta e-mailem.</p></div>
+      <div class="mod new"><h3>Oferty <span class="newtag">NOWE</span> <span class="mono">B2B · wyceny · PDF</span></h3><p>Oferty dla firm i zamówień nietypowych: wycena z pliku STL/3MF (materiał, czas maszyny, marża), PDF dla klienta, ważność oferty, zamiana zaakceptowanej oferty w zamówienie jednym kliknięciem.</p></div>
+      <div class="mod new"><h3>Pracownicy i praca <span class="newtag">NOWE</span> <span class="mono">grafik · zadania · czas</span></h3><p>Konta i role, grafik zmian, zadania (np. „zdjąć wydruk z P-02”, „spakować #0482”), rejestracja czasu pracy, kto obsłużył jakie zamówienie. Zadania tworzą się same ze zdarzeń drukarek i zamówień.</p></div>
+      <div class="mod new"><h3>Treści sklepu <span class="newtag">NOWE</span> <span class="mono">PL · EN</span></h3><p>Nazwy i opisy produktów, zdjęcia, banery i strony informacyjne po polsku i angielsku, edytowane w aplikacji zarządzania. Brak tłumaczenia oznaczony ostrzeżeniem, zanim produkt trafi do angielskiej wersji sklepu.</p></div>
+      <div class="mod"><h3>Raporty <span class="mono">marża · zużycie · obłożenie</span></h3><p>Marża na produkcie z materiałem i czasem maszyny, zużycie filamentu, obłożenie drukarek z danych Bambu, wydajność zespołu, najlepiej sprzedające się produkty.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="bezpieczenstwo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Priorytet nr 1</span>
+      <h2>Bezpieczeństwo na własnym serwerze</h2>
+      <p>Własna maszyna daje pełną kontrolę, ale to Ty odpowiadasz za aktualizacje, kopie i sieć. Standardy odniesienia: OWASP ASVS poziom 2 (serwer, sklep), OWASP MASVS (Android), CIS Benchmark (system serwera).</p>
+    </div>
+    <div class="sec-grid">
+      <div class="sbox"><h3>Sieć i serwer <span class="lvl">KRYTYCZNE</span></h3><ul>
+        <li>Sklep publikowany przez Cloudflare Tunnel: nie otwierasz portów na routerze, a domowe IP jest ukryte i chronione przed DDoS</li>
+        <li>Panel i API zarządzania dostępne wyłącznie przez VPN WireGuard (lub Tailscale), nigdy z publicznego internetu</li>
+        <li>Trzy osobne sieci: DMZ, wewnętrzna, drukarki (VLAN); domyślnie wszystko zablokowane</li>
+        <li>Logowanie SSH tylko kluczem, automatyczne łatki bezpieczeństwa, Fail2ban</li>
+      </ul></div>
+      <div class="sbox"><h3>Logowanie i uprawnienia <span class="lvl">KRYTYCZNE</span></h3><ul>
+        <li>Keycloak (OIDC), aplikacja Android przez <code>Authorization Code + PKCE</code></li>
+        <li>Obowiązkowe MFA dla pracowników; passkey lub TOTP</li>
+        <li>Token dostępu 10 min, rotowany refresh token; po zwolnieniu pracownika jedno kliknięcie odcina wszystkie urządzenia</li>
+        <li>Klienci sklepu w osobnej domenie logowania niż pracownicy</li>
+      </ul></div>
+      <div class="sbox"><h3>Sklep WWW <span class="lvl">WYSOKIE</span></h3><ul>
+        <li>Konto bazy sklepu: tylko odczyt widoku dostępności z magazynu sprzedażowego i dopisywanie zamówień; do schematu <code>produkcja</code> nie ma żadnych uprawnień</li>
+        <li>Ceny i stan zawsze liczone po stronie serwera, nigdy z formularza</li>
+        <li>CSRF, CSP, HSTS, limity zapytań na logowanie i koszyk, CAPTCHA po serii błędów</li>
+        <li>Dane kart obsługuje bramka płatności; status „opłacone” tylko z podpisanego webhooka</li>
+      </ul></div>
+      <div class="sbox"><h3>Drukarki Bambu <span class="lvl">WYSOKIE</span></h3><ul>
+        <li>Kody dostępu LAN i token konta Bambu szyfrowane w bazie (AES-GCM, klucz poza bazą)</li>
+        <li>Integracja domyślnie tylko do odczytu; ewentualne sterowanie (pauza, stop) tylko dla roli Kierownik i wyżej, z wpisem w audycie</li>
+        <li>Drukarki w VLAN bez dostępu do internetu poza aktualizacjami, które włączasz ręcznie</li>
+      </ul></div>
+      <div class="sbox"><h3>Aplikacje pracowników <span class="lvl">WYSOKIE</span></h3><ul>
+        <li>Android: tokeny w Android Keystore, certificate pinning, Play Integrity, R8</li>
+        <li>Zgubiony telefon: zdalne wylogowanie i blokada urządzenia w panelu</li>
+        <li>Desktop (PWA): brak danych lokalnych, sesja wygasa po 30 min bezczynności</li>
+      </ul></div>
+      <div class="sbox"><h3>Dane, RODO, kopie <span class="lvl">WYSOKIE</span></h3><ul>
+        <li>Dane osobowe klientów i pracowników szyfrowane w kolumnach, maskowane w logach</li>
+        <li>Dziennik audytu tylko do dopisywania: kto, co, kiedy, z jakiego urządzenia</li>
+        <li>Kopie 3-2-1: na serwerze, na drugim dysku, zaszyfrowane poza domem; test odtworzenia co miesiąc</li>
+        <li>CI: FindSecBugs, OWASP Dependency-Check, skan OWASP ZAP sklepu przed każdym wdrożeniem</li>
+      </ul></div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Uprawnienie</th><th>Właściciel</th><th>Kierownik</th><th>Operator druku</th><th>Magazynier</th><th>Sprzedawca</th></tr></thead>
+        <tbody>
+          <tr><td>Podgląd drukarek i AMS</td><td class="yes">tak</td><td class="yes">tak</td><td class="yes">tak</td><td class="part">tylko AMS</td><td class="no">nie</td></tr>
+          <tr><td>Pauza / stop wydruku</td><td class="yes">tak + MFA</td><td class="yes">tak</td><td class="part">tylko pauza</td><td class="no">nie</td><td class="no">nie</td></tr>
+          <tr><td>Magazyn produkcyjny: przyjęcie i wydanie</td><td class="yes">tak</td><td class="yes">tak</td><td class="part">odpis zużycia</td><td class="yes">tak</td><td class="no">nie</td></tr>
+          <tr><td>Magazyn sprzedażowy: przyjęcie i wydanie</td><td class="yes">tak</td><td class="yes">tak</td><td class="part">przyjęcie z produkcji</td><td class="yes">tak</td><td class="part">podgląd i rezerwacje</td></tr>
+          <tr><td>Zamówienia u dostawców</td><td class="yes">tak</td><td class="yes">tak</td><td class="no">nie</td><td class="part">tylko szkic</td><td class="no">nie</td></tr>
+          <tr><td>Oferty i ceny</td><td class="yes">tak</td><td class="yes">tak</td><td class="no">nie</td><td class="no">nie</td><td class="part">oferty bez zmiany cennika</td></tr>
+          <tr><td>Pracownicy, grafik, czas pracy</td><td class="yes">tak</td><td class="part">grafik i zadania</td><td class="part">tylko swoje</td><td class="part">tylko swoje</td><td class="part">tylko swoje</td></tr>
+          <tr><td>Użytkownicy i role, kopie, konto Bambu</td><td class="yes">tak + MFA</td><td class="no">nie</td><td class="no">nie</td><td class="no">nie</td><td class="no">nie</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="sklep">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Sklep internetowy</span>
+      <h2>Responsywny, po polsku i angielsku, jasny i ciemny</h2>
+      <p>Jeden sklep, który dopasowuje się do ekranu, języka i motywu klienta. Makietę poniżej możesz przełączać: zmień język i motyw, a obie wersje (komputer i telefon) zmienią się razem.</p>
+    </div>
+    <div class="feat">
+      <div class="chg"><span class="mono">Każde urządzenie</span><b>Responsywność</b><ul>
+        <li>Projekt od telefonu w górę: 360, 768, 1024 i 1440 px</li>
+        <li>Zdjęcia w AVIF / WebP w kilku rozmiarach</li>
+        <li>Cel: Lighthouse ≥ 90 na telefonie</li>
+        <li>Dostępność WCAG 2.2 AA: dotyk, klawiatura, czytniki ekranu</li>
+      </ul></div>
+      <div class="chg"><span class="mono">PL · EN</span><b>Zmiana języka</b><ul>
+        <li>Adresy <code>/pl/</code> i <code>/en/</code> z <code>hreflang</code>, żeby Google indeksował obie wersje</li>
+        <li>Teksty interfejsu w <code>messages_pl.properties</code> i <code>messages_en.properties</code></li>
+        <li>Opisy produktów tłumaczone w bazie, edytowane w aplikacji</li>
+        <li>Formaty wg języka: <span class="mono">39,00 zł</span> / <span class="mono">PLN 39.00</span>; e-maile w języku klienta</li>
+      </ul></div>
+      <div class="chg"><span class="mono">Jasny · Ciemny</span><b>Tryb ciemny i jasny</b><ul>
+        <li>Domyślnie według ustawień urządzenia</li>
+        <li>Wybór klienta zapamiętany w ciasteczku i na koncie</li>
+        <li>Bez mignięcia jasnego ekranu przy ładowaniu</li>
+        <li>Kontrast sprawdzony w obu motywach, zdjęcia na neutralnym tle</li>
+      </ul></div>
+    </div>
+
+    <div class="demo-bar" role="group" aria-label="Przełączniki makiety">
+      <b>Wypróbuj na makiecie</b>
+      <label>Język <span class="tog"><button type="button" id="lang-pl" data-lang-btn="pl" aria-pressed="true">PL</button><button type="button" id="lang-en" data-lang-btn="en" aria-pressed="false">EN</button></span></label>
+      <label>Motyw <span class="tog"><button type="button" id="theme-light" data-theme-btn="light" aria-pressed="true">Jasny</button><button type="button" id="theme-dark" data-theme-btn="dark" aria-pressed="false">Ciemny</button></span></label>
+    </div>
+
+    <div class="shopdemo" id="shopdemo" lang="pl">
+      <div class="demo-grid">
+        <div class="win-wrap">
+          <div class="win shop" aria-label="Makieta sklepu na komputerze">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">🔒 <span data-i18n="url">sklep.warstwa.pl/pl/kategoria/dom</span></span></div>
+            <div class="hdr"><span class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Warstwa</span><nav><span data-i18n="n1">Dom</span><span data-i18n="n2">Gaming</span><span data-i18n="n3">Części</span><span data-i18n="n4">Na zamówienie</span><span data-i18n="n5">Dla firm</span></nav><span class="cart"><span class="lgsw"><span data-l="pl" class="on">PL</span> · <span data-l="en">EN</span></span><span class="th-ic" aria-hidden="true">☾</span><span data-i18n="acc">Konto</span><span class="b" data-i18n="cart">Koszyk · 2</span></span></div>
+            <div class="hero2">
+              <div><h5 data-i18n="ht">Drukujemy w Polsce, wysyłamy w 48 h</h5><p data-i18n="hp">Wszystko, co widzisz jako „dostępne”, leży u nas na półce. Resztę drukujemy specjalnie dla Ciebie.</p><span class="btn" data-i18n="hb">Zobacz nowości</span></div>
+              <div class="viz"><svg width="200" height="100" viewBox="0 0 220 110" aria-hidden="true"><g fill="var(--accent)"><rect x="60" y="80" width="100" height="7" rx="2"/><rect x="63" y="71" width="94" height="7" rx="2"/><rect x="66" y="62" width="88" height="7" rx="2"/><rect x="69" y="53" width="82" height="7" rx="2" opacity=".8"/><rect x="72" y="44" width="76" height="7" rx="2" opacity=".55"/></g><rect x="20" y="92" width="180" height="6" rx="2" fill="var(--ink)"/></svg></div>
+            </div>
+            <div class="body">
+              <div class="filters">
+                <div style="display:grid;gap:6px"><b data-i18n="fa">Dostępność</b><label><span class="box on"></span><span data-i18n="fn">Wysyłka od ręki</span></label><label><span class="box"></span><span data-i18n="fm">Na zamówienie</span></label></div>
+                <div style="display:grid;gap:6px"><b data-i18n="fmat">Materiał</b><label><span class="box on"></span>PLA</label><label><span class="box on"></span>PETG</label><label><span class="box"></span>TPU</label></div>
+                <div style="display:grid;gap:6px"><b data-i18n="fc">Kolor</b><div style="display:flex;gap:6px"><span class="dot" style="width:16px;height:16px;background:var(--accent)"></span><span class="dot" style="width:16px;height:16px;background:var(--cool)"></span><span class="dot" style="width:16px;height:16px;background:var(--ok)"></span><span class="dot" style="width:16px;height:16px;background:var(--ink)"></span></div></div>
+              </div>
+              <div class="prods">
+                <div class="prod"><div class="img"><svg width="64" height="64" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 22h32l-4 30H18z" fill="var(--accent)"/><path d="M30 20c-6-8-2-14 0-16 2 2 6 8 0 16z" fill="var(--ok)"/></svg></div><div class="m"><b data-i18n="p1">Doniczka Spiral M</b><span class="pr" data-i18n="c1">39,00 zł</span><span class="avail ok"><span class="dot" style="background:var(--ok)"></span><span data-i18n="a1">W magazynie: 14 szt.</span></span></div></div>
+                <div class="prod"><div class="img"><svg width="64" height="64" viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,8 50,46 10,46" fill="var(--warn)"/><polygon points="30,8 40,46 20,46" fill="var(--accent)" opacity=".6"/></svg></div><div class="m"><b data-i18n="p2">Lampka Low-Poly</b><span class="pr" data-i18n="c2">89,00 zł</span><span class="avail lo"><span class="dot" style="background:var(--warn)"></span><span data-i18n="a2">Ostatnie 2 sztuki</span></span></div></div>
+                <div class="prod"><div class="img"><svg width="64" height="64" viewBox="0 0 60 60" aria-hidden="true"><rect x="16" y="12" width="28" height="36" rx="4" fill="var(--cool)"/><rect x="22" y="18" width="16" height="10" rx="2" fill="var(--surface)"/></svg></div><div class="m"><b data-i18n="p3">Organizer na biurko</b><span class="pr" data-i18n="c3">59,00 zł</span><span class="avail mto"><span class="dot" style="background:var(--cool)"></span><span data-i18n="a3">Na zamówienie · wysyłka za 3 dni</span></span></div></div>
+                <div class="prod"><div class="img"><svg width="64" height="64" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="16" fill="none" stroke="var(--ink)" stroke-width="6"/><circle cx="30" cy="30" r="5" fill="var(--accent)"/></svg></div><div class="m"><b data-i18n="p4">Podstawka pod kubek</b><span class="pr" data-i18n="c4">19,00 zł</span><span class="avail ok"><span class="dot" style="background:var(--ok)"></span><span data-i18n="a4">W magazynie: 41 szt.</span></span></div></div>
+              </div>
+            </div>
+            <div class="sync"><span data-i18n="sync">stan z magazynu sprzedażowego · aktualizacja 09:41:12</span><span>dostepnosc_produktow · read-only</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="phone"><div class="screen mshop" aria-label="Makieta sklepu na telefonie">
+            <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+            <div class="mhdr"><span class="brand"><span class="ic" aria-hidden="true">☰</span>Warstwa</span><span class="tools"><span class="lgsw"><span data-l="pl" class="on">PL</span>·<span data-l="en">EN</span></span><span class="th-ic" aria-hidden="true">☾</span><span class="ic">2</span></span></div>
+            <div class="mhero"><b data-i18n="ht">Drukujemy w Polsce, wysyłamy w 48 h</b><i data-i18n="hb">Zobacz nowości</i></div>
+            <div class="mchips"><span class="on" data-i18n="fn">Wysyłka od ręki</span><span data-i18n="fm">Na zamówienie</span></div>
+            <div class="mgrid">
+              <div class="mprod"><div class="img"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 22h32l-4 30H18z" fill="var(--accent)"/><path d="M30 20c-6-8-2-14 0-16 2 2 6 8 0 16z" fill="var(--ok)"/></svg></div><div class="m"><b data-i18n="p1">Doniczka Spiral M</b><span class="pr" data-i18n="c1">39,00 zł</span><span class="avail ok" data-i18n="a1">W magazynie: 14 szt.</span></div></div>
+              <div class="mprod"><div class="img"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,8 50,46 10,46" fill="var(--warn)"/><polygon points="30,8 40,46 20,46" fill="var(--accent)" opacity=".6"/></svg></div><div class="m"><b data-i18n="p2">Lampka Low-Poly</b><span class="pr" data-i18n="c2">89,00 zł</span><span class="avail lo" data-i18n="a2">Ostatnie 2 sztuki</span></div></div>
+              <div class="mprod"><div class="img"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><rect x="16" y="12" width="28" height="36" rx="4" fill="var(--cool)"/><rect x="22" y="18" width="16" height="10" rx="2" fill="var(--surface)"/></svg></div><div class="m"><b data-i18n="p3">Organizer na biurko</b><span class="pr" data-i18n="c3">59,00 zł</span><span class="avail mto" data-i18n="a3s">Na zamówienie · 3 dni</span></div></div>
+              <div class="mprod"><div class="img"><svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="16" fill="none" stroke="var(--ink)" stroke-width="6"/><circle cx="30" cy="30" r="5" fill="var(--accent)"/></svg></div><div class="m"><b data-i18n="p4">Podstawka pod kubek</b><span class="pr" data-i18n="c4">19,00 zł</span><span class="avail ok" data-i18n="a4">W magazynie: 41 szt.</span></div></div>
+            </div>
+          </div></div>
+          <p class="ph-cap"><b>Ten sam sklep na telefonie</b>Układ przechodzi w jedną kolumnę nawigacji i dwie kolumny produktów.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>Dostępność przy produktach</b> pochodzi wyłącznie z magazynu sprzedażowego: liczba sztuk, „ostatnie sztuki” albo czas druku na zamówienie. Materiały produkcyjne nigdy nie trafiają do sklepu.</p>
+  </div>
+</section>
+
+<section id="makiety">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Wizualizacja celu</span>
+      <h2>Aplikacja zarządzania</h2>
+      <p>Pięć ekranów aplikacji na Androida i ta sama aplikacja na komputerze. Dane na makietach są przykładowe.</p>
+    </div>
+
+    <div class="phones">
+      <!-- 1 Pulpit -->
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>VPN · 5G</span></div>
+          <div class="appbar"><h4>Dzień dobry, Marta</h4><span class="ic">3</span></div>
+          <div class="scr-body">
+            <div class="minikpi">
+              <div class="card"><small>Sprzedaż dziś</small><b>2 418 zł</b></div>
+              <div class="card"><small>Do wysłania</small><b>11</b></div>
+              <div class="card"><small>Drukarki</small><b>3 / 4</b></div>
+              <div class="card"><small>Zadania zespołu</small><b>8</b></div>
+            </div>
+            <div class="alert bad"><span class="dot" style="background:var(--bad);margin-top:3px"></span><div><b>P1S #2: błąd HMS</b><span>Splątany filament w AMS, slot 3 · 14:02</span></div></div>
+            <div class="alert warn"><span class="dot" style="background:var(--warn);margin-top:3px"></span><div><b>PETG niebieski: 220 g</b><span>Zostało na ok. 1 wydruk. Dodać do zamówienia u dostawcy?</span></div></div>
+            <div class="card">
+              <div class="li"><div><b>#W-2611-0482</b><small>obudowa_rpi5 · drukuje</small></div><span class="st run">63%</span></div>
+              <div class="li"><div><b>#W-2611-0479</b><small>Doniczka Spiral × 3</small></div><span class="st idle">do wysyłki</span></div>
+              <div class="li"><div><b>OF-2611-014</b><small>Firma ABC · 120 szt.</small></div><span class="st low">czeka</span></div>
+            </div>
+          </div>
+          <div class="tabbar"><span class="on">Pulpit</span><span>Drukarki</span><span>Magazyn</span><span>Zamów.</span><span>Zespół</span></div>
+        </div></div>
+        <p class="ph-cap"><b>Pulpit</b>Najważniejsze liczby i alerty z drukarek i magazynu na jednym ekranie.</p>
+      </div>
+
+      <!-- 2 Drukarka Bambu -->
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>VPN · 5G</span></div>
+          <div class="appbar"><span class="ic">‹</span><h4>X1 Carbon · P-04</h4><span class="st run">drukuje</span></div>
+          <div class="scr-body">
+            <div class="cam"><span class="live">NA ŻYWO</span><svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="58" width="100" height="6" fill="#2a2f4a"/><g fill="#5b78e8"><rect x="34" y="50" width="52" height="4" rx="1"/><rect x="34" y="45" width="52" height="4" rx="1"/><rect x="34" y="40" width="52" height="4" rx="1"/><rect x="34" y="35" width="52" height="4" rx="1" opacity=".7"/></g><rect x="52" y="14" width="16" height="14" rx="2" fill="#9aa0bd"/><rect x="58" y="28" width="4" height="6" fill="#ff7a3d"/></svg><span class="res">kamera 1080p</span></div>
+            <div class="card"><div style="display:flex;justify-content:space-between"><b>obudowa_rpi5</b><span class="mono">63%</span></div><div class="prog"><i style="width:63%"></i></div><div style="display:flex;justify-content:space-between;margin-top:5px;color:var(--muted);font-size:10.5px" class="mono"><span>warstwa 98 / 155</span><span>zostało 2 h 04 min</span></div></div>
+            <div class="temps"><div><small>Dysza</small><b>250 / 250°</b></div><div><small>Stół</small><b>80 / 80°</b></div><div><small>Komora</small><b>38°</b></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><b>AMS 1</b><small style="color:var(--muted);font-size:10px">wilgotność 18% · połączone z magazynem</small></div>
+            <div class="ams">
+              <div class="slot act"><div class="spoolv"><u style="height:22%;background:var(--cool)"></u></div><b>22%</b><small>PETG</small></div>
+              <div class="slot"><div class="spoolv"><u style="height:74%;background:var(--ink)"></u></div><b>740 g</b><small>PLA</small></div>
+              <div class="slot"><div class="spoolv"><u style="height:51%;background:var(--accent)"></u></div><b>51%</b><small>PETG</small></div>
+              <div class="slot"><div class="spoolv"><u style="height:90%;background:#e8e8e8"></u></div><b>900 g</b><small>PLA</small></div>
+            </div>
+            <div class="seg"><span>Pauza</span><span>Światło</span><span>Historia</span></div>
+          </div>
+          <div class="tabbar"><span>Pulpit</span><span class="on">Drukarki</span><span>Magazyn</span><span>Zamów.</span><span>Zespół</span></div>
+        </div></div>
+        <p class="ph-cap"><b>Drukarka Bambu Lab</b>Kamera, postęp, temperatury i 4 sloty AMS. Procent pochodzi z RFID Bambu, gramy z wyliczeń systemu.</p>
+      </div>
+
+      <!-- 3 Magazyn -->
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>Wi-Fi</span></div>
+          <div class="appbar"><h4>Magazyn</h4><span class="st err">tylko zespół</span><span class="ic">QR</span></div>
+          <div class="scr-body">
+            <div class="seg"><span class="on">Produkcyjny</span><span>Sprzedażowy</span></div>
+            <div class="card">
+              <div class="li"><div class="person"><span class="dot" style="background:var(--cool)"></span><div><b>PETG niebieski</b><small>Fiberlogy · w AMS P-04 slot 1</small><div class="bar" style="width:120px"><u style="width:22%;background:var(--warn)"></u></div></div></div><span class="mono">220 g</span></div>
+              <div class="li"><div class="person"><span class="dot" style="background:var(--warn)"></span><div><b>PLA złoty</b><small>Bambu · w AMS P-06 slot 2</small><div class="bar" style="width:120px"><u style="width:8%;background:var(--bad)"></u></div></div></div><span class="mono">48 g</span></div>
+              <div class="li"><div class="person"><span class="dot" style="background:var(--ink)"></span><div><b>PLA czarny</b><small>3 szpule · regał B, półka 1</small><div class="bar" style="width:120px"><u style="width:86%;background:var(--ok)"></u></div></div></div><span class="mono">3 740 g</span></div>
+              <div class="li"><div class="person"><span class="dot" style="background:var(--muted)"></span><div><b>Kółka do breloków 25 mm</b><small>akcesoria · szuflada C3</small><div class="bar" style="width:120px"><u style="width:15%;background:var(--warn)"></u></div></div></div><span class="mono">37 szt.</span></div>
+            </div>
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Propozycja zamówienia</b><div style="color:var(--muted);font-size:10.5px">5 pozycji · Fiberlogy, Bambu Lab</div></div><span class="st low">do akceptacji</span></div>
+            <div class="cta acc"><span>Przyjmij dostawę (skan QR)</span><span>›</span></div>
+          </div>
+          <div class="tabbar"><span>Pulpit</span><span>Drukarki</span><span class="on">Magazyn</span><span>Zamów.</span><span>Zespół</span></div>
+        </div></div>
+        <p class="ph-cap"><b>Magazyn produkcyjny</b>Widoczny tylko dla zespołu: filamenty w gramach, akcesoria w sztukach, szpule w slotach AMS, propozycje zamówień.</p>
+      </div>
+
+      <!-- 4 Oferta -->
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>VPN · 5G</span></div>
+          <div class="appbar"><span class="ic">‹</span><h4>Oferta OF-2611-014</h4><span class="st low">szkic</span></div>
+          <div class="scr-body">
+            <div class="card"><b>Firma ABC sp. z o.o.</b><div style="color:var(--muted);font-size:10.5px">Uchwyty montażowe · plik uchwyt_v3.3mf</div></div>
+            <div class="card">
+              <div class="li"><span>Ilość</span><span class="mono">120 szt.</span></div>
+              <div class="li"><span>Materiał</span><span class="mono">PETG czarny · 4,32 kg</span></div>
+              <div class="li"><span>Czas maszyn</span><span class="mono">46 h (4 drukarki)</span></div>
+              <div class="li"><span>Koszt własny</span><span class="mono">612,00 zł</span></div>
+              <div class="li"><span>Marża</span><span class="mono">45%</span></div>
+              <div class="li"><b>Cena netto</b><b class="mono" style="color:var(--accent)">1 110,00 zł</b></div>
+            </div>
+            <div class="card"><div class="li"><span>Termin realizacji</span><span class="mono">4 dni robocze</span></div><div class="li"><span>Ważna do</span><span class="mono">17.11.2026</span></div></div>
+            <div class="cta"><span>Wyślij PDF do klienta</span><span>›</span></div>
+          </div>
+          <div class="tabbar"><span>Pulpit</span><span>Drukarki</span><span>Magazyn</span><span class="on">Zamów.</span><span>Zespół</span></div>
+        </div></div>
+        <p class="ph-cap"><b>Oferta B2B</b>Wycena z pliku 3MF, koszt własny i marża, termin liczony z wolnych drukarek.</p>
+      </div>
+
+      <!-- 5 Zespół -->
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>Wi-Fi</span></div>
+          <div class="appbar"><h4>Zespół · wtorek</h4><span class="ic">+</span></div>
+          <div class="scr-body">
+            <div class="card">
+              <div class="li"><div class="person"><span class="av" style="background:var(--cool)">TW</span><div><b>Tomek W.</b><small>Operator druku · 7:00–15:00</small></div></div><span class="st run">w pracy</span></div>
+              <div class="li"><div class="person"><span class="av" style="background:var(--ok)">AK</span><div><b>Ania K.</b><small>Magazyn + wysyłka · 9:00–17:00</small></div></div><span class="st run">w pracy</span></div>
+              <div class="li"><div class="person"><span class="av" style="background:var(--muted)">PL</span><div><b>Piotr L.</b><small>Operator druku · 14:00–22:00</small></div></div><span class="st idle">od 14:00</span></div>
+            </div>
+            <b>Zadania</b>
+            <div class="card">
+              <div class="li"><div><b>Zdjąć wydruk z P-01</b><small>auto z Bambu · 2 min temu</small></div><span class="st low">Tomek</span></div>
+              <div class="li"><div><b>Usunąć splątanie, AMS P1S #2</b><small>auto z HMS · pilne</small></div><span class="st err">Tomek</span></div>
+              <div class="li"><div><b>Spakować #W-2611-0479</b><small>InPost · do 15:00</small></div><span class="st run">Ania</span></div>
+              <div class="li"><div><b>Inwentaryzacja regału B</b><small>ręczne · tydzień 45</small></div><span class="st idle">Ania</span></div>
+            </div>
+          </div>
+          <div class="tabbar"><span>Pulpit</span><span>Drukarki</span><span>Magazyn</span><span>Zamów.</span><span class="on">Zespół</span></div>
+        </div></div>
+        <p class="ph-cap"><b>Pracownicy i zadania</b>Grafik i obecność, zadania tworzone automatycznie ze zdarzeń drukarek i zamówień.</p>
+      </div>
+    </div>
+
+
+    <!-- Desktop app -->
+    <div class="win-wrap">
+      <div class="win" role="img" aria-label="Makieta aplikacji zarządzania na komputerze: farma drukarek Bambu z poziomami AMS">
+        <div class="chrome"><i></i><i></i><i></i><span class="ttl">Warstwa · Zarządzanie</span><span class="url" style="margin-left:auto">aplikacja PWA · połączono przez LAN</span></div>
+        <div class="dk">
+          <aside class="side">
+            <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Warstwa</div>
+            <a>Pulpit</a>
+            <a class="on">Drukarki <em>1</em></a>
+            <a>Produkcja <em>12</em></a>
+            <a>Magazyn <em>3</em></a>
+            <a>Zamówienia magazynowe</a>
+            <a>Zamówienia ze sklepu <em>7</em></a>
+            <a>Oferty</a>
+            <a>Pracownicy</a>
+            <a>Raporty</a>
+            <a>Dziennik audytu</a>
+            <div class="user">Marta K. · Właściciel<br>MFA aktywne · Bambu: tryb LAN</div>
+          </aside>
+          <div class="main">
+            <div class="mhead"><h4>Drukarki Bambu Lab</h4><div class="btns"><span class="b">Połącz konto Bambu</span><span class="b p">+ Dodaj drukarkę</span></div></div>
+            <div class="farm">
+              <div class="pr-card"><div class="top"><div><b>P-04 · X1 Carbon</b><small>192.168.30.14 · AMS ×1</small></div><span class="st run">drukuje 63%</span></div><div class="job"><span>obudowa_rpi5 · #0482</span><span class="mono">2 h 04 min</span></div><div class="prog"><i style="width:63%"></i></div><div class="mams"><div class="act"><u style="height:22%;background:var(--cool)"></u><span>22%</span></div><div><u style="height:74%;background:var(--ink)"></u><span>740 g</span></div><div><u style="height:51%;background:var(--accent)"></u><span>51%</span></div><div><u style="height:90%;background:#d8d8d8"></u><span>900 g</span></div></div></div>
+              <div class="pr-card"><div class="top"><div><b>P-01 · P1S</b><small>192.168.30.11 · AMS ×1</small></div><span class="st run">drukuje 92%</span></div><div class="job"><span>Brelok_logo × 24</span><span class="mono">0 h 11 min</span></div><div class="prog"><i style="width:92%"></i></div><div class="mams"><div class="act"><u style="height:66%;background:var(--ink)"></u><span>66%</span></div><div><u style="height:40%;background:var(--ok)"></u><span>400 g</span></div><div><u style="height:80%;background:#d8d8d8"></u><span>80%</span></div><div><u style="height:0%"></u><span>pusty</span></div></div></div>
+              <div class="pr-card" style="border-color:var(--bad)"><div class="top"><div><b>P-02 · P1S</b><small>192.168.30.12 · AMS ×1</small></div><span class="st err">błąd HMS</span></div><div class="job"><span>Doniczka Spiral M · pauza</span><span class="mono">0700-2000-0002</span></div><div class="prog"><i style="width:41%"></i></div><div class="mams"><div><u style="height:51%;background:var(--accent)"></u><span>51%</span></div><div><u style="height:35%;background:var(--warn)"></u><span>350 g</span></div><div class="act"><u style="height:58%;background:var(--accent)"></u><span>splątany</span></div><div><u style="height:70%;background:var(--ink)"></u><span>70%</span></div></div></div>
+            </div>
+            <div class="panel">
+              <h5>Zużycie filamentu ze wszystkich AMS <span>ostatnie 7 dni · z raportów MQTT</span></h5>
+              <table>
+                <thead><tr><th>Filament</th><th>Zużyto</th><th>Zostało (magazyn + AMS)</th><th>Wystarczy na</th><th>Akcja</th></tr></thead>
+                <tbody>
+                  <tr><td>PLA złoty · Bambu</td><td class="mono">1 210 g</td><td class="mono">48 g</td><td><span class="st err">&lt; 1 dzień</span></td><td>W propozycji zamówienia</td></tr>
+                  <tr><td>PETG niebieski · Fiberlogy</td><td class="mono">980 g</td><td class="mono">220 g</td><td><span class="st low">ok. 1,5 dnia</span></td><td>W propozycji zamówienia</td></tr>
+                  <tr><td>PLA czarny · Bambu</td><td class="mono">2 050 g</td><td class="mono">4 400 g</td><td><span class="st idle">ok. 15 dni</span></td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="ph-cap" style="max-width:none"><b>Aplikacja na komputerze</b>Ten sam system w osobnym oknie na PC: farma drukarek z poziomami AMS i prognozą, na ile starczy filamentu.</p>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Kolejność prac</span>
+      <h2>Plan budowy</h2>
+      <p>Najpierw serwer i bezpieczeństwo, potem integracja z Bambu, bo zasila magazyn danymi o zużyciu. Sklep WWW na końcu, kiedy stan magazynu jest już wiarygodny.</p>
+    </div>
+    <div class="road">
+      <div><span class="mono">Etap 1 · 4–6 tyg.</span><h3>Serwer i fundament</h3><ul><li>Przygotowanie maszyny: strefy sieci, VPN, kopie</li><li>Keycloak, role, MFA</li><li>Model danych, dziennik audytu</li><li>CI i wdrożenia Docker</li></ul></div>
+      <div><span class="mono">Etap 2 · 6–8 tyg.</span><h3>Pracownia</h3><ul><li>Moduł Bambu (LAN, AMS, kamera)</li><li>Magazyn produkcyjny i sprzedażowy, QR</li><li>Produkcja i zadania</li><li>Aplikacja Android + panel PWA</li></ul></div>
+      <div><span class="mono">Etap 3 · 5–7 tyg.</span><h3>Handel</h3><ul><li>Zamówienia magazynowe</li><li>Oferty z wyceną 3MF</li><li>Pracownicy i grafik</li><li>Raporty</li></ul></div>
+      <div><span class="mono">Etap 4 · 5–6 tyg.</span><h3>Sklep WWW</h3><ul><li>Katalog z dostępnością, PL / EN</li><li>Responsywność, tryb jasny i ciemny</li><li>Koszyk, płatności, wysyłka, KSeF</li><li>Test penetracyjny</li><li>Start sklepu</li></ul></div>
+    </div>
+    <p class="note"><b>Do ustalenia przed startem:</b> jakie masz modele drukarek Bambu i ile ich jest, jaki system jest na Twojej maszynie (oraz ile ma RAM i dysków), czy masz już domenę i czy pracownicy będą używać prywatnych telefonów, czy służbowych.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Projekt koncepcyjny v0.4 · 3 listopada 2026 · ceny, terminy i dane na makietach są szacunkowe lub przykładowe. Integracja Bambu Lab opiera się na nieoficjalnym protokole MQTT.</div>
+</footer>
+
+<script>
+(function(){
+  var demo=document.getElementById('shopdemo');
+  if(!demo) return;
+  var dict={
+    pl:{url:'sklep.warstwa.pl/pl/kategoria/dom',n1:'Dom',n2:'Gaming',n3:'Części',n4:'Na zamówienie',n5:'Dla firm',acc:'Konto',cart:'Koszyk · 2',
+      ht:'Drukujemy w Polsce, wysyłamy w 48 h',hp:'Wszystko, co widzisz jako „dostępne”, leży u nas na półce. Resztę drukujemy specjalnie dla Ciebie.',hb:'Zobacz nowości',
+      fa:'Dostępność',fn:'Wysyłka od ręki',fm:'Na zamówienie',fmat:'Materiał',fc:'Kolor',
+      p1:'Doniczka Spiral M',p2:'Lampka Low-Poly',p3:'Organizer na biurko',p4:'Podstawka pod kubek',
+      c1:'39,00 zł',c2:'89,00 zł',c3:'59,00 zł',c4:'19,00 zł',
+      a1:'W magazynie: 14 szt.',a2:'Ostatnie 2 sztuki',a3:'Na zamówienie · wysyłka za 3 dni',a3s:'Na zamówienie · 3 dni',a4:'W magazynie: 41 szt.',
+      sync:'stan z magazynu sprzedażowego · aktualizacja 09:41:12'},
+    en:{url:'sklep.warstwa.pl/en/category/home',n1:'Home',n2:'Gaming',n3:'Parts',n4:'Made to order',n5:'Business',acc:'Account',cart:'Cart · 2',
+      ht:'Printed in Poland, shipped in 48 h',hp:'Everything marked “in stock” is on our shelf. Everything else we print just for you.',hb:'See what’s new',
+      fa:'Availability',fn:'Ships today',fm:'Made to order',fmat:'Material',fc:'Colour',
+      p1:'Spiral Planter M',p2:'Low-Poly Lamp',p3:'Desk Organiser',p4:'Mug Coaster',
+      c1:'PLN 39.00',c2:'PLN 89.00',c3:'PLN 59.00',c4:'PLN 19.00',
+      a1:'In stock: 14 pcs',a2:'Only 2 left',a3:'Made to order · ships in 3 days',a3s:'Made to order · 3 days',a4:'In stock: 41 pcs',
+      sync:'stock from sales warehouse · updated 09:41:12'}
+  };
+  function setLang(l){
+    demo.querySelectorAll('[data-i18n]').forEach(function(el){var v=dict[l][el.getAttribute('data-i18n')];if(v!=null)el.textContent=v;});
+    demo.setAttribute('lang',l);
+    demo.querySelectorAll('.lgsw [data-l]').forEach(function(s){s.classList.toggle('on',s.getAttribute('data-l')===l);});
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang-btn')===l));});
+  }
+  function setTheme(t){
+    demo.classList.remove('light','dark');demo.classList.add(t);
+    demo.querySelectorAll('.th-ic').forEach(function(s){s.textContent=t==='dark'?'☀':'☾';});
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-btn')===t));});
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang-btn'));});});
+  document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.addEventListener('click',function(){setTheme(b.getAttribute('data-theme-btn'));});});
+  var attr=document.documentElement.getAttribute('data-theme');
+  var dark=attr?attr==='dark':!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  setTheme(dark?'dark':'light');
+  setLang('pl');
+})();
+</script>
