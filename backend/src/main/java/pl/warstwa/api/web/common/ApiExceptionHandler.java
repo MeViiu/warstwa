@@ -19,6 +19,7 @@ import pl.warstwa.api.application.auth.AuthenticationFailedException;
 import pl.warstwa.api.application.auth.LoginBlockedException;
 import pl.warstwa.api.domain.common.DomainException;
 import pl.warstwa.api.domain.common.NotFoundException;
+import pl.warstwa.api.web.publiccatalog.ShopKeyRejectedException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-        @ExceptionHandler(DomainException.class)
+    @ExceptionHandler(DomainException.class)
     public ProblemDetail businessRule(DomainException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
@@ -57,6 +58,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(LoginBlockedException.class)
     public ProblemDetail loginBlocked(LoginBlockedException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+    }
+
+    @ExceptionHandler(ShopKeyRejectedException.class)
+    public ProblemDetail shopKeyRejected(ShopKeyRejectedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
     @Override

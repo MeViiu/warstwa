@@ -33,3 +33,6 @@ warstwa:
     lockout: PT15M
   crypto:
     key: ${WARSTWA_CRYPTO_KEY}
+  shop:
+    api-key: ${WARSTWA_SHOP_API_KEY:}
+    public-url: ${WARSTWA_SHOP_URL:http://localhost:8081}
