@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import pl.warstwa.api.application.auth.AuthenticationFailedException;
+import pl.warstwa.api.application.auth.LoginBlockedException;
 import pl.warstwa.api.domain.common.DomainException;
 import pl.warstwa.api.domain.common.NotFoundException;
 
@@ -47,7 +49,17 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 "Rekord został w międzyczasie zmieniony przez kogoś innego. Odśwież dane i spróbuj ponownie.");
     }
 
-                @Override
+    @ExceptionHandler(AuthenticationFailedException.class)
+    public ProblemDetail authenticationFailed(AuthenticationFailedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    @ExceptionHandler(LoginBlockedException.class)
+    public ProblemDetail loginBlocked(LoginBlockedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+    }
+
+    @Override
     protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e,
                                                                           HttpHeaders headers, HttpStatusCode status,
                                                                           WebRequest request) {
