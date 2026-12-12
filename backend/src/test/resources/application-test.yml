@@ -8,5 +8,7 @@ spring:
       ddl-auto: create-drop
 
 warstwa:
+  security:
+    jwt-secret: dGVzdC1vbmx5LXNlY3JldC1mb3ItaW50ZWdyYXRpb24tdGVzdHMtMTIzNDU2Nzg=
   crypto:
     key: dGVzdC1vbmx5LWFlcy1rZXktMzItYnl0ZXMtbG9uZyE=

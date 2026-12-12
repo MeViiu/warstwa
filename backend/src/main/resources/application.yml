@@ -26,5 +26,10 @@ server:
     include-stacktrace: never
 
 warstwa:
+  security:
+    jwt-secret: ${WARSTWA_JWT_SECRET}
+    token-ttl: PT30M
+    max-failed-logins: 5
+    lockout: PT15M
   crypto:
     key: ${WARSTWA_CRYPTO_KEY}
