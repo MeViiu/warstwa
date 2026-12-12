@@ -1,0 +1,26 @@
+# Konfiguracja produkcyjna (PostgreSQL). Sekrety wyłącznie ze zmiennych środowiskowych.
+# Do pracy na własnym komputerze uruchom profil "local" (patrz README).
+spring:
+  application:
+    name: warstwa-api
+  datasource:
+    url: ${WARSTWA_DB_URL:jdbc:postgresql://localhost:5432/warstwa}
+    username: ${WARSTWA_DB_USER:warstwa}
+    password: ${WARSTWA_DB_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 51MB
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        hbm2ddl:
+          create_namespaces: true
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
