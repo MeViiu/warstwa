@@ -1,0 +1,32 @@
+# Gradle i wyniki budowania
+.gradle/
+build/
+*/build/
+backend/data/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+android/app/release/
+*.apk
+*.aab
+
+# Sekrety: nigdy do repozytorium
+.env
+*.jks
+*.keystore
+
+# System
+.DS_Store
+Thumbs.db
+
+# Pliki generowane przez Vaadin (moduł desktop)
+desktop/src/main/frontend/generated/
+desktop/src/main/bundles/
+desktop/node_modules/
+desktop/package.json
+desktop/package-lock.json
+desktop/vite.generated.ts
+desktop/tsconfig.json
+desktop/types.d.ts
