@@ -8,6 +8,7 @@ import pl.warstwa.api.domain.inventory.ShopListing;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 public record ProductResponse(
         Long id,
@@ -27,9 +28,10 @@ public record ProductResponse(
         String color,
         boolean featured,
         int leadTimeDays,
+        List<Long> imageIds,
         Instant deletedAt) {
 
-    public static ProductResponse from(Product product) {
+    public static ProductResponse from(Product product, List<Long> imageIds) {
         ShopListing listing = product.shopListing();
         return new ProductResponse(
                 product.getId(),
@@ -49,6 +51,7 @@ public record ProductResponse(
                 listing.color(),
                 listing.featured(),
                 listing.leadTimeDays(),
+                imageIds,
                 product.getDeletedAt());
     }
 }

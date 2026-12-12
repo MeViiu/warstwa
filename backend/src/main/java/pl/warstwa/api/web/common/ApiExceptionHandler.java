@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import pl.warstwa.api.application.auth.AuthenticationFailedException;
 import pl.warstwa.api.application.auth.LoginBlockedException;
+import pl.warstwa.api.application.inventory.InvalidImageException;
 import pl.warstwa.api.domain.common.DomainException;
 import pl.warstwa.api.domain.common.NotFoundException;
 import pl.warstwa.api.web.publiccatalog.ShopKeyRejectedException;
@@ -31,6 +32,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail notFound(NotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidImageException.class)
+    public ProblemDetail invalidImage(InvalidImageException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(DomainException.class)
