@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'info.solidsoft.pitest' version '1.15.0'
+}
+
+group = 'pl.warstwa'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters', '-Xlint:unchecked', '-Xlint:deprecation']
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Testy mutacyjne: ./gradlew pitest  (raport: build/reports/pitest/index.html)
+pitest {
+    junit5PluginVersion = '1.2.1'
+    pitestVersion = '1.17.0'
+    targetClasses = [
+            'pl.warstwa.api.domain.*',
+            'pl.warstwa.api.application.*'
+    ]
+    excludedTestClasses = ['*IntegrationTest', '*IT']
+    threads = 4
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+    mutationThreshold = 70
+}
