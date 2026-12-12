@@ -24,3 +24,7 @@ server:
   error:
     include-message: never
     include-stacktrace: never
+
+warstwa:
+  crypto:
+    key: ${WARSTWA_CRYPTO_KEY}
