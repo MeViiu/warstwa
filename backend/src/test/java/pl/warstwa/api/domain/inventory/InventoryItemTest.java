@@ -36,12 +36,13 @@ class InventoryItemTest {
         void eachItemTypeDefinesItsOwnUnitAndWarehouse() {
             List<InventoryItem> items = List.of(
                     plaBlack("1000"),
-                    rings("10"));
+                    rings("10"),
+                    new Product("BRL", "Brelok", dec("15"), dec("3"), dec("1"), null));
 
             assertThat(items).extracting(InventoryItem::unit)
-                    .containsExactly(StockUnit.GRAM, StockUnit.PIECE);
+                    .containsExactly(StockUnit.GRAM, StockUnit.PIECE, StockUnit.PIECE);
             assertThat(items).extracting(InventoryItem::warehouse)
-                    .containsExactly(Warehouse.PRODUCTION, Warehouse.PRODUCTION);
+                    .containsExactly(Warehouse.PRODUCTION, Warehouse.PRODUCTION, Warehouse.SALES);
         }
 
         @Test
@@ -231,6 +232,37 @@ class InventoryItemTest {
             assertThatThrownBy(() -> filament.changePurchasePrice(dec("-0.01"))).isInstanceOf(InvalidOperationException.class);
             filament.changePurchasePrice(dec("0.12"));
             assertThat(filament.getPurchasePricePerUnit()).isEqualByComparingTo("0.12");
+        }
+    }
+
+    @Nested
+    class ProductRules {
+
+        private Product product(String quantity) {
+            return new Product(" brl-logo ", "Brelok", dec("15"), dec(quantity), dec("5"), null);
+        }
+
+        @Test
+        void skuIsNormalized() {
+            assertThat(product("1").getSku()).isEqualTo("BRL-LOGO");
+        }
+
+        @Test
+        void availabilityDependsOnStock() {
+            assertThat(product("0").availability()).isEqualTo(Availability.MADE_TO_ORDER);
+            assertThat(product("4").availability()).isEqualTo(Availability.LOW_STOCK);
+            assertThat(product("5").availability()).isEqualTo(Availability.IN_STOCK);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"0", "-5"})
+        void priceMustBePositive(String price) {
+            assertThatThrownBy(() -> product("1").changePrice(dec(price))).isInstanceOf(InvalidOperationException.class);
+        }
+
+        @Test
+        void skuIsRequired() {
+            assertThatThrownBy(() -> product("1").changeSku(" ")).isInstanceOf(InvalidOperationException.class);
         }
     }
 }
