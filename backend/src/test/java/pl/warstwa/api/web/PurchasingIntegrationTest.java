@@ -52,6 +52,7 @@ class PurchasingIntegrationTest extends IntegrationTestBase {
         patchAs(MANAGER, "/api/v1/purchase-orders/" + orderId + "/status", Map.of("status", "ORDERED"))
                 .andExpect(jsonPath("$.status").value("ORDERED"))
                 .andExpect(jsonPath("$.orderedAt").isNotEmpty());
+        getAs(OWNER, "/api/v1/dashboard").andExpect(jsonPath("$.alerts[?(@.type == 'DELIVERY_PENDING')]").isNotEmpty());
 
         patchAs(WAREHOUSE, "/api/v1/purchase-orders/" + orderId + "/status", Map.of("status", "RECEIVED"))
                 .andExpect(jsonPath("$.status").value("RECEIVED"))
@@ -87,4 +88,25 @@ class PurchasingIntegrationTest extends IntegrationTestBase {
         deleteAs(OWNER, "/api/v1/suppliers/" + supplierId + "/permanent").andExpect(status().isConflict());
     }
 
+    @Test
+    void dashboardDependsOnRole() throws Exception {
+        getAs(OWNER, "/api/v1/dashboard")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lowMaterials").value(1))
+                .andExpect(jsonPath("$.salesToday").value(0))
+                .andExpect(jsonPath("$.alerts[?(@.type == 'MATERIAL_LOW')].message").value("Mało: PLA złoty (48 g, próg 300 g)"));
+        getAs(SALES, "/api/v1/dashboard")
+                .andExpect(jsonPath("$.lowMaterials").doesNotExist())
+                .andExpect(jsonPath("$.printersTotal").doesNotExist())
+                .andExpect(jsonPath("$.ordersToHandle").value(0));
+        getAs(OPERATOR, "/api/v1/dashboard")
+                .andExpect(jsonPath("$.salesToday").doesNotExist())
+                .andExpect(jsonPath("$.lowMaterials").value(1));
+    }
+
+    @Test
+    void dashboardRequiresLogin() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/dashboard"))
+                .andExpect(status().isUnauthorized());
+    }
 }
