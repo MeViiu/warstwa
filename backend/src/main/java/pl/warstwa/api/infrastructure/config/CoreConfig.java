@@ -6,6 +6,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 import pl.warstwa.api.domain.printer.FilamentMatcher;
 import pl.warstwa.api.domain.production.ProductionPlanner;
+import pl.warstwa.api.domain.purchase.ReorderPlanner;
 
 import java.time.Clock;
 
@@ -27,5 +28,10 @@ public class CoreConfig {
     @Bean
     public FilamentMatcher filamentMatcher() {
         return new FilamentMatcher();
+    }
+
+    @Bean
+    public ReorderPlanner reorderPlanner() {
+        return new ReorderPlanner();
     }
 }
