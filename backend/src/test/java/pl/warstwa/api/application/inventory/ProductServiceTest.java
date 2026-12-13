@@ -161,7 +161,7 @@ class ProductServiceTest {
 
         assertThatThrownBy(() -> service().deletePermanently(1L))
                 .isInstanceOf(InvalidOperationException.class)
-                .hasMessage("Produkt Brelok występuje w recepturze i nie może zostać trwale usunięty");
+                .hasMessage("Produkt Brelok występuje w recepturze lub zamówieniu i nie może zostać trwale usunięty");
         verify(repository, never()).delete(product);
     }
 

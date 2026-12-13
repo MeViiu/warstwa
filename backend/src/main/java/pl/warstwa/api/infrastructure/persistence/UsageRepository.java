@@ -13,4 +13,7 @@ public interface UsageRepository extends Repository<RecipeItem, Long> {
 
     @Query("select count(r) > 0 from Recipe r where r.product.id = :productId")
     boolean isProductUsedInRecipe(@Param("productId") Long productId);
+
+    @Query("select count(i) > 0 from OrderItem i where i.product.id = :productId")
+    boolean isProductUsedInOrder(@Param("productId") Long productId);
 }

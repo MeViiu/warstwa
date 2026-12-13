@@ -28,9 +28,9 @@ public class ProductService extends SoftDeleteCrudService<Product> {
 
     @Override
     protected void ensureNotReferenced(Product product) {
-        if (usage.isProductUsedInRecipe(product.getId())) {
+        if (usage.isProductUsedInRecipe(product.getId()) || usage.isProductUsedInOrder(product.getId())) {
             throw new InvalidOperationException("Produkt " + product.getName()
-                    + " występuje w recepturze i nie może zostać trwale usunięty");
+                    + " występuje w recepturze lub zamówieniu i nie może zostać trwale usunięty");
         }
     }
 
