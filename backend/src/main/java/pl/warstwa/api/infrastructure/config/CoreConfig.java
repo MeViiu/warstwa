@@ -4,6 +4,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+import pl.warstwa.api.domain.production.ProductionPlanner;
+
 import java.time.Clock;
 
 /** Obiekty domeny nie znają Springa, więc rejestrujemy je tutaj. Beany Springa są singletonami. */
@@ -14,5 +16,10 @@ public class CoreConfig {
     @Bean
     public Clock clock() {
         return Clock.systemUTC();
+    }
+
+    @Bean
+    public ProductionPlanner productionPlanner() {
+        return new ProductionPlanner();
     }
 }
