@@ -10,6 +10,7 @@ import pl.warstwa.api.domain.inventory.Product;
 import pl.warstwa.api.domain.inventory.ProductCategory;
 import pl.warstwa.api.domain.inventory.ShopListing;
 import pl.warstwa.api.infrastructure.persistence.ProductRepository;
+import pl.warstwa.api.infrastructure.persistence.UsageRepository;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -27,9 +28,11 @@ class ProductServiceTest {
 
     @Mock
     private ProductRepository repository;
+    @Mock
+    private UsageRepository usage;
 
     private ProductService service() {
-        return new ProductService(repository, Clock.systemUTC());
+        return new ProductService(repository, usage, Clock.systemUTC());
     }
 
     private static ProductCommand command(String sku, String price) {
@@ -147,5 +150,29 @@ class ProductServiceTest {
         service().restock(1L, new BigDecimal("4"));
 
         assertThat(product.getQuantity()).isEqualByComparingTo("9");
+    }
+
+    @Test
+    void productUsedInRecipeCannotBeDeletedPermanently() {
+        Product product = product();
+        product.softDelete(Clock.systemUTC());
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
+        when(usage.isProductUsedInRecipe(any())).thenReturn(true);
+
+        assertThatThrownBy(() -> service().deletePermanently(1L))
+                .isInstanceOf(InvalidOperationException.class)
+                .hasMessage("Produkt Brelok występuje w recepturze i nie może zostać trwale usunięty");
+        verify(repository, never()).delete(product);
+    }
+
+    @Test
+    void unusedTrashedProductCanBeDeletedPermanently() {
+        Product product = product();
+        product.softDelete(Clock.systemUTC());
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
+
+        service().deletePermanently(1L);
+
+        verify(repository).delete(product);
     }
 }

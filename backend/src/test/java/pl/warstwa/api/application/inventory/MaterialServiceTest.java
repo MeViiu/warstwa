@@ -4,9 +4,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.inventory.Accessory;
 import pl.warstwa.api.domain.inventory.ProductionMaterial;
 import pl.warstwa.api.infrastructure.persistence.MaterialRepository;
+import pl.warstwa.api.infrastructure.persistence.UsageRepository;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -14,6 +16,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -22,9 +27,11 @@ class MaterialServiceTest {
 
     @Mock
     private MaterialRepository repository;
+    @Mock
+    private UsageRepository usage;
 
     private MaterialService service() {
-        return new MaterialService(repository, Clock.systemUTC());
+        return new MaterialService(repository, usage, Clock.systemUTC());
     }
 
     private static Accessory magnets(String quantity, String min) {
@@ -96,5 +103,30 @@ class MaterialServiceTest {
         when(repository.findAllByDeletedAtIsNullOrderByIdAsc()).thenReturn(List.of(low, atMinimum, fine));
 
         assertThat(service().findLowStock()).containsExactly(low);
+    }
+
+    @Test
+    void materialUsedInRecipeCannotBeDeletedPermanently() {
+        Accessory material = magnets("10", "2");
+        material.softDelete(Clock.systemUTC());
+        when(repository.findById(3L)).thenReturn(Optional.of(material));
+        when(usage.isMaterialUsedInRecipe(any())).thenReturn(true);
+
+        assertThatThrownBy(() -> service().deletePermanently(3L))
+                .isInstanceOf(InvalidOperationException.class)
+                .hasMessage("Materiał Magnes jest używany w recepturze. Najpierw usuń go z receptury.");
+        verify(repository, never()).delete(material);
+    }
+
+    @Test
+    void unusedTrashedMaterialCanBeDeletedPermanently() {
+        Accessory material = magnets("10", "2");
+        material.softDelete(Clock.systemUTC());
+        when(repository.findById(3L)).thenReturn(Optional.of(material));
+        when(usage.isMaterialUsedInRecipe(any())).thenReturn(false);
+
+        service().deletePermanently(3L);
+
+        verify(repository).delete(material);
     }
 }

@@ -7,6 +7,7 @@ import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.common.NotFoundException;
 import pl.warstwa.api.domain.inventory.Product;
 import pl.warstwa.api.infrastructure.persistence.ProductRepository;
+import pl.warstwa.api.infrastructure.persistence.UsageRepository;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -17,10 +18,20 @@ import java.util.Locale;
 public class ProductService extends SoftDeleteCrudService<Product> {
 
     private final ProductRepository repository;
+    private final UsageRepository usage;
 
-    public ProductService(ProductRepository repository, Clock clock) {
+    public ProductService(ProductRepository repository, UsageRepository usage, Clock clock) {
         super(repository, clock, "Produkt");
         this.repository = repository;
+        this.usage = usage;
+    }
+
+    @Override
+    protected void ensureNotReferenced(Product product) {
+        if (usage.isProductUsedInRecipe(product.getId())) {
+            throw new InvalidOperationException("Produkt " + product.getName()
+                    + " występuje w recepturze i nie może zostać trwale usunięty");
+        }
     }
 
     @Transactional
