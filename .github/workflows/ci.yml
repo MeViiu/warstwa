@@ -17,6 +17,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Testy jednostkowe i integracyjne
         run: ./gradlew test
       - name: Testy mutacyjne (próg 70%)
