@@ -102,4 +102,61 @@ class ProductionAndOrdersIntegrationTest extends IntegrationTestBase {
         deleteAs(OWNER, "/api/v1/products/" + keyringId + "/permanent").andExpect(status().isConflict());
     }
 
+    @Test
+    void orderTakesStockAndCancellationReturnsIt() throws Exception {
+        long orderId = idFrom(postAs(SALES, "/api/v1/orders", Map.of("customerName", "Anna Nowak",
+                "customerEmail", "anna@example.com", "lines", List.of(Map.of("productId", keyringId, "quantity", 3))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.total").value(45.0))
+                .andExpect(jsonPath("$.number").isNotEmpty()));
+
+        getAs(OWNER, "/api/v1/products/" + keyringId).andExpect(jsonPath("$.quantity").value(9));
+
+        patchAs(SALES, "/api/v1/orders/" + orderId + "/status", Map.of("status", "CANCELLED"))
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+        getAs(OWNER, "/api/v1/products/" + keyringId).andExpect(jsonPath("$.quantity").value(12));
+
+        patchAs(SALES, "/api/v1/orders/" + orderId + "/status", Map.of("status", "PAID"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void orderBeyondStockIsRejected() throws Exception {
+        postAs(SALES, "/api/v1/orders", Map.of("customerName", "Anna", "customerEmail", "anna@example.com",
+                "lines", List.of(Map.of("productId", keyringId, "quantity", 13))))
+                .andExpect(status().isConflict());
+        postAs(SALES, "/api/v1/orders", Map.of("customerName", "Anna", "customerEmail", "to-nie-email",
+                "lines", List.of(Map.of("productId", keyringId, "quantity", 1))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void orderDetailsShowStatusHistory() throws Exception {
+        long orderId = idFrom(postAs(SALES, "/api/v1/orders", Map.of("customerName", "Anna Nowak",
+                "customerEmail", "anna@example.com", "lines", List.of(Map.of("productId", keyringId, "quantity", 1)))));
+        patchAs(SALES, "/api/v1/orders/" + orderId + "/status", Map.of("status", "PAID")).andExpect(status().isOk());
+
+        getAs(SALES, "/api/v1/orders/" + orderId)
+                .andExpect(jsonPath("$.history.length()").value(2))
+                .andExpect(jsonPath("$.history[0].fromStatus").doesNotExist())
+                .andExpect(jsonPath("$.history[0].toStatus").value("NEW"))
+                .andExpect(jsonPath("$.history[0].changedBy").value("sales"))
+                .andExpect(jsonPath("$.history[1].fromStatus").value("NEW"))
+                .andExpect(jsonPath("$.history[1].toStatus").value("PAID"));
+    }
+
+    @Test
+    void operatorCannotSeeOrders() throws Exception {
+        getAs(OPERATOR, "/api/v1/orders").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void productInOrderCannotBeDeletedPermanently() throws Exception {
+        postAs(SALES, "/api/v1/orders", Map.of("customerName", "Anna Nowak", "customerEmail", "anna@example.com",
+                "lines", List.of(Map.of("productId", keyringId, "quantity", 1))));
+
+        deleteAs(OWNER, "/api/v1/products/" + keyringId).andExpect(status().isNoContent());
+        deleteAs(OWNER, "/api/v1/products/" + keyringId + "/permanent").andExpect(status().isConflict());
+    }
 }
