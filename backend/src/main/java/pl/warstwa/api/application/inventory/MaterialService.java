@@ -32,6 +32,10 @@ public class MaterialService extends SoftDeleteCrudService<ProductionMaterial> {
             throw new InvalidOperationException("Materiał " + material.getName()
                     + " jest używany w recepturze. Najpierw usuń go z receptury.");
         }
+        if (usage.isMaterialUsedInPurchaseOrder(material.getId())) {
+            throw new InvalidOperationException("Materiał " + material.getName()
+                    + " występuje w zamówieniu u dostawcy i nie może zostać trwale usunięty");
+        }
     }
 
     @Transactional

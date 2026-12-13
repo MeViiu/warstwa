@@ -129,4 +129,17 @@ class MaterialServiceTest {
 
         verify(repository).delete(material);
     }
+
+    @Test
+    void materialInPurchaseOrderCannotBeDeletedPermanently() {
+        Accessory material = magnets("10", "2");
+        material.softDelete(Clock.systemUTC());
+        when(repository.findById(3L)).thenReturn(Optional.of(material));
+        when(usage.isMaterialUsedInPurchaseOrder(any())).thenReturn(true);
+
+        assertThatThrownBy(() -> service().deletePermanently(3L))
+                .isInstanceOf(InvalidOperationException.class)
+                .hasMessage("Materiał Magnes występuje w zamówieniu u dostawcy i nie może zostać trwale usunięty");
+        verify(repository, never()).delete(material);
+    }
 }
