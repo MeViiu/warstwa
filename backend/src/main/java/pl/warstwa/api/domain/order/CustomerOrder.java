@@ -1,0 +1,117 @@
+package pl.warstwa.api.domain.order;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import pl.warstwa.api.domain.common.InvalidOperationException;
+import pl.warstwa.api.domain.common.SoftDeletableEntity;
+import pl.warstwa.api.domain.inventory.Product;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Zamówienie klienta. Pozycje od razu zdejmują towar z magazynu sprzedażowego, anulowanie go zwraca. */
+@Entity
+@Table(name = "customer_orders", schema = "sprzedaz")
+public class CustomerOrder extends SoftDeletableEntity {
+
+    @Column(nullable = false, unique = true, length = 20)
+    private String number;
+
+    @Column(nullable = false, length = 120)
+    private String customerName;
+
+    @Column(nullable = false, length = 160)
+    private String customerEmail;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private OrderStatus status = OrderStatus.NEW;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<OrderItem> items = new ArrayList<>();
+
+    /** Historia statusów; ładowana tylko na ekranie szczegółów, dlatego LAZY. */
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    private List<OrderStatusChange> history = new ArrayList<>();
+
+    protected CustomerOrder() {
+    }
+
+    /** {@code createdBy}: login pracownika albo „sklep WWW” dla zamówień z internetu. */
+    public CustomerOrder(String number, String customerName, String customerEmail, String createdBy) {
+        if (customerName == null || customerName.isBlank()) {
+            throw new InvalidOperationException("Nazwa klienta jest wymagana");
+        }
+        this.number = number;
+        this.customerName = customerName.trim();
+        this.customerEmail = customerEmail;
+        history.add(new OrderStatusChange(this, null, status, createdBy));
+    }
+
+    public void addItem(Product product, int quantity) {
+        if (status != OrderStatus.NEW) {
+            throw new InvalidOperationException("Pozycje można dodawać tylko do nowego zamówienia");
+        }
+        if (quantity <= 0) {
+            throw new InvalidOperationException("Ilość musi być większa od zera");
+        }
+        OrderItem item = new OrderItem(this, product, quantity);
+        product.consume(BigDecimal.valueOf(quantity));
+        items.add(item);
+    }
+
+    public void changeStatus(OrderStatus next, String changedBy) {
+        if (!status.canTransitionTo(next)) {
+            throw new InvalidOperationException("Nie można zmienić statusu z " + status + " na " + next);
+        }
+        if (next.releasesStock()) {
+            items.forEach(OrderItem::returnToStock);
+        }
+        history.add(new OrderStatusChange(this, status, next, changedBy));
+        status = next;
+    }
+
+    /** Wartość towaru przed rabatem. */
+    public BigDecimal itemsTotal() {
+        return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /** Wartość zamówienia: suma pozycji w cenach z chwili zamówienia. */
+    public BigDecimal total() {
+        return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public String getNumber() {
+        return number;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public String getCustomerEmail() {
+        return customerEmail;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public List<OrderItem> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+
+    public List<OrderStatusChange> getHistory() {
+        return Collections.unmodifiableList(history);
+    }
+}
