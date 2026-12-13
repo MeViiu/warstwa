@@ -81,4 +81,12 @@ class PrinterIntegrationTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.name").value("P-01b"))
                 .andExpect(jsonPath("$.accessCodeSet").value(true));
     }
+
+    @Test
+    void lanPrinterOutsidePrinterNetworkIsReportedOffline() throws Exception {
+        long printerId = idFrom(postAs(OWNER, "/api/v1/printers", Map.of("name", "P-09", "model", "A1 mini",
+                "connectionType", "BAMBU_LAN", "host", "10.1.1.1", "serialNumber", "0300AA", "accessCode", "11112222")));
+
+        getAs(OPERATOR, "/api/v1/printers/" + printerId + "/status").andExpect(jsonPath("$.state").value("OFFLINE"));
+    }
 }
