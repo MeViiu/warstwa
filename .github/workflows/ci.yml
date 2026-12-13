@@ -19,3 +19,5 @@ jobs:
           java-version: '21'
       - name: Testy jednostkowe i integracyjne
         run: ./gradlew test
+      - name: Testy mutacyjne (próg 70%)
+        run: ./gradlew pitest
