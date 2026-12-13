@@ -13,3 +13,33 @@ System do obsługi sklepu z wydrukami 3D: magazyn produkcyjny i sprzedażowy, re
 „Warstwa” to robocza nazwa sklepu.
 
 **Stan: w budowie.** Moduły są dodawane etapami, każda zmiana trafia do repozytorium jako osobny commit.
+
+## Uruchomienie backendu
+
+Wymagany jest tylko JDK 21; Gradle pobierze się sam.
+
+```bash
+cd backend
+./gradlew bootRun --args="--spring.profiles.active=local"
+```
+
+W PowerShell użyj `.\gradlew.bat` zamiast `./gradlew`. Serwer startuje na porcie 8080 z bazą H2 w pliku.
+Profil `local` tworzy konta testowe (`wlasciciel`, `kierownik`, `operator`, `magazyn`, `sprzedaz`); hasło jest
+w `backend/src/main/resources/application-local.yml`. Klucze w tym pliku służą wyłącznie do pracy lokalnej.
+
+Testy i testy mutacyjne (próg 70%):
+
+```bash
+./gradlew test
+./gradlew pitest
+```
+
+## Zakres backendu
+
+- logowanie JWT, role, blokada po 5 błędnych próbach, szyfrowanie sekretów AES-256-GCM,
+- magazyn produkcyjny (filamenty, akcesoria) i sprzedażowy (produkty, zdjęcia), kosz,
+- publiczny katalog i zamówienia ze sklepu (klucz `X-Shop-Key`),
+- receptury i zlecenia produkcji z planowaniem wąskiego gardła,
+- zamówienia klientów ze statusami i historią,
+- drukarki Bambu Lab (MQTT, tylko odczyt) i symulator,
+- dostawcy i zamówienia u dostawców, pulpit z alertami.
