@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+import pl.warstwa.api.domain.printer.FilamentMatcher;
 import pl.warstwa.api.domain.production.ProductionPlanner;
 
 import java.time.Clock;
@@ -21,5 +22,10 @@ public class CoreConfig {
     @Bean
     public ProductionPlanner productionPlanner() {
         return new ProductionPlanner();
+    }
+
+    @Bean
+    public FilamentMatcher filamentMatcher() {
+        return new FilamentMatcher();
     }
 }
