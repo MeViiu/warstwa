@@ -9,6 +9,9 @@ spring:
 warstwa:
   security:
     jwt-secret: bG9jYWwtZGV2ZWxvcG1lbnQtb25seS1zZWNyZXQtY2hhbmdlLW1lLTIwMjY=
+  seed:
+    enabled: true
+    default-password: Warstwa-Lokalnie-2026
   crypto:
     key: ZGV2LW9ubHktYWVzLWtleS0zMi1ieXRlcy1sb25nISE=
   shop:
