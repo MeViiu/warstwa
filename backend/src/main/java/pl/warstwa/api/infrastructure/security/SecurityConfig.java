@@ -26,7 +26,7 @@ import java.util.Base64;
 
 /**
  * API bezstanowe: każde żądanie niesie token JWT w nagłówku Authorization.
- * Bez tokenu dostępne jest tylko logowanie i (w profilu local) Swagger.
+ * Bez tokenu dostępne są tylko logowanie, publiczna dostępność produktów i (w profilu local) Swagger.
  */
 @Configuration
 @EnableMethodSecurity
@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/employees/**").hasAnyRole("OWNER", "MANAGER")
                         .requestMatchers("/api/v1/employees/**").hasRole("OWNER")

@@ -1,0 +1,100 @@
+package pl.warstwa.api.application.inventory;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import pl.warstwa.api.domain.inventory.Accessory;
+import pl.warstwa.api.domain.inventory.ProductionMaterial;
+import pl.warstwa.api.infrastructure.persistence.MaterialRepository;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class MaterialServiceTest {
+
+    @Mock
+    private MaterialRepository repository;
+
+    private MaterialService service() {
+        return new MaterialService(repository, Clock.systemUTC());
+    }
+
+    private static Accessory magnets(String quantity, String min) {
+        return new Accessory("Magnes", "Montaż", new BigDecimal(quantity), new BigDecimal(min), null);
+    }
+
+    @Test
+    void createSavesWhatTheDraftBuilds() {
+        Accessory built = magnets("10", "2");
+        MaterialDraft draft = new MaterialDraft() {
+            @Override
+            public ProductionMaterial create() {
+                return built;
+            }
+
+            @Override
+            public void applyTo(ProductionMaterial material) {
+            }
+        };
+        when(repository.save(built)).thenReturn(built);
+
+        assertThat(service().create(draft)).isSameAs(built);
+        verify(repository).save(built);
+    }
+
+    @Test
+    void updateLetsDraftChangeActiveMaterial() {
+        Accessory material = magnets("10", "2");
+        when(repository.findByIdAndDeletedAtIsNull(3L)).thenReturn(Optional.of(material));
+        MaterialDraft draft = new MaterialDraft() {
+            @Override
+            public ProductionMaterial create() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public void applyTo(ProductionMaterial target) {
+                target.updateDetails("Nowa nazwa", BigDecimal.ONE, "C3");
+            }
+        };
+
+        ProductionMaterial updated = service().update(3L, draft);
+
+        assertThat(updated.getName()).isEqualTo("Nowa nazwa");
+        assertThat(updated.getLocation()).isEqualTo("C3");
+    }
+
+    @Test
+    void restockAddsToQuantity() {
+        Accessory material = magnets("10", "2");
+        when(repository.findByIdAndDeletedAtIsNull(3L)).thenReturn(Optional.of(material));
+
+        assertThat(service().restock(3L, new BigDecimal("5")).getQuantity()).isEqualByComparingTo("15");
+    }
+
+    @Test
+    void countCorrectionReplacesQuantity() {
+        Accessory material = magnets("10", "2");
+        when(repository.findByIdAndDeletedAtIsNull(3L)).thenReturn(Optional.of(material));
+
+        assertThat(service().correctAfterCount(3L, new BigDecimal("7")).getQuantity()).isEqualByComparingTo("7");
+    }
+
+    @Test
+    void lowStockListContainsOnlyMaterialsBelowMinimum() {
+        Accessory low = magnets("1", "2");
+        Accessory atMinimum = magnets("2", "2");
+        Accessory fine = magnets("20", "2");
+        when(repository.findAllByDeletedAtIsNullOrderByIdAsc()).thenReturn(List.of(low, atMinimum, fine));
+
+        assertThat(service().findLowStock()).containsExactly(low);
+    }
+}

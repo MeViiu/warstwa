@@ -1,5 +1,5 @@
-# Profil do testowania na własnym komputerze: baza H2 w pliku.
-# Klucze dodawane w kolejnych krokach są tylko do pracy lokalnej.
+# Profil do testowania na własnym komputerze: baza H2 w pliku, przykładowe dane,
+# dokumentacja Swagger. Klucze poniżej są tylko do pracy lokalnej.
 spring:
   datasource:
     url: jdbc:h2:file:./data/warstwa-local;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
@@ -14,3 +14,11 @@ warstwa:
     default-password: Warstwa-Lokalnie-2026
   crypto:
     key: ZGV2LW9ubHktYWVzLWtleS0zMi1ieXRlcy1sb25nISE=
+  shop:
+    api-key: lokalny-klucz-sklepu-2026
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
