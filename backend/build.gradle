@@ -24,6 +24,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
 
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
@@ -49,6 +50,7 @@ pitest {
     targetClasses = [
             'pl.warstwa.api.domain.*',
             'pl.warstwa.api.application.*',
+            'pl.warstwa.api.infrastructure.printer.*',
             'pl.warstwa.api.infrastructure.crypto.*',
             'pl.warstwa.api.infrastructure.security.LoginAttemptLimiter*'
     ]

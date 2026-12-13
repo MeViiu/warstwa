@@ -7,6 +7,9 @@ spring:
     password: ""
 
 warstwa:
+  printers:
+    allowed-subnet: 192.168.0.0/16
+    mqtt-timeout: PT5S
   security:
     jwt-secret: bG9jYWwtZGV2ZWxvcG1lbnQtb25seS1zZWNyZXQtY2hhbmdlLW1lLTIwMjY=
   seed:

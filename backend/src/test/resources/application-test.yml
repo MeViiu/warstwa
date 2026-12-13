@@ -8,6 +8,9 @@ spring:
       ddl-auto: create-drop
 
 warstwa:
+  printers:
+    allowed-subnet: 192.168.30.0/24
+    mqtt-timeout: PT1S
   security:
     jwt-secret: dGVzdC1vbmx5LXNlY3JldC1mb3ItaW50ZWdyYXRpb24tdGVzdHMtMTIzNDU2Nzg=
   crypto:

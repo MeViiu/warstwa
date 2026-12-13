@@ -26,6 +26,9 @@ server:
     include-stacktrace: never
 
 warstwa:
+  printers:
+    allowed-subnet: ${WARSTWA_PRINTERS_SUBNET:192.168.30.0/24}
+    mqtt-timeout: PT5S
   security:
     jwt-secret: ${WARSTWA_JWT_SECRET}
     token-ttl: PT30M
