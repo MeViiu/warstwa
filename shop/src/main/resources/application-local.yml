@@ -1,0 +1,8 @@
+# Praca na własnym komputerze. Klucz musi być taki sam jak warstwa.shop.api-key w backend/application-local.yml.
+spring:
+  thymeleaf:
+    cache: false
+
+warstwa:
+  shop:
+    api-key: lokalny-klucz-sklepu-2026

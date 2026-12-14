@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Strona błędu Spring Boot (np. nieprawidłowy adres). Nie korzysta z danych sklepu, więc jest dwujęzyczna. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warstwa</title>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<main class="wrap narrow">
+    <section class="panel center">
+        <h1>Coś poszło nie tak</h1>
+        <p lang="en">Something went wrong.</p>
+        <p class="muted mono" th:text="${status}">404</p>
+        <a class="button" href="/pl/">Sklep</a>
+        <a class="button" href="/en/" lang="en">Shop</a>
+    </section>
+</main>
+</body>
+</html>

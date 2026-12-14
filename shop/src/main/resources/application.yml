@@ -1,0 +1,30 @@
+# Sklep WWW. Dane o produktach i zamówienia idą wyłącznie przez publiczne API serwera Warstwa.
+server:
+  port: ${WARSTWA_SHOP_PORT:8081}
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: lax
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: warstwa-shop
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 51MB
+
+warstwa:
+  shop:
+    api-url: ${WARSTWA_API_URL:http://localhost:8080}
+    api-key: ${WARSTWA_SHOP_API_KEY:}

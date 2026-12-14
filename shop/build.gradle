@@ -1,0 +1,51 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'info.solidsoft.pitest' version '1.15.0'
+}
+
+group = 'pl.warstwa'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters', '-Xlint:unchecked', '-Xlint:deprecation']
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Testy mutacyjne: ./gradlew pitest  (raport: build/reports/pitest/index.html)
+pitest {
+    junit5PluginVersion = '1.2.1'
+    pitestVersion = '1.17.0'
+    targetClasses = ['pl.warstwa.shop.cart.*', 'pl.warstwa.shop.catalog.*', 'pl.warstwa.shop.print.*', 'pl.warstwa.shop.web.PathLocaleResolver*']
+    excludedTestClasses = ['*IntegrationTest']
+    threads = 4
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+    mutationThreshold = 70
+}

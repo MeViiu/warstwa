@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{notFound.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <section class="panel center">
+        <h1 th:text="#{notFound.title}">Nie ma takiego produktu</h1>
+        <p th:text="#{notFound.text}">Mógł zostać wycofany ze sprzedaży.</p>
+        <a class="button" th:href="@{/{l}/(l=${lang})}" th:text="#{product.back}">Wróć do sklepu</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
