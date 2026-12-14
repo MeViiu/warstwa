@@ -16,12 +16,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pl.warstwa.shop.payment.PaymentClient;
+import pl.warstwa.shop.payment.PaymentNotFoundException;
+import pl.warstwa.shop.payment.PaymentRejectedException;
 import pl.warstwa.shop.print.PrintClient;
-import pl.warstwa.shop.cart.CheckoutService;
 import pl.warstwa.shop.print.PrintModels;
 import pl.warstwa.shop.print.PrintModels.OrderedPrint;
-import pl.warstwa.shop.print.PrintOrderForm;
 import pl.warstwa.shop.print.PrintModels.QuoteView;
+import pl.warstwa.shop.print.PrintOrderForm;
+import pl.warstwa.shop.cart.CheckoutService;
 import pl.warstwa.shop.print.PrintQuotes;
 import pl.warstwa.shop.print.QuoteForm;
 import pl.warstwa.shop.print.QuoteNotFoundException;
@@ -32,7 +35,7 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
 
-/** Druk z pliku klienta: wycena modelu STL lub 3MF, zmiana opcji, zamówienie i śledzenie zlecenia. */
+/** Druk z pliku klienta: wycena modelu STL, zmiana opcji, zamówienie i śledzenie zlecenia. */
 @Controller
 public class PrintController {
 
@@ -40,12 +43,15 @@ public class PrintController {
     private final PrintQuotes quotes;
     private final MessageSource messages;
     private final QuoteTexts texts;
+    private final PaymentClient payments;
 
-    public PrintController(PrintClient client, PrintQuotes quotes, MessageSource messages, QuoteTexts texts) {
+    public PrintController(PrintClient client, PrintQuotes quotes, MessageSource messages, QuoteTexts texts,
+                           PaymentClient payments) {
         this.client = client;
         this.quotes = quotes;
         this.messages = messages;
         this.texts = texts;
+        this.payments = payments;
     }
 
     @GetMapping("/{lang:pl|en}/print")
@@ -199,6 +205,19 @@ public class PrintController {
                 },
                 () -> model.addAttribute("problem", messages.getMessage("track.notFound", null, locale)));
         return "track";
+    }
+
+    /** „Zapłać” na stronie śledzenia: numer i kod przychodzą z formularza, nie z adresu. */
+    @PostMapping("/{lang:pl|en}/track/pay")
+    public String payPrint(@PathVariable String lang, @RequestParam(defaultValue = "") String number,
+                           @RequestParam(defaultValue = "") String code, Model model, Locale locale) {
+        try {
+            return "redirect:" + payments.payPrint(number.trim(), code.trim(), lang).redirectUrl();
+        } catch (PaymentRejectedException | PaymentNotFoundException e) {
+            model.addAttribute("number", number);
+            model.addAttribute("problem", messages.getMessage("pay.rejected", new Object[]{e.getMessage()}, locale));
+            return "track";
+        }
     }
 
     private String startWith(String problem, Model model) {

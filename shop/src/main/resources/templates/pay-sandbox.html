@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{pay.sandbox.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <section class="panel center sandbox-panel intro">
+        <p class="sandbox-badge" th:text="#{pay.sandbox.badge}">TRYB TESTOWY</p>
+        <h1 th:text="#{pay.sandbox.title}">Płatność testowa</h1>
+        <p th:text="#{pay.sandbox.text}">Opis trybu testowego</p>
+        <div class="tracking-box">
+            <span th:text="#{pay.reference}">Numer</span><strong class="mono" th:text="${payment.reference()}">W-2611-0001</strong>
+            <span th:text="#{pay.amount}">Kwota</span><strong class="mono" th:text="${@prices.format(payment.amount(), #locale)}">79,16 zł</strong>
+        </div>
+        <div class="sandbox-actions">
+            <form method="post" th:action="@{/{l}/pay/{id}/sandbox(l=${lang},id=${payment.publicId()})}">
+                <input type="hidden" name="paid" value="true">
+                <button type="submit" class="button primary large shine" th:text="#{pay.sandbox.pay}">Zapłać (test)</button>
+            </form>
+            <form method="post" th:action="@{/{l}/pay/{id}/sandbox(l=${lang},id=${payment.publicId()})}">
+                <input type="hidden" name="paid" value="false">
+                <button type="submit" class="button ghost large" th:text="#{pay.sandbox.decline}">Odrzuć (test)</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

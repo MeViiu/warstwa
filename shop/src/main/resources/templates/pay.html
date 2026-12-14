@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{pay.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <div th:replace="~{fragments :: messages}"></div>
+    <section class="panel center pay-result intro" th:classappend="${payment.paid()} ? 'paid' : (${payment.failed()} ? 'failed' : 'pending')">
+        <span class="pay-icon" aria-hidden="true" th:text="${payment.paid()} ? '✓' : (${payment.failed()} ? '!' : '…')">✓</span>
+        <th:block th:if="${payment.paid()}">
+            <h1 th:text="#{pay.paid.title}">Płatność przyjęta</h1>
+            <p th:text="#{pay.paid.text(${payment.reference()}, ${@prices.format(payment.amount(), #locale)})}">Dziękujemy</p>
+            <p class="refund-note" th:if="${payment.hasRefund()}"
+               th:text="#{pay.refunded(${@prices.format(payment.refundedAmount(), #locale)})}">Zwróciliśmy</p>
+            <a th:if="${payment.forPrint()}" class="button primary" th:href="@{/{l}/track(l=${lang})}" th:text="#{track.title}">Śledź zlecenie</a>
+            <a th:unless="${payment.forPrint()}" class="button primary" th:href="@{/{l}/catalog(l=${lang})}" th:text="#{thanks.back}">Wróć do sklepu</a>
+        </th:block>
+        <th:block th:if="${payment.failed()}">
+            <h1 th:text="#{pay.failed.title}">Płatność nie powiodła się</h1>
+            <p th:text="#{pay.failed.text(${payment.reference()})}">Zamówienie czeka</p>
+            <form method="post" th:action="@{/{l}/pay/{id}/retry(l=${lang},id=${payment.publicId()})}">
+                <button type="submit" class="button primary large shine" th:text="#{pay.retry}">Spróbuj ponownie</button>
+            </form>
+        </th:block>
+        <th:block th:unless="${payment.paid() or payment.failed()}">
+            <h1 th:text="#{pay.pending.title}">Czekamy na potwierdzenie</h1>
+            <p th:text="#{pay.pending.text}">Odświeżymy stronę</p>
+            <p class="muted small" data-auto-refresh="4" th:text="#{pay.pending.refresh}">Strona odświeża się sama.</p>
+        </th:block>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

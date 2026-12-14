@@ -17,6 +17,8 @@ import pl.warstwa.shop.catalog.OrderRejectedException;
 import pl.warstwa.shop.catalog.OrderRequest;
 import pl.warstwa.shop.catalog.PlacedOrder;
 import pl.warstwa.shop.catalog.TestProducts;
+import pl.warstwa.shop.payment.PaymentClient;
+import pl.warstwa.shop.payment.PaymentRejectedException;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -56,6 +58,9 @@ class ShopIntegrationTest {
 
     @MockitoBean
     private Clock clock;
+
+    @MockitoBean
+    private PaymentClient payments;
 
     private final MockHttpSession session = new MockHttpSession();
 
@@ -300,8 +305,22 @@ class ShopIntegrationTest {
     }
 
     @Test
+    void checkoutSendsCustomerStraightToPayment() throws Exception {
+        when(catalog.placeOrder(any(OrderRequest.class))).thenReturn(new PlacedOrder("W-2611-0042", new BigDecimal("15.00"), null, null));
+        when(payments.payOrder("W-2611-0042", "pl")).thenReturn(new PaymentClient.Started("x",
+                "https://checkout.stripe.com/c/pay/cs_test_123"));
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO"));
+
+        mvc.perform(post("/pl/checkout").session(session).with(csrf())
+                        .param("name", "Anna Nowak").param("email", "anna@example.com").param("consent", "true"))
+                .andExpect(redirectedUrl("https://checkout.stripe.com/c/pay/cs_test_123"));
+        mvc.perform(get("/pl/cart").session(session)).andExpect(content().string(containsString("Koszyk jest pusty")));
+    }
+
+    @Test
     void checkoutPlacesOrderAndShowsThankYouWhenPaymentsAreOff() throws Exception {
         when(catalog.placeOrder(any(OrderRequest.class))).thenReturn(new PlacedOrder("W-2611-0042", new BigDecimal("15.00"), null, null));
+        when(payments.payOrder(any(), any())).thenThrow(new PaymentRejectedException("Płatności online są wyłączone"));
         mvc.perform(post("/en/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO"));
 
         var result = mvc.perform(post("/en/checkout").session(session).with(csrf())

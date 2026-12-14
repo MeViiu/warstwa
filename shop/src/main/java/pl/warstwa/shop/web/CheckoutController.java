@@ -18,6 +18,8 @@ import pl.warstwa.shop.cart.CheckoutForm;
 import pl.warstwa.shop.cart.CheckoutService;
 import pl.warstwa.shop.catalog.OrderRejectedException;
 import pl.warstwa.shop.catalog.PlacedOrder;
+import pl.warstwa.shop.payment.PaymentClient;
+import pl.warstwa.shop.payment.PaymentRejectedException;
 
 import java.util.Locale;
 
@@ -28,12 +30,15 @@ public class CheckoutController {
     private final CartService cartService;
     private final CheckoutService checkoutService;
     private final MessageSource messages;
+    private final PaymentClient payments;
 
-    public CheckoutController(Cart cart, CartService cartService, CheckoutService checkoutService, MessageSource messages) {
+    public CheckoutController(Cart cart, CartService cartService, CheckoutService checkoutService, MessageSource messages,
+                              PaymentClient payments) {
         this.cart = cart;
         this.cartService = cartService;
         this.checkoutService = checkoutService;
         this.messages = messages;
+        this.payments = payments;
     }
 
     @GetMapping("/{lang:pl|en}/checkout")
@@ -56,8 +61,14 @@ public class CheckoutController {
         }
         try {
             PlacedOrder order = checkoutService.place(cart, form, locale);
-            redirect.addFlashAttribute("order", order);
-            return "redirect:/" + lang + "/thanks";
+            try {
+                // Od razu do płatności; po niej klient wraca na stronę z wynikiem.
+                return "redirect:" + payments.payOrder(order.number(), lang).redirectUrl();
+            } catch (PaymentRejectedException e) {
+                // Płatności online są wyłączone: zamówienie i tak przyjęte, płatność ustalimy z klientem.
+                redirect.addFlashAttribute("order", order);
+                return "redirect:/" + lang + "/thanks";
+            }
         } catch (CartRejectedException e) {
             redirect.addFlashAttribute("problem", messages.getMessage(e.messageKey(), e.messageArgs(), locale));
             return "redirect:/" + lang + "/cart";
