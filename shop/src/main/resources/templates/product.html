@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=${product.displayName(#locale)})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap" th:with="base=${'/' + lang + '/catalog'}">
+    <nav class="breadcrumbs" th:aria-label="#{breadcrumbs.label}">
+        <a th:href="@{/{l}/(l=${lang})}" th:text="#{breadcrumbs.home}">Strona główna</a>
+        <span aria-hidden="true">/</span>
+        <a th:href="${base}" th:text="#{catalog.title}">Sklep</a>
+        <span aria-hidden="true">/</span>
+        <a th:href="${base + query.withCategory(product.category())}" th:text="#{${product.categoryKey()}}">Kategoria</a>
+    </nav>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <article class="product">
+        <div class="gallery">
+            <div class="gallery-main">
+                <img th:if="${product.hasImages()}" id="gallery-main" class="photo"
+                     th:src="@{/img/products/{id}.jpg(id=${product.mainImageId()})}"
+                     th:alt="${product.displayName(#locale)}">
+                <th:block th:unless="${product.hasImages()}">
+                    <svg th:replace="~{fragments :: art(${product})}"></svg>
+                </th:block>
+            </div>
+            <ul class="gallery-thumbs" th:if="${product.imageIds().size() > 1}">
+                <li th:each="imageId, it : ${product.imageIds()}">
+                    <a class="thumb" th:href="@{/img/products/{id}.jpg(id=${imageId})}"
+                       th:attr="data-large=@{/img/products/{id}.jpg(id=${imageId})},aria-current=${it.first} ? 'true'"
+                       th:aria-label="#{gallery.photo(${it.count}, ${it.size})}">
+                        <img th:src="@{/img/products/{id}-thumb.jpg(id=${imageId})}" alt="" loading="lazy">
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="product-info">
+            <div class="tags inline">
+                <span class="tag new" th:if="${product.isNew(now)}" th:text="#{tag.new}">Nowość</span>
+                <span class="tag hot" th:if="${product.featured()}" th:text="#{tag.featured}">Polecamy</span>
+            </div>
+            <h1 th:text="${product.displayName(#locale)}">Produkt</h1>
+            <p class="price large" th:text="${@prices.format(product.price(), #locale)}">0,00 zł</p>
+            <p th:replace="~{fragments :: availability(${product})}"></p>
+
+            <form th:if="${product.orderable()}" class="add-form" method="post"
+                  th:action="@{/{l}/cart/add(l=${lang})}">
+                <input type="hidden" name="sku" th:value="${product.sku()}">
+                <div class="personalize" th:if="${product.personalization() != null}" th:with="option=${product.personalization()}">
+                    <label for="personalization">
+                        <span th:text="${option.displayLabel(#locale)}">Imię na breloku</span>
+                        <span class="muted" th:unless="${option.required()}" th:text="#{product.personalization.optional}">(opcjonalnie)</span>
+                    </label>
+                    <input id="personalization" type="text" name="personalization" th:maxlength="${option.maxLength()}"
+                           th:required="${option.required()}" autocomplete="off" spellcheck="false"
+                           aria-describedby="personalization-hint">
+                    <p id="personalization-hint" class="hint">
+                        <span th:text="#{product.personalization.hint(${option.maxLength()})}">Do 12 znaków</span>
+                        <span th:if="${option.hasSurcharge()}"
+                              th:text="#{product.personalization.surcharge(${@prices.format(option.surcharge(), #locale)})}">+5 zł</span>
+                    </p>
+                </div>
+                <div class="stepper">
+                    <label for="quantity" class="visually-hidden" th:text="#{product.quantity}">Ilość</label>
+                    <button type="button" class="step" data-step="-1" th:aria-label="#{product.less}">−</button>
+                    <input id="quantity" type="number" name="quantity" value="1" min="1"
+                           th:max="${product.maxOrderQuantity()}" required>
+                    <button type="button" class="step" data-step="1" th:aria-label="#{product.more}">+</button>
+                </div>
+                <button type="submit" class="button primary large" th:text="#{product.addToCart}">Dodaj do koszyka</button>
+            </form>
+            <p class="ship-note" th:if="${product.orderable()}" th:text="#{product.shipsNow}">Wysyłka w 48 h</p>
+            <p th:unless="${product.orderable()}" class="note"
+               th:text="#{product.madeToOrder(${product.leadTimeDays()})}">Na zamówienie</p>
+
+            <section class="description" th:if="${product.hasDescription()}">
+                <h2 th:text="#{product.description}">Opis</h2>
+                <p th:text="${product.displayDescription(#locale)}">Opis produktu</p>
+            </section>
+
+            <dl class="specs">
+                <div th:if="${product.material() != null}">
+                    <dt th:text="#{product.material}">Materiał</dt><dd th:text="${product.material()}">PLA</dd>
+                </div>
+                <div th:if="${product.color() != null}">
+                    <dt th:text="#{product.color}">Kolor</dt><dd th:text="${product.color()}">czarny</dd>
+                </div>
+                <div>
+                    <dt th:text="#{filter.category}">Kategoria</dt><dd th:text="#{${product.categoryKey()}}">Kategoria</dd>
+                </div>
+                <div>
+                    <dt th:text="#{product.leadTime}">Czas wykonania</dt>
+                    <dd th:text="#{product.days(${product.leadTimeDays()})}">3 dni</dd>
+                </div>
+                <div>
+                    <dt th:text="#{product.sku}">Kod produktu</dt><dd class="mono" th:text="${product.sku()}">SKU</dd>
+                </div>
+            </dl>
+        </div>
+    </article>
+
+    <section class="section" th:if="${!related.isEmpty()}" data-reveal>
+        <div class="section-head">
+            <h2 th:text="#{product.related}">Może Ci się spodobać</h2>
+        </div>
+        <ul class="grid" data-stagger>
+            <th:block th:each="p : ${related}"><li th:replace="~{fragments :: card(${p})}"></li></th:block>
+        </ul>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

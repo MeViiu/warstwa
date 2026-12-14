@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{catalog.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap catalog-page" th:with="base=${'/' + lang + '/catalog'}">
+    <nav class="breadcrumbs" th:aria-label="#{breadcrumbs.label}">
+        <a th:href="@{/{l}/(l=${lang})}" th:text="#{breadcrumbs.home}">Strona główna</a>
+        <span aria-hidden="true">/</span>
+        <span th:if="${query.category() == null}" aria-current="page" th:text="#{catalog.title}">Sklep</span>
+        <th:block th:if="${query.category() != null}">
+            <a th:href="${base}" th:text="#{catalog.title}">Sklep</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" th:text="#{'category.' + ${query.category()}}">Kategoria</span>
+        </th:block>
+    </nav>
+
+    <div class="catalog-head">
+        <h1 th:text="${query.category() == null} ? #{catalog.heading} : #{'category.' + ${query.category()}}">Wszystkie produkty</h1>
+        <p class="muted" th:text="#{catalog.count(${result.total()})}">12 produktów</p>
+    </div>
+
+    <div class="catalog-layout">
+        <details class="filter-panel" id="filter-panel" open>
+            <summary th:text="#{filter.title}">Filtry</summary>
+            <form id="catalog-form" class="filter-form" method="get" th:action="${base}" role="search">
+                <div class="filter-group">
+                    <label for="filter-q" class="filter-label" th:text="#{search.label}">Szukaj</label>
+                    <input id="filter-q" type="search" name="q" th:value="${query.q()}" maxlength="60"
+                           th:placeholder="#{search.placeholder}">
+                </div>
+
+                <fieldset class="filter-group">
+                    <legend class="filter-label" th:text="#{filter.category}">Kategoria</legend>
+                    <label class="choice">
+                        <input type="radio" name="category" value="" th:checked="${query.category() == null}" data-autosubmit>
+                        <span th:text="#{filter.all}">Wszystkie</span>
+                    </label>
+                    <label class="choice" th:each="entry : ${result.categoryCounts()}">
+                        <input type="radio" name="category" th:value="${entry.key}"
+                               th:checked="${entry.key == query.category()}" data-autosubmit>
+                        <span th:text="#{'category.' + ${entry.key}}">Kategoria</span>
+                        <span class="count" th:text="${entry.value}">3</span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="filter-group" th:if="${!result.materialCounts().isEmpty()}">
+                    <legend class="filter-label" th:text="#{filter.material}">Materiał</legend>
+                    <label class="choice">
+                        <input type="radio" name="material" value="" th:checked="${query.material() == null}" data-autosubmit>
+                        <span th:text="#{filter.all}">Wszystkie</span>
+                    </label>
+                    <label class="choice" th:each="entry : ${result.materialCounts()}">
+                        <input type="radio" name="material" th:value="${entry.key}"
+                               th:checked="${entry.key == query.material()}" data-autosubmit>
+                        <span th:text="${entry.key}">PLA</span>
+                        <span class="count" th:text="${entry.value}">3</span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                    <legend class="filter-label" th:text="#{filter.label}">Dostępność</legend>
+                    <label class="choice" th:each="a : ${availabilities}">
+                        <input type="radio" name="availability" th:value="${a.param()}"
+                               th:checked="${a == query.availability()}" data-autosubmit>
+                        <span th:text="#{${a.messageKey()}}">Wszystkie</span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                    <legend class="filter-label" th:text="#{filter.price}">Cena (zł)</legend>
+                    <div class="price-range">
+                        <input type="number" name="min" min="0" step="1" inputmode="numeric"
+                               th:value="${query.minPrice()}" th:placeholder="#{filter.priceFrom}" th:aria-label="#{filter.priceFrom}">
+                        <span aria-hidden="true">–</span>
+                        <input type="number" name="max" min="0" step="1" inputmode="numeric"
+                               th:value="${query.maxPrice()}" th:placeholder="#{filter.priceTo}" th:aria-label="#{filter.priceTo}">
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="button primary" th:text="#{filter.apply}">Pokaż wyniki</button>
+                <a th:if="${query.hasFilters()}" class="clear-link" th:href="${base}" th:text="#{filter.clear}">Wyczyść filtry</a>
+            </form>
+        </details>
+
+        <section class="results" th:aria-label="#{catalog.results}">
+            <div class="results-bar">
+                <ul class="chips" th:if="${query.hasFilters()}">
+                    <li th:if="${!query.q().isEmpty()}">
+                        <a class="chip" th:href="${base + query.withoutQuery()}" th:title="#{filter.remove}">
+                            <span th:text="'„' + ${query.q()} + '”'">„brelok”</span> <span aria-hidden="true">×</span></a>
+                    </li>
+                    <li th:if="${query.category() != null}">
+                        <a class="chip" th:href="${base + query.withCategory(null)}" th:title="#{filter.remove}">
+                            <span th:text="#{'category.' + ${query.category()}}">Kategoria</span> <span aria-hidden="true">×</span></a>
+                    </li>
+                    <li th:if="${query.material() != null}">
+                        <a class="chip" th:href="${base + query.withMaterial(null)}" th:title="#{filter.remove}">
+                            <span th:text="${query.material()}">PLA</span> <span aria-hidden="true">×</span></a>
+                    </li>
+                    <li th:if="${query.availability().param() != 'all'}">
+                        <a class="chip" th:href="${base + query.withoutAvailability()}"
+                           th:title="#{filter.remove}">
+                            <span th:text="#{${query.availability().messageKey()}}">Od ręki</span> <span aria-hidden="true">×</span></a>
+                    </li>
+                    <li th:if="${query.minPrice() != null or query.maxPrice() != null}">
+                        <a class="chip" th:href="${base + query.withoutPrice()}" th:title="#{filter.remove}">
+                            <span th:text="#{filter.priceChip(${query.minPrice() ?: 0}, ${query.maxPrice() ?: '∞'})}">10–50 zł</span>
+                            <span aria-hidden="true">×</span></a>
+                    </li>
+                </ul>
+                <label class="sort">
+                    <span th:text="#{sort.label}">Sortuj</span>
+                    <select name="sort" form="catalog-form" data-autosubmit>
+                        <option th:each="s : ${sorts}" th:value="${s.param()}" th:selected="${s == query.sort()}"
+                                th:text="#{${s.messageKey()}}">Polecane</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="empty-results" th:if="${result.items().isEmpty()}">
+                <p th:text="#{catalog.empty}">Nie znaleźliśmy produktów.</p>
+                <a class="button" th:href="${base}" th:text="#{filter.clear}">Wyczyść filtry</a>
+            </div>
+
+            <ul class="grid" data-stagger>
+                <th:block th:each="p : ${result.items()}"><li th:replace="~{fragments :: card(${p})}"></li></th:block>
+            </ul>
+
+            <nav class="pagination" th:if="${result.totalPages() > 1}" th:aria-label="#{pagination.label}">
+                <a th:if="${result.hasPrevious()}" rel="prev" th:href="${base + query.withPage(result.page() - 1)}"
+                   th:text="'← ' + #{pagination.previous}">← Poprzednia</a>
+                <th:block th:each="n : ${result.pageNumbers()}">
+                    <span th:if="${n == result.page()}" class="current" aria-current="page" th:text="${n}">1</span>
+                    <a th:unless="${n == result.page()}" th:href="${base + query.withPage(n)}" th:text="${n}">2</a>
+                </th:block>
+                <a th:if="${result.hasNext()}" rel="next" th:href="${base + query.withPage(result.page() + 1)}"
+                   th:text="#{pagination.next} + ' →'">Następna →</a>
+            </nav>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

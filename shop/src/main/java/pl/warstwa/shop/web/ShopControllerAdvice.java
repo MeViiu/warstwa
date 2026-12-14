@@ -1,7 +1,10 @@
 package pl.warstwa.shop.web;
 
+import pl.warstwa.shop.cart.ProductNotFoundException;
+import pl.warstwa.shop.catalog.ImageNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,6 +26,17 @@ public class ShopControllerAdvice {
     @ExceptionHandler(RestClientException.class)
     public ModelAndView serverUnavailable(HttpServletRequest request, Locale locale) {
         return page("unavailable", HttpStatus.SERVICE_UNAVAILABLE, request, locale);
+    }
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ModelAndView productNotFound(HttpServletRequest request, Locale locale) {
+        return page("not-found", HttpStatus.NOT_FOUND, request, locale);
+    }
+
+    /** Brak zdjęcia: sama odpowiedź 404, bez strony (to żądanie obrazka, nie strony). */
+    @ExceptionHandler(ImageNotFoundException.class)
+    public ResponseEntity<Void> imageNotFound() {
+        return ResponseEntity.notFound().build();
     }
 
     private ModelAndView page(String view, HttpStatus status, HttpServletRequest request, Locale locale) {

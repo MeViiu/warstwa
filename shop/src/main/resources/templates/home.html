@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{home.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main">
+    <section class="hero-band">
+        <div class="hero-glow" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="wrap hero">
+            <div class="hero-text">
+                <p class="eyebrow intro d0"><span class="pulse-dot" aria-hidden="true"></span>
+                    <span th:text="#{hero.eyebrow}">Pracownia druku 3D</span></p>
+                <h1 class="hero-title">
+                    <span class="intro d1" th:text="#{hero.title1}">Drukujemy w 3D.</span>
+                    <span class="intro gradient-text d2" th:text="#{hero.title2}">Wysyłamy w 48 h.</span>
+                </h1>
+                <p class="lead intro d3" th:text="#{hero.text}">Opis</p>
+                <div class="hero-actions intro d4">
+                    <a class="button primary large shine" th:href="@{/{l}/catalog(l=${lang})}"
+                       th:text="#{hero.cta(${productCount})}">Zobacz produkty</a>
+                    <a class="button ghost large" th:href="@{/{l}/print(l=${lang})}" th:text="#{home.print.cta}">Wyceń wydruk</a>
+                </div>
+            </div>
+            <div class="hero-visual intro d2" aria-hidden="true">
+                <svg viewBox="0 0 260 230" class="hero-printer">
+                    <defs>
+                        <linearGradient id="layer-gradient" x1="0" x2="1">
+                            <stop offset="0" class="stop-a"/>
+                            <stop offset="1" class="stop-b"/>
+                        </linearGradient>
+                    </defs>
+                    <rect class="frame" x="20" y="12" width="220" height="12" rx="5"/>
+                    <rect class="frame" x="20" y="12" width="12" height="196" rx="5"/>
+                    <rect class="frame" x="228" y="12" width="12" height="196" rx="5"/>
+                    <rect class="rail" x="32" y="40" width="196" height="5" rx="2"/>
+                    <g class="print-head">
+                        <rect x="112" y="30" width="36" height="24" rx="6"/>
+                        <path d="M124 54h12l-6 11z"/>
+                        <circle class="hot" cx="130" cy="66" r="3"/>
+                    </g>
+                    <g class="build">
+                        <rect class="layer" x="80" y="176" width="100" height="9" rx="3"/>
+                        <rect class="layer" x="83" y="167" width="94" height="9" rx="3"/>
+                        <rect class="layer" x="86" y="158" width="88" height="9" rx="3"/>
+                        <rect class="layer" x="89" y="149" width="82" height="9" rx="3"/>
+                        <rect class="layer" x="92" y="140" width="76" height="9" rx="3"/>
+                        <rect class="layer" x="95" y="131" width="70" height="9" rx="3"/>
+                        <rect class="layer" x="98" y="122" width="64" height="9" rx="3"/>
+                        <rect class="layer" x="101" y="113" width="58" height="9" rx="3"/>
+                    </g>
+                    <rect class="bed" x="44" y="186" width="172" height="10" rx="4"/>
+                </svg>
+                <span class="float-chip chip-a">PLA</span>
+                <span class="float-chip chip-b">PETG</span>
+                <span class="float-chip chip-c">0,12 mm</span>
+                <span class="float-chip chip-d">TPU</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap stats-strip" data-reveal>
+        <div><strong th:attr="data-count=${productCount}" th:text="${productCount}">12</strong>
+            <span th:text="#{stats.products}">produktów w sklepie</span></div>
+        <div><strong th:attr="data-count=${categories.size()}" th:text="${categories.size()}">6</strong>
+            <span th:text="#{stats.categories}">kategorii</span></div>
+        <div><strong><span data-count="48">48</span> h</strong><span th:text="#{stats.shipping}">wysyłka z magazynu</span></div>
+        <div><strong>0,12 mm</strong><span th:text="#{stats.precision}">najcieńsza warstwa</span></div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <th:block th:each="pass : ${ {1, 2} }">
+                <span th:text="#{marquee.1}">Druk w Polsce</span><i>✦</i>
+                <span th:text="#{marquee.2}">PLA · PETG · ASA · TPU</span><i>✦</i>
+                <span th:text="#{marquee.3}">Wycena z pliku STL w kilka sekund</span><i>✦</i>
+                <span th:text="#{marquee.4}">Personalizacja</span><i>✦</i>
+                <span th:text="#{marquee.5}">Wysyłka w 48 h</span><i>✦</i>
+            </th:block>
+        </div>
+    </div>
+
+    <section class="wrap usp" th:aria-label="#{footer.why}" data-reveal data-stagger>
+        <div class="usp-item">
+            <span class="usp-icon" aria-hidden="true">PL</span>
+            <div><h2 th:text="#{usp.local.title}">Druk w Polsce</h2><p th:text="#{usp.local.text}">Opis</p></div>
+        </div>
+        <div class="usp-item">
+            <span class="usp-icon" aria-hidden="true">48h</span>
+            <div><h2 th:text="#{usp.fast.title}">Wysyłka w 48 h</h2><p th:text="#{usp.fast.text}">Opis</p></div>
+        </div>
+        <div class="usp-item">
+            <span class="usp-icon" aria-hidden="true">Aa</span>
+            <div><h2 th:text="#{usp.custom.title}">Personalizacja</h2><p th:text="#{usp.custom.text}">Opis</p></div>
+        </div>
+    </section>
+
+    <section class="wrap" data-reveal>
+        <a class="print-banner" th:href="@{/{l}/print(l=${lang})}">
+            <span class="print-banner-text">
+                <strong th:text="#{home.print.title}">Masz własny model?</strong>
+                <span th:text="#{home.print.text}">Wgraj plik STL i poznaj cenę wydruku od razu.</span>
+            </span>
+            <span class="button primary" th:text="#{home.print.cta}">Wyceń wydruk</span>
+        </a>
+    </section>
+
+    <section class="wrap section" th:if="${!categories.isEmpty()}" data-reveal>
+        <div class="section-head">
+            <h2 th:text="#{home.categories}">Kategorie</h2>
+        </div>
+        <ul class="category-grid" data-stagger>
+            <li th:each="entry : ${categories}">
+                <a class="category-tile" th:classappend="'cat-' + ${entry.key}"
+                   th:href="${'/' + lang + '/catalog' + query.withCategory(entry.key)}">
+                    <span class="category-name" th:text="#{'category.' + ${entry.key}}">Kategoria</span>
+                    <span class="category-count" th:text="#{home.count(${entry.value})}">3 produkty</span>
+                </a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="wrap section" th:if="${!featured.isEmpty()}" data-reveal>
+        <div class="section-head">
+            <h2 th:text="#{home.featured}">Polecane</h2>
+            <a th:href="@{/{l}/catalog(l=${lang})}" th:text="#{home.seeAll} + ' →'">Zobacz wszystkie</a>
+        </div>
+        <ul class="grid" data-stagger>
+            <th:block th:each="p : ${featured}"><li th:replace="~{fragments :: card(${p})}"></li></th:block>
+        </ul>
+    </section>
+
+    <section class="wrap section" th:if="${!newest.isEmpty()}" data-reveal>
+        <div class="section-head">
+            <h2 th:text="#{home.newest}">Nowości</h2>
+            <a th:href="@{/{l}/catalog(l=${lang},sort='newest')}" th:text="#{home.seeAll} + ' →'">Zobacz wszystkie</a>
+        </div>
+        <ul class="grid" data-stagger>
+            <th:block th:each="p : ${newest}"><li th:replace="~{fragments :: card(${p})}"></li></th:block>
+        </ul>
+    </section>
+
+    <section class="wrap section" data-reveal>
+        <div class="steps-band">
+            <h2 th:text="#{steps.title}">Jak to działa</h2>
+            <ol class="steps">
+                <li><strong th:text="#{steps.one.title}">Wybierasz</strong><span th:text="#{steps.one.text}">Opis</span></li>
+                <li><strong th:text="#{steps.two.title}">Drukujemy</strong><span th:text="#{steps.two.text}">Opis</span></li>
+                <li><strong th:text="#{steps.three.title}">Wysyłamy</strong><span th:text="#{steps.three.text}">Opis</span></li>
+            </ol>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
