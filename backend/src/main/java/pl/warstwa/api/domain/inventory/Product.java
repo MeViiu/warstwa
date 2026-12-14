@@ -54,6 +54,21 @@ public class Product extends InventoryItem implements Sellable {
 
     private Integer leadTimeDays;
 
+    /* Personalizacja (np. imię na breloku); maksymalna długość NULL albo 0 = wyłączona. */
+
+    @Column(length = Personalization.MAX_LABEL)
+    private String personalizationLabel;
+
+    @Column(length = Personalization.MAX_LABEL)
+    private String personalizationLabelEn;
+
+    private Integer personalizationMaxLength;
+
+    private Boolean personalizationRequired;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal personalizationSurcharge;
+
     protected Product() {
     }
 
@@ -98,6 +113,28 @@ public class Product extends InventoryItem implements Sellable {
 
     public ShopListing shopListing() {
         return new ShopListing(getCategory(), description, descriptionEn, material, color, isFeatured(), getLeadTimeDays());
+    }
+
+    public void changePersonalization(Personalization personalization) {
+        personalizationLabel = personalization.label();
+        personalizationLabelEn = personalization.labelEn();
+        personalizationMaxLength = personalization.maxLength();
+        personalizationRequired = personalization.required();
+        personalizationSurcharge = personalization.surcharge();
+    }
+
+    /** Cena sztuki z napisem klienta (z dopłatą) albo bez; odrzuca napis, którego ten produkt nie przyjmuje. */
+    public BigDecimal unitPrice(String personalizationText) {
+        Personalization option = personalization();
+        return option.unitPrice(price, option.accept(personalizationText));
+    }
+
+    public Personalization personalization() {
+        if (personalizationMaxLength == null || personalizationMaxLength == 0) {
+            return Personalization.NONE;
+        }
+        return new Personalization(personalizationLabel, personalizationLabelEn, personalizationMaxLength,
+                Boolean.TRUE.equals(personalizationRequired), personalizationSurcharge);
     }
 
     private static String blankToNull(String value) {

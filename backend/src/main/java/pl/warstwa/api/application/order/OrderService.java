@@ -60,12 +60,12 @@ public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
         order.useLanguage(command.language());
         // Kod sprawdzamy, zanim cokolwiek zejdzie ze stanu: odrzucony kod nie rusza magazynu.
         BigDecimal goodsValue = command.lines().stream()
-                .map(line -> productService.getActive(line.productId()).getPrice()
+                .map(line -> productService.getActive(line.productId()).unitPrice(line.personalization())
                         .multiply(BigDecimal.valueOf(line.quantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         Optional<AppliedDiscount> discount = discounts.redeem(command.discountCode(), DiscountScope.SHOP, goodsValue);
         command.lines().forEach(line ->
-                order.addItem(productService.getActive(line.productId()), line.quantity()));
+                order.addItem(productService.getActive(line.productId()), line.quantity(), line.personalization()));
         discount.ifPresent(applied -> order.applyDiscount(applied.code(), applied.amount()));
         CustomerOrder saved = repository.save(order);
         notifications.orderPlaced(saved);

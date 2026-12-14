@@ -7,6 +7,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import pl.warstwa.api.domain.common.BaseEntity;
+import pl.warstwa.api.domain.inventory.Personalization;
 import pl.warstwa.api.domain.inventory.Product;
 
 import java.math.BigDecimal;
@@ -26,18 +27,23 @@ public class OrderItem extends BaseEntity {
     @Column(nullable = false)
     private int quantity;
 
-    /** Cena z chwili zamówienia, żeby późniejsza zmiana cennika nie zmieniała starych zamówień. */
+    /** Cena z chwili zamówienia (z dopłatą za napis), żeby późniejsza zmiana cennika nie zmieniała starych zamówień. */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
+
+    /** Napis klienta na tej pozycji, np. imię na breloku; null bez personalizacji. */
+    @Column(length = Personalization.MAX_TEXT)
+    private String personalization;
 
     protected OrderItem() {
     }
 
-    OrderItem(CustomerOrder order, Product product, int quantity) {
+    OrderItem(CustomerOrder order, Product product, int quantity, String personalizationText) {
         this.order = order;
         this.product = product;
         this.quantity = quantity;
-        this.unitPrice = product.getPrice();
+        this.personalization = product.personalization().accept(personalizationText);
+        this.unitPrice = product.unitPrice(personalization);
     }
 
     BigDecimal lineTotal() {
@@ -54,6 +60,10 @@ public class OrderItem extends BaseEntity {
 
     public int getQuantity() {
         return quantity;
+    }
+
+    public String getPersonalization() {
+        return personalization;
     }
 
     public BigDecimal getUnitPrice() {

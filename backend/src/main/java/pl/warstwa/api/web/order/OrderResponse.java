@@ -29,10 +29,12 @@ public record OrderResponse(
                 order.getRefundedAmount(), order.getCreatedAt(), order.getDeletedAt());
     }
 
-    public record Item(Long productId, String productName, int quantity, BigDecimal unitPrice) {
+    /** {@code personalization}: napis klienta do wykonania na tej pozycji, null bez personalizacji. */
+    public record Item(Long productId, String productName, int quantity, BigDecimal unitPrice, String personalization) {
 
         static Item from(OrderItem item) {
-            return new Item(item.getProduct().getId(), item.getProduct().getName(), item.getQuantity(), item.getUnitPrice());
+            return new Item(item.getProduct().getId(), item.getProduct().getName(), item.getQuantity(), item.getUnitPrice(),
+                    item.getPersonalization());
         }
     }
 }

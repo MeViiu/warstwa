@@ -79,13 +79,18 @@ public class CustomerOrder extends SoftDeletableEntity implements Refundable {
     }
 
     public void addItem(Product product, int quantity) {
+        addItem(product, quantity, null);
+    }
+
+    /** {@code personalization}: napis klienta (np. imię na breloku) albo null; sprawdza go produkt. */
+    public void addItem(Product product, int quantity, String personalization) {
         if (status != OrderStatus.NEW) {
             throw new InvalidOperationException("Pozycje można dodawać tylko do nowego zamówienia");
         }
         if (quantity <= 0) {
             throw new InvalidOperationException("Ilość musi być większa od zera");
         }
-        OrderItem item = new OrderItem(this, product, quantity);
+        OrderItem item = new OrderItem(this, product, quantity, personalization);
         product.consume(BigDecimal.valueOf(quantity));
         items.add(item);
     }

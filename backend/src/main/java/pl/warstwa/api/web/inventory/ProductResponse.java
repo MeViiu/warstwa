@@ -2,6 +2,7 @@ package pl.warstwa.api.web.inventory;
 
 import pl.warstwa.api.domain.inventory.Availability;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
+import pl.warstwa.api.domain.inventory.Personalization;
 import pl.warstwa.api.domain.inventory.Product;
 import pl.warstwa.api.domain.inventory.ProductCategory;
 import pl.warstwa.api.domain.inventory.ShopListing;
@@ -28,11 +29,17 @@ public record ProductResponse(
         String color,
         boolean featured,
         int leadTimeDays,
+        String personalizationLabel,
+        String personalizationLabelEn,
+        int personalizationMaxLength,
+        boolean personalizationRequired,
+        BigDecimal personalizationSurcharge,
         List<Long> imageIds,
         Instant deletedAt) {
 
     public static ProductResponse from(Product product, List<Long> imageIds) {
         ShopListing listing = product.shopListing();
+        Personalization personalization = product.personalization();
         return new ProductResponse(
                 product.getId(),
                 product.getSku(),
@@ -51,6 +58,11 @@ public record ProductResponse(
                 listing.color(),
                 listing.featured(),
                 listing.leadTimeDays(),
+                personalization.label(),
+                personalization.labelEn(),
+                personalization.maxLength(),
+                personalization.required(),
+                personalization.surcharge(),
                 imageIds,
                 product.getDeletedAt());
     }

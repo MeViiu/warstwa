@@ -12,6 +12,7 @@ import pl.warstwa.api.application.inventory.ProductImageService;
 import pl.warstwa.api.application.inventory.ProductService;
 import pl.warstwa.api.domain.inventory.Availability;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
+import pl.warstwa.api.domain.inventory.Personalization;
 import pl.warstwa.api.domain.inventory.Product;
 import pl.warstwa.api.domain.inventory.ProductCategory;
 import pl.warstwa.api.domain.inventory.ShopListing;
@@ -63,10 +64,11 @@ public class PublicCatalogController {
     public record PublicProductResponse(String sku, String name, String nameEn, BigDecimal price, Availability availability,
                                         int inStock, ProductCategory category, String description, String descriptionEn,
                                         FilamentMaterial material, String color, boolean featured, int leadTimeDays,
-                                        List<Long> imageIds, Instant createdAt) {
+                                        List<Long> imageIds, Instant createdAt, PublicPersonalization personalization) {
 
         static PublicProductResponse from(Product product, List<Long> imageIds) {
             ShopListing listing = product.shopListing();
+            Personalization option = product.personalization();
             return new PublicProductResponse(
                     product.getSku(),
                     product.getName(),
@@ -82,7 +84,18 @@ public class PublicCatalogController {
                     listing.featured(),
                     listing.leadTimeDays(),
                     imageIds,
-                    product.getCreatedAt());
+                    product.getCreatedAt(),
+                    option.enabled() ? PublicPersonalization.from(option) : null);
+        }
+    }
+
+    /** Personalizacja produktu w sklepie; brak (null), gdy produktu nie da się spersonalizować. */
+    public record PublicPersonalization(String label, String labelEn, int maxLength, boolean required,
+                                        BigDecimal surcharge) {
+
+        static PublicPersonalization from(Personalization option) {
+            return new PublicPersonalization(option.label(), option.labelEn(), option.maxLength(), option.required(),
+                    option.surcharge());
         }
     }
 }

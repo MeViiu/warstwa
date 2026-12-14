@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import pl.warstwa.api.domain.common.CustomerLanguage;
+import pl.warstwa.api.domain.inventory.Personalization;
 import pl.warstwa.api.application.inventory.ProductService;
 import pl.warstwa.api.application.order.OrderCommand;
 import pl.warstwa.api.application.order.OrderService;
@@ -53,7 +54,8 @@ public class PublicOrderController {
             throw new ShopKeyRejectedException();
         }
         List<OrderCommand.Line> lines = request.lines().stream()
-                .map(line -> new OrderCommand.Line(productService.getActiveBySku(line.sku()).getId(), line.quantity()))
+                .map(line -> new OrderCommand.Line(productService.getActiveBySku(line.sku()).getId(), line.quantity(),
+                        line.personalization()))
                 .toList();
         CustomerOrder order = orderService.place(new OrderCommand(request.customerName(), request.customerEmail(), lines,
                 request.discountCode(), request.language()), WEB_SHOP);
@@ -67,7 +69,8 @@ public class PublicOrderController {
             @Size(max = 30) String discountCode,
             CustomerLanguage language) {
 
-        public record Line(@NotBlank @Size(max = 40) String sku, @Positive @Max(50) int quantity) {
+        public record Line(@NotBlank @Size(max = 40) String sku, @Positive @Max(50) int quantity,
+                           @Size(max = Personalization.MAX_TEXT) String personalization) {
         }
     }
 

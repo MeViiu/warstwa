@@ -60,6 +60,9 @@ public class CustomerNotifications {
         for (OrderItem item : order.getItems()) {
             lines.append(mail.text("order.placed.line", item.getQuantity(), mail.productName(item.getProduct()),
                     mail.money(item.getUnitPrice()))).append('\n');
+            if (item.getPersonalization() != null) {
+                lines.append(mail.text("order.placed.personalization", item.getPersonalization())).append('\n');
+            }
         }
         String discount = order.getDiscountAmount() == null ? ""
                 : mail.text("order.placed.discount", order.getDiscountCode(), mail.money(order.getDiscountAmount())) + "\n";

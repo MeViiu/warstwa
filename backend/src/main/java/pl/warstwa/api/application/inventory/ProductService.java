@@ -41,6 +41,7 @@ public class ProductService extends SoftDeleteCrudService<Product> {
                 command.quantity(), command.minQuantity(), command.location());
         product.changeEnglishName(command.nameEn());
         product.changeShopListing(command.listing());
+        product.changePersonalization(command.personalization());
         return repository.save(product);
     }
 
@@ -55,6 +56,7 @@ public class ProductService extends SoftDeleteCrudService<Product> {
         product.updateDetails(command.name(), command.minQuantity(), command.location());
         product.changeEnglishName(command.nameEn());
         product.changeShopListing(command.listing());
+        product.changePersonalization(command.personalization());
         return product;
     }
 

@@ -11,6 +11,11 @@ import java.util.List;
 public record OrderCommand(String customerName, String customerEmail, List<Line> lines, String discountCode,
                            CustomerLanguage language) {
 
-    public record Line(Long productId, int quantity) {
+    /** {@code personalization}: napis klienta na tej pozycji albo null. */
+    public record Line(Long productId, int quantity, String personalization) {
+
+        public Line(Long productId, int quantity) {
+            this(productId, quantity, null);
+        }
     }
 }
