@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import pl.warstwa.api.domain.printer.FilamentMatcher;
 import pl.warstwa.api.domain.production.ProductionPlanner;
 import pl.warstwa.api.domain.purchase.ReorderPlanner;
+import pl.warstwa.api.domain.quote.QuoteCalculator;
 
 import java.time.Clock;
 
@@ -33,5 +34,10 @@ public class CoreConfig {
     @Bean
     public ReorderPlanner reorderPlanner() {
         return new ReorderPlanner();
+    }
+
+    @Bean
+    QuoteCalculator quoteCalculator() {
+        return new QuoteCalculator();
     }
 }
