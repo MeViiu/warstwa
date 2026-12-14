@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
@@ -52,6 +53,8 @@ class ShopIntegrationTest {
 
     @MockitoBean
     private Clock clock;
+
+    private final MockHttpSession session = new MockHttpSession();
 
     @BeforeEach
     void catalogContents() {
@@ -188,6 +191,97 @@ class ShopIntegrationTest {
                 .andExpect(content().string(not(containsString("class=\"add-form\""))));
         mvc.perform(get("/pl/p/NIE-MA")).andExpect(status().isNotFound())
                 .andExpect(content().string(containsString("Nie ma takiego produktu")));
+    }
+
+    @Test
+    void formsRequireCsrfToken() throws Exception {
+        mvc.perform(post("/pl/cart/add").param("sku", "BRL-LOGO")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void addToCartShowsInCart() throws Exception {
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO").param("quantity", "2"))
+                .andExpect(redirectedUrl("/pl/p/BRL-LOGO"));
+
+        mvc.perform(get("/pl/cart").session(session))
+                .andExpect(content().string(containsString("Brelok z logo")))
+                .andExpect(content().string(containsString("30,00 zł")));
+    }
+
+    @Test
+    void quickAddFromListReturnsToTheSamePage() throws Exception {
+        mvc.perform(get("/pl/catalog?category=OTHER"))
+                .andExpect(content().string(containsString("class=\"quick-add\"")))
+                .andExpect(content().string(containsString("value=\"/pl/catalog?category=OTHER\"")));
+
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO")
+                        .param("back", "/pl/catalog?category=OTHER"))
+                .andExpect(redirectedUrl("/pl/catalog?category=OTHER"));
+        mvc.perform(get("/pl/").session(session))
+                .andExpect(content().string(containsString("class=\"badge\">1<")));
+    }
+
+    @Test
+    void quickAddNeverRedirectsOutsideTheShop() throws Exception {
+        for (String evil : new String[]{"https://evil.example", "//evil.example/pl/", "/pl/../..//evil", "/admin"}) {
+            mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO").param("back", evil))
+                    .andExpect(redirectedUrl("/pl/p/BRL-LOGO"));
+        }
+    }
+
+    @Test
+    void addedProductShowsToastAndBadgeAnimation() throws Exception {
+        var result = mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO")).andReturn();
+
+        mvc.perform(get("/pl/p/BRL-LOGO").session(session).flashAttrs(result.getFlashMap()))
+                .andExpect(content().string(containsString("class=\"toast\"")))
+                .andExpect(content().string(containsString("badge bump")));
+    }
+
+    @Test
+    void personalizedProductAsksForTextAndCartKeepsEachTextSeparately() throws Exception {
+        CatalogProduct named = TestProducts.personalized("BRL-IMIE", 6);
+        when(catalog.products()).thenReturn(List.of(KEYRING, named));
+        when(catalog.product("BRL-IMIE")).thenReturn(Optional.of(named));
+
+        mvc.perform(get("/en/p/BRL-IMIE"))
+                .andExpect(content().string(containsString("Name on the keyring")))
+                .andExpect(content().string(containsString("maxlength=\"8\"")))
+                .andExpect(content().string(containsString("Personalisation surcharge: PLN 3.00 per piece.")));
+        mvc.perform(get("/pl/catalog"))
+                .andExpect(content().string(containsString("value=\"BRL-LOGO\"")))
+                .andExpect(content().string(not(containsString("value=\"BRL-IMIE\""))));
+
+        var missing = mvc.perform(post("/en/cart/add").session(session).with(csrf()).param("sku", "BRL-IMIE"))
+                .andExpect(redirectedUrl("/en/p/BRL-IMIE")).andReturn();
+        mvc.perform(get("/en/p/BRL-IMIE").flashAttrs(missing.getFlashMap()))
+                .andExpect(content().string(containsString("Enter the text before adding this product to the cart.")));
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-IMIE")
+                .param("personalization", "Ola \"<b>\"")).andReturn();
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-IMIE")
+                .param("personalization", " Ania ").param("quantity", "2"));
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-IMIE")
+                .param("personalization", "Zoë"));
+
+        mvc.perform(get("/pl/cart").session(session))
+                .andExpect(content().string(containsString("Napis: „Ania”")))
+                .andExpect(content().string(containsString("Napis: „Zoë”")))
+                .andExpect(content().string(not(containsString("<b>"))))
+                .andExpect(content().string(containsString("45,00 zł")));
+
+        mvc.perform(post("/pl/cart/remove").session(session).with(csrf()).param("sku", "BRL-IMIE")
+                .param("personalization", "Ania"));
+        mvc.perform(get("/pl/cart").session(session))
+                .andExpect(content().string(not(containsString("Napis: „Ania”"))))
+                .andExpect(content().string(containsString("Napis: „Zoë”")));
+    }
+
+    @Test
+    void cannotAddMoreThanInStock() throws Exception {
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO").param("quantity", "12"))
+                .andExpect(redirectedUrl("/pl/p/BRL-LOGO"));
+
+        mvc.perform(get("/pl/cart").session(session)).andExpect(content().string(containsString("Koszyk jest pusty")));
     }
 
     @Test

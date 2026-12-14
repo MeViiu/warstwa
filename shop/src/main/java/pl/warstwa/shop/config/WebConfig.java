@@ -2,7 +2,9 @@ package pl.warstwa.shop.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.annotation.SessionScope;
 import org.springframework.web.servlet.LocaleResolver;
+import pl.warstwa.shop.cart.Cart;
 import pl.warstwa.shop.web.PathLocaleResolver;
 
 import java.time.Clock;
@@ -23,4 +25,10 @@ public class WebConfig {
     }
 
 
+    /** Każdy odwiedzający ma własny koszyk w sesji na serwerze; przeglądarka trzyma tylko identyfikator sesji. */
+    @Bean
+    @SessionScope
+    public Cart cart() {
+        return new Cart();
+    }
 }

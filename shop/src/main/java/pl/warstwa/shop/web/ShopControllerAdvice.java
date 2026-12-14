@@ -1,5 +1,6 @@
 package pl.warstwa.shop.web;
 
+import pl.warstwa.shop.cart.Cart;
 import pl.warstwa.shop.cart.ProductNotFoundException;
 import pl.warstwa.shop.catalog.ImageNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,9 +18,15 @@ import java.util.Locale;
 @ControllerAdvice
 public class ShopControllerAdvice {
 
+    private final Cart cart;
+
+    public ShopControllerAdvice(Cart cart) {
+        this.cart = cart;
+    }
+
     @ModelAttribute
     public void commonModel(ModelMap model, HttpServletRequest request, Locale locale) {
-        ShopPageModel.fill(model, request, locale);
+        ShopPageModel.fill(model, request, locale, cart);
     }
 
     /** Serwer Warstwa nie odpowiada: klient widzi spokojny komunikat zamiast błędu technicznego. */
@@ -41,7 +48,7 @@ public class ShopControllerAdvice {
 
     private ModelAndView page(String view, HttpStatus status, HttpServletRequest request, Locale locale) {
         ModelAndView page = new ModelAndView(view, status);
-        ShopPageModel.fill(page.getModelMap(), request, locale);
+        ShopPageModel.fill(page.getModelMap(), request, locale, cart);
         return page;
     }
 }

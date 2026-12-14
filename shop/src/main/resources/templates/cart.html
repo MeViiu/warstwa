@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{cart.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <h1 th:text="#{cart.title}">Koszyk</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <p class="problem" role="alert" th:if="${cart.changed()}" th:text="#{cart.changed}"></p>
+
+    <div th:if="${cart.isEmpty()}" class="empty-state">
+        <p th:text="#{cart.empty}">Koszyk jest pusty.</p>
+        <a class="button" th:href="@{/{l}/catalog(l=${lang})}" th:text="#{cart.continue}">Przeglądaj produkty</a>
+    </div>
+
+    <th:block th:unless="${cart.isEmpty()}">
+        <ul class="cart-lines">
+            <li th:each="line : ${cart.lines()}" class="cart-line">
+                <div class="cart-art"><th:block th:replace="~{fragments :: picture(${line.product()}, 'thumb')}"></th:block></div>
+                <div class="cart-name">
+                    <a th:href="@{/{l}/p/{sku}(l=${lang},sku=${line.product().sku()})}"
+                       th:text="${line.product().displayName(#locale)}">Produkt</a>
+                    <span class="personal-text" th:if="${line.personalization() != null}"
+                          th:text="#{cart.personalization(${line.personalization()})}">Napis: „Ania”</span>
+                    <span class="muted" th:text="${@prices.format(line.unitPrice(), #locale)}">0,00 zł</span>
+                </div>
+                <form class="qty-form" method="post" th:action="@{/{l}/cart/update(l=${lang})}">
+                    <input type="hidden" name="sku" th:value="${line.product().sku()}">
+                    <input type="hidden" name="personalization" th:if="${line.personalization() != null}"
+                           th:value="${line.personalization()}">
+                    <input type="number" name="quantity" th:value="${line.quantity()}" min="0"
+                           th:max="${line.maxQuantity()}" th:aria-label="#{cart.quantity}" required>
+                    <button type="submit" class="button small" th:text="#{cart.update}">Zmień</button>
+                </form>
+                <form method="post" th:action="@{/{l}/cart/remove(l=${lang})}">
+                    <input type="hidden" name="sku" th:value="${line.product().sku()}">
+                    <input type="hidden" name="personalization" th:if="${line.personalization() != null}"
+                           th:value="${line.personalization()}">
+                    <button type="submit" class="link-button" th:text="#{cart.remove}">Usuń</button>
+                </form>
+                <span class="line-total" th:text="${@prices.format(line.lineTotal(), #locale)}">0,00 zł</span>
+            </li>
+        </ul>
+        <div class="cart-summary">
+            <span th:text="#{cart.total}">Razem</span>
+            <strong class="price large" th:text="${@prices.format(cart.total(), #locale)}">0,00 zł</strong>
+        </div>
+        <div class="actions">
+            <a class="button primary" th:href="@{/{l}/checkout(l=${lang})}" th:text="#{cart.checkout}">Przejdź do zamówienia</a>
+        </div>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

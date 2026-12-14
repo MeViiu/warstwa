@@ -4,6 +4,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.util.WebUtils;
+import pl.warstwa.shop.cart.Cart;
 
 import java.util.Locale;
 
@@ -15,7 +16,7 @@ final class ShopPageModel {
     private ShopPageModel() {
     }
 
-    static void fill(ModelMap model, HttpServletRequest request, Locale locale) {
+    static void fill(ModelMap model, HttpServletRequest request, Locale locale, Cart cart) {
         String language = "en".equals(locale.getLanguage()) ? "en" : "pl";
         String otherLanguage = "en".equals(language) ? "pl" : "en";
         String path = request.getRequestURI();
@@ -25,7 +26,7 @@ final class ShopPageModel {
         model.addAttribute("plPath", PathLocaleResolver.withLanguage(path, "pl"));
         model.addAttribute("enPath", PathLocaleResolver.withLanguage(path, "en"));
         model.addAttribute("theme", theme(request));
-        model.addAttribute("cartCount", 0);
+        model.addAttribute("cartCount", cart.itemCount());
         String query = request.getQueryString();
         model.addAttribute("currentPath", query == null ? path : path + "?" + query);
     }
