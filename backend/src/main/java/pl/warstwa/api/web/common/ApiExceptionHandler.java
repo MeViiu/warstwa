@@ -20,6 +20,7 @@ import pl.warstwa.api.application.auth.LoginBlockedException;
 import pl.warstwa.api.application.inventory.InvalidImageException;
 import pl.warstwa.api.domain.common.DomainException;
 import pl.warstwa.api.domain.common.NotFoundException;
+import pl.warstwa.api.domain.quote.InvalidModelException;
 import pl.warstwa.api.web.publiccatalog.ShopKeyRejectedException;
 
 import java.util.LinkedHashMap;
@@ -34,8 +35,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    @ExceptionHandler(InvalidImageException.class)
-    public ProblemDetail invalidImage(InvalidImageException e) {
+    @ExceptionHandler({InvalidImageException.class, InvalidModelException.class})
+    public ProblemDetail invalidUpload(DomainException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
