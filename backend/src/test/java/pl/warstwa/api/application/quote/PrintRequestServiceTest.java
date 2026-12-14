@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.common.NotFoundException;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
@@ -44,12 +45,14 @@ class PrintRequestServiceTest {
     private ModelAnalyzer analyzer;
     @Mock
     private PricingService pricing;
+    @Mock
+    private CustomerNotifications notifications;
 
     private PrintRequestService service;
 
     @BeforeEach
     void setUp() {
-        service = new PrintRequestService(repository, analyzer, new QuoteCalculator(), pricing, CLOCK);
+        service = new PrintRequestService(repository, analyzer, new QuoteCalculator(), pricing, notifications, CLOCK);
     }
 
     private PrintRequest draft() {

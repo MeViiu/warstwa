@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.warstwa.api.application.common.SoftDeleteCrudService;
 import pl.warstwa.api.application.inventory.ProductService;
+import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.order.CustomerOrder;
 import pl.warstwa.api.domain.order.OrderStatus;
@@ -21,11 +22,14 @@ public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
 
     private final OrderRepository repository;
     private final ProductService productService;
+    private final CustomerNotifications notifications;
     private final Clock clock;
 
-    public OrderService(OrderRepository repository, ProductService productService, Clock clock) {
+    public OrderService(OrderRepository repository, ProductService productService,
+                        CustomerNotifications notifications, Clock clock) {
         super(repository, clock, "Zamówienie");
         this.repository = repository;
+        this.notifications = notifications;
         this.productService = productService;
         this.clock = clock;
     }
@@ -45,15 +49,19 @@ public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
             throw new InvalidOperationException("Zamówienie musi mieć co najmniej jedną pozycję");
         }
         CustomerOrder order = new CustomerOrder(nextNumber(), command.customerName(), command.customerEmail(), createdBy);
+        order.useLanguage(command.language());
         command.lines().forEach(line ->
                 order.addItem(productService.getActive(line.productId()), line.quantity()));
-        return repository.save(order);
+        CustomerOrder saved = repository.save(order);
+        notifications.orderPlaced(saved);
+        return saved;
     }
 
     @Transactional
     public CustomerOrder changeStatus(Long id, OrderStatus status, String changedBy) {
         CustomerOrder order = getActive(id);
         order.changeStatus(status, changedBy);
+        notifications.orderStatusChanged(order);
         return order;
     }
 

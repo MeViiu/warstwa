@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.warstwa.api.application.inventory.ProductService;
+import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.inventory.Product;
 import pl.warstwa.api.domain.order.CustomerOrder;
@@ -34,9 +35,11 @@ class OrderServiceTest {
     private OrderRepository repository;
     @Mock
     private ProductService products;
+    @Mock
+    private CustomerNotifications notifications;
 
     private OrderService service() {
-        return new OrderService(repository, products, CLOCK);
+        return new OrderService(repository, products, notifications, CLOCK);
     }
 
     @Test
@@ -47,7 +50,7 @@ class OrderServiceTest {
         when(repository.save(any(CustomerOrder.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         CustomerOrder order = service().place(new OrderCommand("Anna", "anna@example.com",
-                List.of(new OrderCommand.Line(3L, 2))), "anna");
+                List.of(new OrderCommand.Line(3L, 2)), null), "anna");
 
         assertThat(order.getNumber()).isEqualTo("W-2611-0042");
         assertThat(order.total()).isEqualByComparingTo("78");
@@ -56,10 +59,10 @@ class OrderServiceTest {
 
     @Test
     void orderNeedsAtLeastOneLine() {
-        assertThatThrownBy(() -> service().place(new OrderCommand("Anna", "a@b.pl", List.of()), "anna"))
+        assertThatThrownBy(() -> service().place(new OrderCommand("Anna", "a@b.pl", List.of(), null), "anna"))
                 .isInstanceOf(InvalidOperationException.class)
                 .hasMessage("Zamówienie musi mieć co najmniej jedną pozycję");
-        assertThatThrownBy(() -> service().place(new OrderCommand("Anna", "a@b.pl", null), "anna"))
+        assertThatThrownBy(() -> service().place(new OrderCommand("Anna", "a@b.pl", null, null), "anna"))
                 .isInstanceOf(InvalidOperationException.class);
         verify(repository, never()).save(any());
     }

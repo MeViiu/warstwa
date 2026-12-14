@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import pl.warstwa.api.domain.common.CustomerLanguage;
 import pl.warstwa.api.application.inventory.ProductService;
 import pl.warstwa.api.application.order.OrderCommand;
 import pl.warstwa.api.application.order.OrderService;
@@ -54,14 +55,16 @@ public class PublicOrderController {
         List<OrderCommand.Line> lines = request.lines().stream()
                 .map(line -> new OrderCommand.Line(productService.getActiveBySku(line.sku()).getId(), line.quantity()))
                 .toList();
-        CustomerOrder order = orderService.place(new OrderCommand(request.customerName(), request.customerEmail(), lines), WEB_SHOP);
+        CustomerOrder order = orderService.place(new OrderCommand(request.customerName(), request.customerEmail(), lines,
+                request.language()), WEB_SHOP);
         return new PlacedOrder(order.getNumber(), order.total());
     }
 
     public record ShopOrderRequest(
             @NotBlank @Size(max = 120) String customerName,
             @NotBlank @Email @Size(max = 160) String customerEmail,
-            @NotEmpty @Size(max = 20) List<@Valid Line> lines) {
+            @NotEmpty @Size(max = 20) List<@Valid Line> lines,
+            CustomerLanguage language) {
 
         public record Line(@NotBlank @Size(max = 40) String sku, @Positive @Max(50) int quantity) {
         }

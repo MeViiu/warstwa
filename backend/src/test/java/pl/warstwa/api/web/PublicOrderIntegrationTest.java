@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static pl.warstwa.api.domain.employee.Role.OWNER;
+import static pl.warstwa.api.domain.employee.Role.MANAGER;
 import static pl.warstwa.api.domain.employee.Role.SALES;
 
 class PublicOrderIntegrationTest extends IntegrationTestBase {
@@ -79,5 +80,22 @@ class PublicOrderIntegrationTest extends IntegrationTestBase {
                 "lines", List.of(Map.of("sku", "DON-SPI-M", "quantity", 1)))).andExpect(status().isBadRequest());
         placeOrder(SHOP_KEY, Map.of("customerName", "Anna", "customerEmail", "anna@example.com",
                 "lines", List.of())).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void customerGetsConfirmationAndStatusMailsInChosenLanguage() throws Exception {
+        java.util.Map<String, Object> body = new java.util.HashMap<>(order("DON-SPI-M", 1));
+        body.put("language", "EN");
+        placeOrder(SHOP_KEY, body).andExpect(status().isCreated());
+        long orderId = json(getAs(SALES, "/api/v1/orders")).get(0).get("id").asLong();
+
+        patchAs(SALES, "/api/v1/orders/" + orderId + "/status", Map.of("status", "PAID")).andExpect(status().isOk());
+
+        getAs(MANAGER, "/api/v1/emails")
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].recipient").value("anna@example.com"))
+                .andExpect(jsonPath("$[0].subject").value(org.hamcrest.Matchers.endsWith("status update")))
+                .andExpect(jsonPath("$[0].body").value(org.hamcrest.Matchers.containsString("received your payment")))
+                .andExpect(jsonPath("$[1].subject").value(org.hamcrest.Matchers.endsWith("received")));
     }
 }

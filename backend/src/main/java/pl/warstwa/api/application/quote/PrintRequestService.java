@@ -3,6 +3,7 @@ package pl.warstwa.api.application.quote;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.common.NotFoundException;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
@@ -48,15 +49,17 @@ public class PrintRequestService {
     private final ModelAnalyzer analyzer;
     private final QuoteCalculator calculator;
     private final PricingService pricing;
+    private final CustomerNotifications notifications;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public PrintRequestService(PrintRequestRepository repository, ModelAnalyzer analyzer, QuoteCalculator calculator,
-                               PricingService pricing, Clock clock) {
+                               PricingService pricing, CustomerNotifications notifications, Clock clock) {
         this.repository = repository;
         this.analyzer = analyzer;
         this.calculator = calculator;
         this.pricing = pricing;
+        this.notifications = notifications;
         this.clock = clock;
     }
 
@@ -104,6 +107,7 @@ public class PrintRequestService {
         PricingValues values = pricing.current();
         draft.order(nextNumber(), trackingCode(), customer,
                 values.shippingPrice(customer.shippingMethod(), draft.getQuote().price()), clock);
+        notifications.printOrdered(draft);
         return draft;
     }
 
@@ -180,6 +184,7 @@ public class PrintRequestService {
     public PrintRequest changeStatus(Long id, PrintRequestStatus next, String changedBy, String note) {
         PrintRequest request = get(id);
         request.changeStatus(next, changedBy, note, clock);
+        notifications.printStatusChanged(request);
         return request;
     }
 

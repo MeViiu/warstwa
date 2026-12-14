@@ -9,6 +9,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import pl.warstwa.api.domain.common.CustomerLanguage;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.common.SoftDeletableEntity;
 import pl.warstwa.api.domain.inventory.Product;
@@ -38,6 +39,11 @@ public class CustomerOrder extends SoftDeletableEntity {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
+
+    /** Język maili do klienta; NULL w starszych zamówieniach oznacza polski. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 2)
+    private CustomerLanguage language;
 
     /** Historia statusów; ładowana tylko na ekranie szczegółów, dlatego LAZY. */
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -93,6 +99,14 @@ public class CustomerOrder extends SoftDeletableEntity {
 
     public String getNumber() {
         return number;
+    }
+
+    public void useLanguage(CustomerLanguage newLanguage) {
+        language = newLanguage;
+    }
+
+    public CustomerLanguage getLanguage() {
+        return CustomerLanguage.orDefault(language);
     }
 
     public String getCustomerName() {

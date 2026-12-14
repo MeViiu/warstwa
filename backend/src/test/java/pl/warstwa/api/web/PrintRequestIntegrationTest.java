@@ -106,6 +106,15 @@ class PrintRequestIntegrationTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.status").value("ACCEPTED"))
                 .andExpect(jsonPath("$.statusChangedBy").value("manager"));
         getAs(WAREHOUSE, "/api/v1/print-requests").andExpect(status().isForbidden());
+        getAs(MANAGER, "/api/v1/emails")
+                .andExpect(jsonPath("$[0].recipient").value("anna@example.com"))
+                .andExpect(jsonPath("$[0].subject").value(org.hamcrest.Matchers.endsWith(": potwierdzone")))
+                .andExpect(jsonPath("$[0].body").value(org.hamcrest.Matchers.containsString("Start jutro")))
+                .andExpect(jsonPath("$[0].body").value(org.hamcrest.Matchers.containsString("http://localhost:8081/pl/track")))
+                .andExpect(jsonPath("$[0].status").value("PENDING"))
+                .andExpect(jsonPath("$[1].subject").value(org.hamcrest.Matchers.endsWith("przyjęte")))
+                .andExpect(jsonPath("$[1].body").value(org.hamcrest.Matchers.containsString("94,15 zł")));
+        getAs(OPERATOR, "/api/v1/emails").andExpect(status().isForbidden());
     }
 
     @Test

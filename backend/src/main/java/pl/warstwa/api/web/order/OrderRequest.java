@@ -19,7 +19,7 @@ public record OrderRequest(
     public OrderCommand toCommand() {
         return new OrderCommand(customerName, customerEmail, lines.stream()
                 .map(line -> new OrderCommand.Line(line.productId(), line.quantity()))
-                .toList());
+                .toList(), null);
     }
 
     public record Line(@NotNull Long productId, @Positive int quantity) {
