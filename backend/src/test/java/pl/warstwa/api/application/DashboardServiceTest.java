@@ -10,6 +10,7 @@ import pl.warstwa.api.application.order.OrderService;
 import pl.warstwa.api.application.printer.PrinterService;
 import pl.warstwa.api.application.printer.PrinterStatus;
 import pl.warstwa.api.application.purchase.PurchaseOrderService;
+import pl.warstwa.api.application.quote.PrintRequestService;
 import pl.warstwa.api.domain.employee.Role;
 import pl.warstwa.api.domain.inventory.Filament;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
@@ -43,7 +44,8 @@ class DashboardServiceTest {
     private final MaterialService materials = mock(MaterialService.class);
     private final PrinterService printers = mock(PrinterService.class);
     private final PurchaseOrderService purchaseOrders = mock(PurchaseOrderService.class);
-    private final DashboardService service = new DashboardService(orders, materials, printers, purchaseOrders,
+    private final PrintRequestService printRequests = mock(PrintRequestService.class);
+    private final DashboardService service = new DashboardService(orders, materials, printers, purchaseOrders, printRequests,
             Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
@@ -68,6 +70,7 @@ class DashboardServiceTest {
         Filament gold = new Filament("PLA złoty", FilamentMaterial.PLA, "#C9A227", new BigDecimal("48"), new BigDecimal("300"), null);
         when(materials.findLowStock()).thenReturn(List.of(gold));
         when(purchaseOrders.countAwaitingDelivery()).thenReturn(1L);
+        when(printRequests.countAwaitingReview()).thenReturn(2L);
     }
 
     private static PrinterStatus status(Printer printer, PrinterState state, AmsSlot... slots) {
@@ -90,7 +93,8 @@ class DashboardServiceTest {
                 "Drukarka P-09 nie odpowiada",
                 "Mało: PLA złoty (48 g, próg 300 g)",
                 "Nowe zamówienia do obsługi: 1",
-                "Dostawy w drodze: 1");
+                "Dostawy w drodze: 1",
+                "Zlecenia druku z plików klientów do sprawdzenia: 2");
     }
 
     @Test
@@ -106,7 +110,7 @@ class DashboardServiceTest {
         assertThat(dashboard.ordersToHandle()).isEqualTo(1);
         assertThat(dashboard.printersTotal()).isNull();
         assertThat(dashboard.lowMaterials()).isNull();
-        assertThat(dashboard.alerts()).extracting(Alert::type).containsExactly(Alert.Type.NEW_ORDERS);
+        assertThat(dashboard.alerts()).extracting(Alert::type).containsExactly(Alert.Type.NEW_ORDERS, Alert.Type.PRINT_REQUESTS);
         verifyNoInteractions(printers, materials, purchaseOrders);
     }
 
