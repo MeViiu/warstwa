@@ -1,9 +1,7 @@
 package pl.warstwa.shop.web;
 
-import pl.warstwa.shop.cart.Cart;
-import pl.warstwa.shop.cart.ProductNotFoundException;
-import pl.warstwa.shop.catalog.ImageNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.ModelMap;
@@ -11,7 +9,12 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pl.warstwa.shop.cart.Cart;
+import pl.warstwa.shop.cart.ProductNotFoundException;
+import pl.warstwa.shop.catalog.ImageNotFoundException;
 
 import java.util.Locale;
 
@@ -19,9 +22,11 @@ import java.util.Locale;
 public class ShopControllerAdvice {
 
     private final Cart cart;
+    private final MessageSource messages;
 
-    public ShopControllerAdvice(Cart cart) {
+    public ShopControllerAdvice(Cart cart, MessageSource messages) {
         this.cart = cart;
+        this.messages = messages;
     }
 
     @ModelAttribute
@@ -44,6 +49,14 @@ public class ShopControllerAdvice {
     @ExceptionHandler(ImageNotFoundException.class)
     public ResponseEntity<Void> imageNotFound() {
         return ResponseEntity.notFound().build();
+    }
+
+    /** Plik większy niż 50 MB: wracamy do formularza wyceny z wyjaśnieniem. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public String uploadTooLarge(HttpServletRequest request, Locale locale, RedirectAttributes redirect) {
+        String lang = request.getRequestURI().startsWith("/en/") ? "en" : "pl";
+        redirect.addFlashAttribute("problem", messages.getMessage("print.error.tooLarge", null, locale));
+        return "redirect:/" + lang + "/print";
     }
 
     private ModelAndView page(String view, HttpStatus status, HttpServletRequest request, Locale locale) {

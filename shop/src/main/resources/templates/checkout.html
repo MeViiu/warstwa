@@ -19,6 +19,10 @@
                     <span th:text="${@prices.format(line.lineTotal(), #locale)}">0,00 zł</span>
                 </li>
             </ul>
+            <div class="cart-summary sub discount-line" th:if="${cart.discount() != null}">
+                <span th:text="#{cart.discount.line(${cart.discount().code()})}">Rabat</span>
+                <span class="mono" th:text="'−' + ${@prices.format(cart.discount().amount(), #locale)}">−10,00 zł</span>
+            </div>
             <div class="cart-summary">
                 <span th:text="#{cart.total}">Razem</span>
                 <strong class="price large" th:text="${@prices.format(cart.total(), #locale)}">0,00 zł</strong>

@@ -13,6 +13,7 @@ import pl.warstwa.shop.cart.Cart;
 import pl.warstwa.shop.cart.CartRejectedException;
 import pl.warstwa.shop.cart.CartService;
 import pl.warstwa.shop.catalog.CatalogProduct;
+import pl.warstwa.shop.catalog.DiscountRejectedException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -57,6 +58,30 @@ public class CartController {
         }
         return "redirect:" + SafeRedirects.localPath(back)
                 .orElse("/" + lang + "/p/" + UriUtils.encodePathSegment(sku, StandardCharsets.UTF_8));
+    }
+
+    @PostMapping("/{lang:pl|en}/cart/discount")
+    public String applyDiscount(@PathVariable String lang, @RequestParam(defaultValue = "") String code, Locale locale,
+                                RedirectAttributes redirect) {
+        if (code.isBlank() || code.length() > 30) {
+            redirect.addFlashAttribute("problem", messages.getMessage("cart.discount.empty", null, locale));
+            return "redirect:/" + lang + "/cart";
+        }
+        try {
+            cartService.applyDiscountCode(cart, code);
+            redirect.addFlashAttribute("notice", messages.getMessage("cart.discount.applied", null, locale));
+        } catch (DiscountRejectedException e) {
+            redirect.addFlashAttribute("problem", e.getMessage());
+        } catch (CartRejectedException e) {
+            redirect.addFlashAttribute("problem", messages.getMessage(e.messageKey(), e.messageArgs(), locale));
+        }
+        return "redirect:/" + lang + "/cart";
+    }
+
+    @PostMapping("/{lang:pl|en}/cart/discount/remove")
+    public String removeDiscount(@PathVariable String lang) {
+        cart.useDiscountCode(null);
+        return "redirect:/" + lang + "/cart";
     }
 
     @PostMapping("/{lang:pl|en}/cart/update")

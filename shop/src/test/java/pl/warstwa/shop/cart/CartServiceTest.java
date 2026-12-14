@@ -4,9 +4,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.warstwa.shop.catalog.CatalogClient;
 import pl.warstwa.shop.catalog.CatalogProduct;
+import pl.warstwa.shop.catalog.Discount;
+import pl.warstwa.shop.catalog.DiscountRejectedException;
+import pl.warstwa.shop.catalog.TestProducts;
 import pl.warstwa.shop.catalog.OrderRequest;
 import pl.warstwa.shop.catalog.PlacedOrder;
-import pl.warstwa.shop.catalog.TestProducts;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -128,6 +130,85 @@ class CartServiceTest {
     }
 
     @Test
+    void checkoutSendsSkusAndQuantitiesAndClearsCart() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 2);
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+        when(catalog.placeOrder(any())).thenReturn(new PlacedOrder("W-2611-0007", new BigDecimal("30.00"), null, null));
+        CheckoutForm form = new CheckoutForm();
+        form.setName(" Anna Nowak ");
+        form.setEmail(" anna@example.com ");
+
+        PlacedOrder placed = new CheckoutService(service, catalog).place(cart, form, Locale.forLanguageTag("pl"));
+
+        assertThat(placed.number()).isEqualTo("W-2611-0007");
+        verify(catalog).placeOrder(new OrderRequest("Anna Nowak", "anna@example.com",
+                List.of(new OrderRequest.Line("BRL-LOGO", 2, null)), null, "PL"));
+        assertThat(cart.isEmpty()).isTrue();
+    }
+
+    @Test
+    void discountCodeIsCheckedForCartValueAndSentWithOrder() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 2);
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+        when(catalog.checkDiscount("LATO-10", "SHOP", new BigDecimal("30.00")))
+                .thenReturn(new Discount("LATO-10", new BigDecimal("3.00")));
+        when(catalog.placeOrder(any())).thenReturn(new PlacedOrder("W-2611-0008", new BigDecimal("27.00"), "LATO-10",
+                new BigDecimal("3.00")));
+
+        service.applyDiscountCode(cart, " lato-10 ");
+        CartView view = service.view(cart);
+
+        assertThat(view.subtotal()).isEqualByComparingTo("30.00");
+        assertThat(view.total()).isEqualByComparingTo("27.00");
+        CheckoutForm form = new CheckoutForm();
+        form.setName("Anna");
+        form.setEmail("anna@example.com");
+        new CheckoutService(service, catalog).place(cart, form, Locale.forLanguageTag("pl"));
+        verify(catalog).placeOrder(new OrderRequest("Anna", "anna@example.com",
+                List.of(new OrderRequest.Line("BRL-LOGO", 2, null)), "LATO-10", "PL"));
+        assertThat(cart.discountCode()).isNull();
+    }
+
+    @Test
+    void codeThatStopsWorkingIsRemovedWithReason() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 1);
+        cart.useDiscountCode("PROG-50");
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+        when(catalog.checkDiscount("PROG-50", "SHOP", new BigDecimal("15.00")))
+                .thenThrow(new DiscountRejectedException("Kod działa od wartości zamówienia 50 zł"));
+
+        CartView view = service.view(cart);
+
+        assertThat(view.discount()).isNull();
+        assertThat(view.discountProblem()).isEqualTo("Kod działa od wartości zamówienia 50 zł");
+        assertThat(cart.discountCode()).isNull();
+    }
+
+    @Test
+    void codeGuessingIsLimitedPerSession() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 1);
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+        when(catalog.checkDiscount(any(), any(), any())).thenThrow(new DiscountRejectedException("Nie ma takiego kodu"));
+        for (int i = 0; i < Cart.MAX_CODE_ATTEMPTS; i++) {
+            assertThatThrownBy(() -> service.applyDiscountCode(cart, "ZGADUJE")).isInstanceOf(DiscountRejectedException.class);
+        }
+
+        assertThatThrownBy(() -> service.applyDiscountCode(cart, "ZGADUJE"))
+                .isInstanceOf(CartRejectedException.class);
+    }
+
+    @Test
+    void checkoutStopsWhenStockChanged() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 5);
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+
+        assertThatThrownBy(() -> new CheckoutService(service, catalog).place(cart, new CheckoutForm(), Locale.ENGLISH))
+                .isInstanceOf(CartRejectedException.class)
+                .hasMessage("cart.changed");
+        verify(catalog, never()).placeOrder(any());
+    }
+
+    @Test
     void personalizedTextsAreSeparateLinesWithSurchargeAndSharedStock() {
         CatalogProduct named = TestProducts.personalized("BRL-IMIE", 4);
         when(catalog.product("BRL-IMIE")).thenReturn(Optional.of(named));
@@ -177,47 +258,6 @@ class CartServiceTest {
     }
 
     @Test
-    void cartHoldsLimitedNumberOfLines() {
-        CatalogProduct named = TestProducts.personalized("BRL-IMIE", 50);
-        when(catalog.product("BRL-IMIE")).thenReturn(Optional.of(named));
-        for (int i = 0; i < Cart.MAX_LINES; i++) {
-            service.add(cart, "BRL-IMIE", "Imię" + i, 1);
-        }
-
-        assertThatThrownBy(() -> service.add(cart, "BRL-IMIE", "Nowe", 1)).hasMessage("cart.full");
-        service.add(cart, "BRL-IMIE", "Imię0", 1);
-        assertThat(cart.quantityOf(new Cart.Item("BRL-IMIE", "Imię0"))).isEqualTo(2);
-    }
-
-    @Test
-    void checkoutSendsSkusAndQuantitiesAndClearsCart() {
-        cart.add(Cart.Item.of("BRL-LOGO"), 2);
-        when(catalog.products()).thenReturn(List.of(KEYRING));
-        when(catalog.placeOrder(any())).thenReturn(new PlacedOrder("W-2611-0007", new BigDecimal("30.00"), null, null));
-        CheckoutForm form = new CheckoutForm();
-        form.setName(" Anna Nowak ");
-        form.setEmail(" anna@example.com ");
-
-        PlacedOrder placed = new CheckoutService(service, catalog).place(cart, form, Locale.forLanguageTag("pl"));
-
-        assertThat(placed.number()).isEqualTo("W-2611-0007");
-        verify(catalog).placeOrder(new OrderRequest("Anna Nowak", "anna@example.com",
-                List.of(new OrderRequest.Line("BRL-LOGO", 2, null)), null, "PL"));
-        assertThat(cart.isEmpty()).isTrue();
-    }
-
-    @Test
-    void checkoutStopsWhenStockChanged() {
-        cart.add(Cart.Item.of("BRL-LOGO"), 5);
-        when(catalog.products()).thenReturn(List.of(KEYRING));
-
-        assertThatThrownBy(() -> new CheckoutService(service, catalog).place(cart, new CheckoutForm(), Locale.ENGLISH))
-                .isInstanceOf(CartRejectedException.class)
-                .hasMessage("cart.changed");
-        verify(catalog, never()).placeOrder(any());
-    }
-
-    @Test
     void checkoutSendsTextsAndEnglishLanguage() {
         CatalogProduct named = TestProducts.personalized("BRL-IMIE", 5);
         when(catalog.products()).thenReturn(List.of(named));
@@ -231,6 +271,19 @@ class CartServiceTest {
 
         verify(catalog).placeOrder(new OrderRequest("Anna", "anna@example.com",
                 List.of(new OrderRequest.Line("BRL-IMIE", 2, "Ania")), null, "EN"));
+    }
+
+    @Test
+    void cartHoldsLimitedNumberOfLines() {
+        CatalogProduct named = TestProducts.personalized("BRL-IMIE", 50);
+        when(catalog.product("BRL-IMIE")).thenReturn(Optional.of(named));
+        for (int i = 0; i < Cart.MAX_LINES; i++) {
+            service.add(cart, "BRL-IMIE", "Imię" + i, 1);
+        }
+
+        assertThatThrownBy(() -> service.add(cart, "BRL-IMIE", "Nowe", 1)).hasMessage("cart.full");
+        service.add(cart, "BRL-IMIE", "Imię0", 1);
+        assertThat(cart.quantityOf(new Cart.Item("BRL-IMIE", "Imię0"))).isEqualTo(2);
     }
 
     @Test

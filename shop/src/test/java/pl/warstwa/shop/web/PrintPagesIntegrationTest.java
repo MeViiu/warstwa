@@ -49,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Strony druku z pliku: wycena i zmiana opcji, z atrapą serwera Warstwa. */
+/** Strony druku z pliku: wycena, zmiana opcji, zamówienie i śledzenie, z atrapą serwera Warstwa. */
 @SpringBootTest(properties = "warstwa.shop.api-url=http://localhost:1")
 @AutoConfigureMockMvc
 class PrintPagesIntegrationTest {

@@ -3,6 +3,7 @@ package pl.warstwa.shop.cart;
 import org.springframework.stereotype.Service;
 import pl.warstwa.shop.catalog.CatalogClient;
 import pl.warstwa.shop.catalog.CatalogProduct;
+import pl.warstwa.shop.catalog.DiscountRejectedException;
 import pl.warstwa.shop.catalog.ProductPersonalization;
 
 import java.util.ArrayList;
@@ -17,6 +18,8 @@ import java.util.stream.Collectors;
 @Service
 public class CartService {
 
+    static final String SHOP_SCOPE = "SHOP";
+
     private final CatalogClient catalog;
 
     public CartService(CatalogClient catalog) {
@@ -30,6 +33,19 @@ public class CartService {
         checkPersonalization(product, item);
         setChecked(cart, product, item, cart.quantityOf(item) + quantity);
         return product;
+    }
+
+    /**
+     * Sprawdza kod dla obecnej zawartości koszyka i zapamiętuje go, jeśli serwer go przyjmie.
+     * Liczba prób w sesji jest ograniczona, żeby nie dało się zgadywać kodów.
+     */
+    public void applyDiscountCode(Cart cart, String code) {
+        if (!cart.registerCodeAttempt()) {
+            throw new CartRejectedException("cart.discount.tooManyAttempts");
+        }
+        CartView view = view(cart);
+        catalog.checkDiscount(code.trim(), SHOP_SCOPE, view.subtotal());
+        cart.useDiscountCode(code);
     }
 
     public void update(Cart cart, Cart.Item item, int quantity) {
@@ -73,7 +89,17 @@ public class CartService {
                 lines.add(new CartView.Line(product, item.personalization(), quantity));
             }
         }
-        return new CartView(lines, changed);
+        CartView view = new CartView(lines, changed);
+        if (cart.discountCode() == null || lines.isEmpty()) {
+            return view;
+        }
+        try {
+            return new CartView(lines, changed, catalog.checkDiscount(cart.discountCode(), SHOP_SCOPE, view.subtotal()), null);
+        } catch (DiscountRejectedException e) {
+            // Kod przestał działać (np. koszyk spadł poniżej progu albo kod wygasł): zdejmujemy go i mówimy dlaczego.
+            cart.useDiscountCode(null);
+            return new CartView(lines, changed, null, e.getMessage());
+        }
     }
 
     private static void checkPersonalization(CatalogProduct product, Cart.Item item) {

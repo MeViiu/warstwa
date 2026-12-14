@@ -25,7 +25,6 @@ public class WebConfig {
         return Clock.systemUTC();
     }
 
-
     /** Każdy odwiedzający ma własny koszyk w sesji na serwerze; przeglądarka trzyma tylko identyfikator sesji. */
     @Bean
     @SessionScope

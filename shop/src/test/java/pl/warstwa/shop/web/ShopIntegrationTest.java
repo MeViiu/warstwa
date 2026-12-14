@@ -13,12 +13,12 @@ import org.springframework.web.client.ResourceAccessException;
 import pl.warstwa.shop.catalog.CatalogClient;
 import pl.warstwa.shop.catalog.CatalogProduct;
 import pl.warstwa.shop.catalog.ImageNotFoundException;
-import pl.warstwa.shop.catalog.OrderRejectedException;
-import pl.warstwa.shop.catalog.OrderRequest;
-import pl.warstwa.shop.catalog.PlacedOrder;
 import pl.warstwa.shop.catalog.TestProducts;
 import pl.warstwa.shop.payment.PaymentClient;
 import pl.warstwa.shop.payment.PaymentRejectedException;
+import pl.warstwa.shop.catalog.OrderRejectedException;
+import pl.warstwa.shop.catalog.OrderRequest;
+import pl.warstwa.shop.catalog.PlacedOrder;
 
 import java.math.BigDecimal;
 import java.time.Clock;

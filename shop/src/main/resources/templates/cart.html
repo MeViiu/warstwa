@@ -42,6 +42,32 @@
                 <span class="line-total" th:text="${@prices.format(line.lineTotal(), #locale)}">0,00 zł</span>
             </li>
         </ul>
+        <p class="problem" role="alert" th:if="${cart.discountProblem() != null}"
+           th:text="#{cart.discount.dropped(${cart.discountProblem()})}">Kod przestał działać</p>
+        <div class="discount-box">
+            <form th:if="${cart.discount() == null}" class="discount-form" method="post" th:action="@{/{l}/cart/discount(l=${lang})}">
+                <label for="discount-code" th:text="#{cart.discount.label}">Masz kod rabatowy?</label>
+                <div class="discount-row">
+                    <input id="discount-code" type="text" name="code" maxlength="30" autocapitalize="characters"
+                           autocomplete="off" th:placeholder="#{cart.discount.placeholder}">
+                    <button type="submit" class="button" th:text="#{cart.discount.apply}">Zastosuj</button>
+                </div>
+            </form>
+            <div th:if="${cart.discount() != null}" class="discount-applied">
+                <span class="discount-tag" th:text="${cart.discount().code()}">LATO-10</span>
+                <form method="post" th:action="@{/{l}/cart/discount/remove(l=${lang})}">
+                    <button type="submit" class="link-button" th:text="#{cart.discount.remove}">Usuń kod</button>
+                </form>
+            </div>
+        </div>
+        <div class="cart-summary sub" th:if="${cart.discount() != null}">
+            <span th:text="#{cart.subtotal}">Wartość towaru</span>
+            <span class="mono" th:text="${@prices.format(cart.subtotal(), #locale)}">100,00 zł</span>
+        </div>
+        <div class="cart-summary sub discount-line" th:if="${cart.discount() != null}">
+            <span th:text="#{cart.discount.line(${cart.discount().code()})}">Rabat</span>
+            <span class="mono" th:text="'−' + ${@prices.format(cart.discount().amount(), #locale)}">−10,00 zł</span>
+        </div>
         <div class="cart-summary">
             <span th:text="#{cart.total}">Razem</span>
             <strong class="price large" th:text="${@prices.format(cart.total(), #locale)}">0,00 zł</strong>

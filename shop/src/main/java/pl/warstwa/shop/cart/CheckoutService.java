@@ -34,7 +34,7 @@ public class CheckoutService {
         List<OrderRequest.Line> lines = view.lines().stream()
                 .map(line -> new OrderRequest.Line(line.product().sku(), line.quantity(), line.personalization()))
                 .toList();
-        String code = null;
+        String code = view.discount() == null ? null : view.discount().code();
         PlacedOrder placed = catalog.placeOrder(new OrderRequest(form.getName().trim(), form.getEmail().trim(), lines, code,
                 language(locale)));
         cart.clear();
