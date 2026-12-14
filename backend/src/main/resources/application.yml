@@ -26,6 +26,10 @@ server:
     include-stacktrace: never
 
 warstwa:
+  # Maile do klientów. Bez spring.mail.host trafiają tylko do dziennika serwera.
+  mail:
+    from: ${WARSTWA_MAIL_FROM:Pracownia Warstwa <sklep@warstwa.local>}
+    interval: PT30S
   printers:
     allowed-subnet: ${WARSTWA_PRINTERS_SUBNET:192.168.30.0/24}
     mqtt-timeout: PT5S
