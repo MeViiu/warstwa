@@ -6,6 +6,7 @@ import pl.warstwa.api.application.order.OrderService;
 import pl.warstwa.api.application.printer.PrinterService;
 import pl.warstwa.api.application.printer.PrinterStatus;
 import pl.warstwa.api.application.purchase.PurchaseOrderService;
+import pl.warstwa.api.application.quote.PrintRequestService;
 import pl.warstwa.api.domain.employee.Role;
 import pl.warstwa.api.domain.inventory.ProductionMaterial;
 import pl.warstwa.api.domain.order.CustomerOrder;
@@ -30,20 +31,23 @@ public class DashboardService {
     static final int LOW_AMS_PERCENT = 20;
     private static final ZoneId SHOP_ZONE = ZoneId.of("Europe/Warsaw");
     private static final Set<OrderStatus> TO_HANDLE = EnumSet.of(OrderStatus.NEW, OrderStatus.PAID, OrderStatus.IN_PRODUCTION);
+    private static final Set<Role> PRINT_REQUESTS = EnumSet.of(Role.OWNER, Role.MANAGER, Role.OPERATOR, Role.SALES);
     private static final Set<Role> PURCHASING = EnumSet.of(Role.OWNER, Role.MANAGER, Role.WAREHOUSE);
 
     private final OrderService orders;
     private final MaterialService materials;
     private final PrinterService printers;
     private final PurchaseOrderService purchaseOrders;
+    private final PrintRequestService printRequests;
     private final Clock clock;
 
     public DashboardService(OrderService orders, MaterialService materials, PrinterService printers,
-                            PurchaseOrderService purchaseOrders, Clock clock) {
+                            PurchaseOrderService purchaseOrders, PrintRequestService printRequests, Clock clock) {
         this.orders = orders;
         this.materials = materials;
         this.printers = printers;
         this.purchaseOrders = purchaseOrders;
+        this.printRequests = printRequests;
         this.clock = clock;
     }
 
@@ -80,6 +84,13 @@ public class DashboardService {
             long awaiting = purchaseOrders.countAwaitingDelivery();
             if (awaiting > 0) {
                 alerts.add(new Alert(Alert.Severity.INFO, Alert.Type.DELIVERY_PENDING, "Dostawy w drodze: " + awaiting));
+            }
+        }
+        if (PRINT_REQUESTS.contains(role)) {
+            long toReview = printRequests.countAwaitingReview();
+            if (toReview > 0) {
+                alerts.add(new Alert(Alert.Severity.INFO, Alert.Type.PRINT_REQUESTS,
+                        "Zlecenia druku z plików klientów do sprawdzenia: " + toReview));
             }
         }
         alerts.sort(Comparator.comparing(Alert::severity));

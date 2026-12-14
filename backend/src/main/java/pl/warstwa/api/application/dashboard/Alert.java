@@ -15,6 +15,7 @@ public record Alert(Severity severity, Type type, String message) {
         AMS_LOW,
         MATERIAL_LOW,
         NEW_ORDERS,
-        DELIVERY_PENDING
+        DELIVERY_PENDING,
+        PRINT_REQUESTS
     }
 }
