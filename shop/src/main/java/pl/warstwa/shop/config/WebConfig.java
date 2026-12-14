@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.context.annotation.SessionScope;
 import org.springframework.web.servlet.LocaleResolver;
 import pl.warstwa.shop.cart.Cart;
+import pl.warstwa.shop.print.PrintQuotes;
 import pl.warstwa.shop.web.PathLocaleResolver;
 
 import java.time.Clock;
@@ -30,5 +31,12 @@ public class WebConfig {
     @SessionScope
     public Cart cart() {
         return new Cart();
+    }
+
+    /** Klucze wycen druku tego odwiedzającego; tak jak koszyk zostają na serwerze. */
+    @Bean
+    @SessionScope
+    public PrintQuotes printQuotes() {
+        return new PrintQuotes();
     }
 }

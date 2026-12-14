@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{print.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap">
+    <nav class="breadcrumbs" th:aria-label="#{breadcrumbs.label}">
+        <a th:href="@{/{l}/(l=${lang})}" th:text="#{breadcrumbs.home}">Strona główna</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="#{print.title}">Druk z Twojego pliku</span>
+    </nav>
+
+    <div class="print-layout">
+        <section class="print-intro intro d1">
+            <p class="eyebrow" th:text="#{print.eyebrow}">Druk na zamówienie</p>
+            <h1 th:text="#{print.heading}">Wydrukujemy Twój model</h1>
+            <p class="lead" th:text="#{print.lead}">Opis</p>
+            <ol class="calc-steps">
+                <li><strong th:text="#{print.step.file}">Plik STL</strong><span th:text="#{print.step.fileText}">Opis</span></li>
+                <li><strong th:text="#{print.step.price}">Cena od razu</strong><span th:text="#{print.step.priceText}">Opis</span></li>
+                <li><strong th:text="#{print.step.order}">Zamówienie</strong><span th:text="#{print.step.orderText}">Opis</span></li>
+            </ol>
+            <p class="muted small" th:text="#{print.limits(${options.buildX()}, ${options.buildY()}, ${options.buildZ()})}">Limity</p>
+        </section>
+
+        <form class="panel form upload-form intro d2" method="post" enctype="multipart/form-data"
+              th:action="@{/{l}/print(l=${lang})}" th:object="${quoteForm}">
+            <h2 th:text="#{print.formTitle}">Wycena</h2>
+            <div th:replace="~{fragments :: messages}"></div>
+
+            <label class="dropzone" for="file">
+                <input id="file" type="file" name="file" accept=".stl,.3mf,model/stl,model/3mf,application/sla" required class="file-input">
+                <span class="dropzone-icon" aria-hidden="true">⬆</span>
+                <strong th:text="#{print.drop}">Upuść plik STL tutaj albo kliknij, żeby go wybrać</strong>
+                <span class="muted small" id="stl-name" th:text="#{print.file}">Plik modelu (STL, do 50 MB)</span>
+                <canvas id="stl-preview" class="stl-preview" hidden></canvas>
+                <span class="stl-info" id="stl-info" th:attr="data-unreadable=#{print.previewFailed}"></span>
+            </label>
+
+            <label for="material" th:text="#{print.material}">Materiał</label>
+            <select id="material" th:field="*{material}">
+                <option th:each="m : ${options.materials()}" th:value="${m}" th:text="#{'material.' + ${m}}">PLA</option>
+            </select>
+
+            <fieldset class="choice-row">
+                <legend th:text="#{print.quality}">Jakość</legend>
+                <label class="choice-card" th:each="q : ${options.qualities()}">
+                    <input type="radio" th:field="*{quality}" th:value="${q}">
+                    <span><strong th:text="#{'quality.' + ${q}}">Standard</strong>
+                        <small th:text="#{'quality.' + ${q} + '.hint'}">0,20 mm</small></span>
+                </label>
+            </fieldset>
+
+            <div class="field-pair">
+                <div>
+                    <label for="infill" th:text="#{print.infill}">Wypełnienie</label>
+                    <select id="infill" th:field="*{infill}">
+                        <option th:each="i : ${ {10, 15, 20, 30, 50, 75, 100} }" th:value="${i}" th:text="${i} + ' %'">20 %</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="quantity" th:text="#{print.quantity}">Liczba sztuk</label>
+                    <input id="quantity" type="number" th:field="*{quantity}" min="1" th:max="${options.maxQuantity()}">
+                </div>
+            </div>
+
+            <label for="color" th:text="#{print.color}">Kolor (opcjonalnie)</label>
+            <input id="color" type="text" th:field="*{color}" maxlength="40" th:placeholder="#{print.colorHint}">
+
+            <button type="submit" class="button primary large shine submit-quote">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="when-idle" th:text="#{print.submit}">Oblicz cenę</span>
+                <span class="when-working" th:text="#{print.working}">Analizujemy model…</span>
+            </button>
+            <p class="muted small" th:text="#{print.privacy}">Prywatność pliku</p>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/model-preview.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{print.quoteTitle})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap" th:with="base=${'/' + lang + '/print/' + quote.id()}">
+    <nav class="breadcrumbs" th:aria-label="#{breadcrumbs.label}">
+        <a th:href="@{/{l}/(l=${lang})}" th:text="#{breadcrumbs.home}">Strona główna</a>
+        <span aria-hidden="true">/</span>
+        <a th:href="@{/{l}/print(l=${lang})}" th:text="#{print.title}">Druk z Twojego pliku</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${quote.fileName()}">model.stl</span>
+    </nav>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="quote-layout" data-live-quote>
+        <div class="quote-main">
+            <section class="panel intro d1">
+                <div class="quote-head">
+                    <span class="file-badge" th:text="${quote.fileFormat()}">STL</span>
+                    <h1 class="quote-file" th:text="${quote.fileName()}">model.stl</h1>
+                </div>
+                <dl class="stats">
+                    <div><dt th:text="#{quote.size}">Wymiary</dt>
+                        <dd data-live="size" th:text="${@quoteTexts.size(quote, #locale)}">50 × 50 × 50 mm</dd></div>
+                    <div><dt th:text="#{quote.volume}">Objętość</dt>
+                        <dd data-live="volume" th:text="${@quoteTexts.volume(quote, #locale)}">125 cm³</dd></div>
+                    <div><dt th:text="#{quote.filament}">Filament na sztukę</dt>
+                        <dd data-live="grams" th:text="${@quoteTexts.grams(quote, #locale)}">68 g</dd></div>
+                    <div><dt th:text="#{quote.time}">Czas druku sztuki</dt>
+                        <dd data-live="time" th:text="'~' + ${quote.printTime()}">5 h 53 min</dd></div>
+                    <div th:if="${quote.parts() > 1 or quote.hasPlateChoice()}"><dt th:text="#{quote.parts}">Części</dt>
+                        <dd data-live="parts" th:text="${quote.parts()}">2</dd></div>
+                    <div class="stat-accent"><dt th:text="#{quote.ready}">Gotowe do wysyłki</dt>
+                        <dd data-live="ready" th:text="${@quoteTexts.ready(quote, #locale)}">za 2 dni robocze</dd></div>
+                </dl>
+                <p class="muted small" th:text="#{quote.includes}">Cena obejmuje...</p>
+            </section>
+
+            <form class="panel form intro d2" method="post" th:action="${base + '/requote'}" th:object="${quoteForm}"
+                  data-requote>
+                <div class="form-head">
+                    <h2 th:text="#{quote.change}">Zmień opcje</h2>
+                    <span class="live-status" aria-live="polite" data-live-status></span>
+                </div>
+                <fieldset class="plate-options" th:if="${quote.hasPlateChoice()}">
+                    <legend th:text="#{quote.plates}">Co wydrukować?</legend>
+                    <p class="muted small" th:text="#{quote.platesHint}">Projekt ma kilka płyt</p>
+                    <label class="plate-option">
+                        <input type="radio" name="plate" value="" th:checked="${quoteForm.plate == null}">
+                        <span class="plate-title" th:text="#{quote.plates.all(${quote.plateCount()})}">Wszystkie płyty (2)</span>
+                    </label>
+                    <label class="plate-option" th:each="p : ${quote.plates()}"
+                           th:classappend="${p.thumbnail()} ? 'with-thumb'">
+                        <input type="radio" name="plate" th:value="${p.number()}"
+                               th:checked="${quoteForm.plate != null and quoteForm.plate == p.number()}">
+                        <img class="plate-thumb" th:if="${p.thumbnail()}" loading="lazy" width="72" height="72"
+                             th:src="@{/{l}/print/{id}/plates/{n}.png(l=${lang},id=${quote.id()},n=${p.number()})}"
+                             th:alt="${@quoteTexts.plateTitle(p, #locale)}">
+                        <span class="plate-title" th:text="${@quoteTexts.plateTitle(p, #locale)}">Płyta 1</span>
+                        <span class="muted small" th:text="${@quoteTexts.plateDetails(p, #locale)}">2 części</span>
+                    </label>
+                </fieldset>
+                <div class="scale-row">
+                    <label for="scale" th:text="#{quote.scale}">Skala modelu</label>
+                    <input id="scale" type="range" th:field="*{scale}" th:min="${options.minScale()}" th:max="${options.maxScale()}"
+                           step="5" data-scale-range>
+                    <output for="scale" class="scale-value" data-scale-value th:text="*{scale} + ' %'">100 %</output>
+                </div>
+                <div class="field-grid">
+                    <div>
+                        <label for="material" th:text="#{print.material}">Materiał</label>
+                        <select id="material" th:field="*{material}">
+                            <option th:each="m : ${options.materials()}" th:value="${m}" th:text="#{'material.' + ${m}}">PLA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="quality" th:text="#{print.quality}">Jakość</label>
+                        <select id="quality" th:field="*{quality}">
+                            <option th:each="q : ${options.qualities()}" th:value="${q}" th:text="#{'quality.' + ${q}}">Standard</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="infill" th:text="#{print.infill}">Wypełnienie</label>
+                        <select id="infill" th:field="*{infill}">
+                            <option th:each="i : ${ {10, 15, 20, 30, 50, 75, 100} }" th:value="${i}" th:text="${i} + ' %'">20 %</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="quantity" th:text="#{print.quantity}">Liczba sztuk</label>
+                        <input id="quantity" type="number" th:field="*{quantity}" min="1" th:max="${options.maxQuantity()}">
+                    </div>
+                    <div class="span-2">
+                        <label for="color" th:text="#{print.color}">Kolor</label>
+                        <input id="color" type="text" th:field="*{color}" maxlength="40" th:placeholder="#{print.colorHint}">
+                    </div>
+                </div>
+                <button type="submit" class="button no-js-only" th:text="#{quote.recalculate}">Przelicz</button>
+            </form>
+
+            <section class="panel intro d3" th:if="${quote.alternatives() != null and quote.alternatives().size() > 1}">
+                <h2 th:text="#{quote.compare}">Porównaj materiały</h2>
+                <p class="muted small" th:text="#{quote.compareHint}">Ten sam model i opcje</p>
+                <div class="material-compare">
+                    <button type="button" class="material-option" th:each="alt : ${quote.alternatives()}"
+                            th:classappend="${alt.key == quote.material()} ? 'chosen'"
+                            th:attr="data-material=${alt.key}">
+                        <span class="material-name" th:text="${alt.key}">PLA</span>
+                        <span class="material-desc" th:text="#{'material.' + ${alt.key} + '.short'}">sztywny</span>
+                        <strong th:attr="data-live-alt=${alt.key}"
+                                th:text="${@prices.format(alt.value, #locale)}">79,16 zł</strong>
+                        <span class="cheapest-tag" th:classappend="${alt.key == quote.cheapestMaterial()} ? 'show'"
+                              th:attr="data-cheapest=${alt.key}" th:text="#{quote.cheapest}">najtaniej</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <aside class="quote-side">
+            <section class="panel price-panel intro d2">
+                <p class="muted" data-live="priceFor" th:text="#{quote.priceFor(${quote.quantity()})}">Cena za 1 szt.</p>
+                <p class="price huge" data-live="price" th:text="${@prices.format(quote.quote().price(), #locale)}">79,16 zł</p>
+                <p class="muted small" data-live="unitPrice"
+                   th:text="#{quote.unit(${@prices.format(quote.quote().unitPrice(), #locale)})}">39,58 zł / szt.</p>
+                <p class="note small" data-live-minimum th:hidden="${!quote.quote().minimumApplied()}" th:text="#{quote.minimum}">Cena minimalna</p>
+            </section>
+
+            <form class="panel form intro d3" method="post" th:action="${base + '/order'}" th:object="${orderForm}" novalidate>
+                <h2 th:text="#{quote.orderTitle}">Zamów wydruk</h2>
+
+                <fieldset class="shipping-options">
+                    <legend th:text="#{quote.shipping}">Dostawa</legend>
+                    <label class="shipping-option" th:each="m : ${shippingMethods}">
+                        <input type="radio" th:field="*{shippingMethod}" th:value="${m}" data-shipping
+                               th:attr="data-total=${@prices.format(quote.totalWith(m), #locale)}">
+                        <span th:text="#{'shipping.' + ${m}}">Paczkomat</span>
+                        <strong th:attr="data-live-ship=${m}" th:text="${quote.shippingFor(m).signum() == 0} ? #{shipping.free}
+                                : ${@prices.format(quote.shippingFor(m), #locale)}">14,99 zł</strong>
+                    </label>
+                </fieldset>
+                <p class="muted small" th:if="${options.freeShippingFrom() != null}"
+                   th:text="#{shipping.freeFrom(${@prices.format(options.freeShippingFrom(), #locale)})}">Darmowa od 200 zł</p>
+
+                <div data-for="PARCEL_LOCKER">
+                    <label for="lockerCode" th:text="#{quote.locker}">Kod paczkomatu</label>
+                    <input id="lockerCode" type="text" th:field="*{lockerCode}" maxlength="10" placeholder="WAW01M"
+                           autocapitalize="characters">
+                </div>
+                <div data-for="COURIER">
+                    <label for="address" th:text="#{quote.address}">Adres dostawy</label>
+                    <input id="address" type="text" th:field="*{address}" maxlength="200" autocomplete="street-address"
+                           th:placeholder="#{quote.addressHint}">
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('deliveryComplete')}" th:text="#{quote.error.delivery}"></p>
+
+                <label for="name" th:text="#{checkout.name}">Imię i nazwisko</label>
+                <input id="name" type="text" th:field="*{name}" autocomplete="name" maxlength="120" required
+                       th:attr="aria-invalid=${#fields.hasErrors('name')} ? 'true'">
+                <p class="field-error" th:if="${#fields.hasErrors('name')}" th:text="#{checkout.error.name}"></p>
+
+                <label for="email" th:text="#{checkout.email}">E-mail</label>
+                <input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="160" required
+                       th:attr="aria-invalid=${#fields.hasErrors('email')} ? 'true'">
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:text="#{checkout.error.email}"></p>
+
+                <label for="phone" th:text="#{quote.phone}">Telefon (opcjonalnie)</label>
+                <input id="phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="20">
+                <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:text="#{quote.error.phone}"></p>
+
+                <label for="discountCode" th:text="#{cart.discount.label}">Masz kod rabatowy?</label>
+                <input id="discountCode" type="text" th:field="*{discountCode}" maxlength="30" autocapitalize="characters"
+                       autocomplete="off" th:placeholder="#{cart.discount.placeholder}">
+                <p class="muted small" th:text="#{quote.discountHint}">Rabat od ceny wydruku</p>
+
+                <label for="notes" th:text="#{quote.notes}">Uwagi do wydruku</label>
+                <textarea id="notes" th:field="*{notes}" maxlength="1000" rows="3"></textarea>
+
+                <label class="checkbox">
+                    <input type="checkbox" th:field="*{consent}">
+                    <span th:text="#{checkout.consent}">Zgoda</span>
+                </label>
+                <p class="field-error" th:if="${#fields.hasErrors('consent')}" th:text="#{checkout.error.consent}"></p>
+
+                <div class="cart-summary">
+                    <span th:text="#{quote.total}">Razem z dostawą</span>
+                    <strong class="price large" id="quote-total"
+                            th:text="${@prices.format(quote.totalWith(orderForm.shippingMethod), #locale)}">94,15 zł</strong>
+                </div>
+                <p class="note small" th:text="#{quote.paymentNote}">Płatność po akceptacji</p>
+                <button type="submit" class="button primary large" th:text="#{quote.order}">Zamów wydruk</button>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/live-quote.js}" defer></script>
+</body>
+</html>
