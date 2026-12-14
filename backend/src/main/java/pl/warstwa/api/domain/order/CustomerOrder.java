@@ -11,10 +11,13 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import pl.warstwa.api.domain.common.CustomerLanguage;
 import pl.warstwa.api.domain.common.InvalidOperationException;
+import pl.warstwa.api.domain.payment.RefundRule;
+import pl.warstwa.api.domain.payment.Refundable;
 import pl.warstwa.api.domain.common.SoftDeletableEntity;
 import pl.warstwa.api.domain.inventory.Product;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -22,7 +25,7 @@ import java.util.List;
 /** Zamówienie klienta. Pozycje od razu zdejmują towar z magazynu sprzedażowego, anulowanie go zwraca. */
 @Entity
 @Table(name = "customer_orders", schema = "sprzedaz")
-public class CustomerOrder extends SoftDeletableEntity {
+public class CustomerOrder extends SoftDeletableEntity implements Refundable {
 
     @Column(nullable = false, unique = true, length = 20)
     private String number;
@@ -46,6 +49,10 @@ public class CustomerOrder extends SoftDeletableEntity {
 
     @Column(precision = 10, scale = 2)
     private BigDecimal discountAmount;
+
+    /** Suma zwrotów dla klienta; null, gdy nic nie zwrócono. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal refundedAmount;
 
     /** Język maili do klienta; NULL w starszych zamówieniach oznacza polski. */
     @Enumerated(EnumType.STRING)
@@ -116,6 +123,40 @@ public class CustomerOrder extends SoftDeletableEntity {
         return discountAmount == null ? itemsTotal() : itemsTotal().subtract(discountAmount);
     }
 
+    /** Opłacone, jeśli kiedykolwiek miało status PAID (także gdy potem je wysłano albo anulowano). */
+    public boolean isPaid() {
+        return history.stream().anyMatch(change -> change.getToStatus() == OrderStatus.PAID);
+    }
+
+    @Override
+    public BigDecimal refundable() {
+        return isPaid() ? RefundRule.remaining(total(), refundedAmount) : BigDecimal.ZERO;
+    }
+
+    @Override
+    public void recordRefund(BigDecimal amount) {
+        if (!isPaid()) {
+            throw new InvalidOperationException("Zamówienie nie zostało opłacone, więc nie ma czego zwracać");
+        }
+        refundedAmount = RefundRule.add(total(), refundedAmount, amount);
+    }
+
+    @Override
+    public BigDecimal getRefundedAmount() {
+        return refundedAmount == null ? BigDecimal.ZERO : refundedAmount;
+    }
+
+    @Override
+    public boolean canBeCancelled() {
+        return status.canTransitionTo(OrderStatus.CANCELLED);
+    }
+
+    @Override
+    public void cancel(String changedBy, String reason, Clock clock) {
+        changeStatus(OrderStatus.CANCELLED, changedBy);
+    }
+
+    @Override
     public String getDiscountCode() {
         return discountCode;
     }
@@ -124,6 +165,7 @@ public class CustomerOrder extends SoftDeletableEntity {
         return discountAmount;
     }
 
+    @Override
     public String getNumber() {
         return number;
     }
@@ -132,14 +174,17 @@ public class CustomerOrder extends SoftDeletableEntity {
         language = newLanguage;
     }
 
+    @Override
     public CustomerLanguage getLanguage() {
         return CustomerLanguage.orDefault(language);
     }
 
+    @Override
     public String getCustomerName() {
         return customerName;
     }
 
+    @Override
     public String getCustomerEmail() {
         return customerEmail;
     }

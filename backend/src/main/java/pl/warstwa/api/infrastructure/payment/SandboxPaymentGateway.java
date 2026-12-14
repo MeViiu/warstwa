@@ -22,4 +22,10 @@ public class SandboxPaymentGateway implements PaymentGateway {
     public Checkout start(Payment payment, String description, String returnUrl) {
         return new Checkout(returnUrl + "/sandbox", payment.getPublicId());
     }
+
+    /** Zwrot testowy niczego nie przelewa; dostaje identyfikator jak u operatora. */
+    @Override
+    public String refund(Payment payment, BigDecimal amount, String idempotencyKey) {
+        return "sandbox_re_" + idempotencyKey;
+    }
 }

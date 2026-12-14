@@ -1,5 +1,6 @@
 package pl.warstwa.api.web.order;
 
+import pl.warstwa.api.domain.common.CustomerLanguage;
 import pl.warstwa.api.domain.order.CustomerOrder;
 import pl.warstwa.api.domain.order.OrderStatus;
 import pl.warstwa.api.domain.order.OrderStatusChange;
@@ -19,6 +20,11 @@ public record OrderDetailResponse(
         BigDecimal total,
         String discountCode,
         BigDecimal discountAmount,
+        BigDecimal refundedAmount,
+        /* Ile jeszcze można zwrócić (zero dla nieopłaconych). */
+        BigDecimal refundable,
+        /* Język maili do klienta. */
+        CustomerLanguage language,
         Instant createdAt,
         List<StatusChange> history) {
 
@@ -26,7 +32,7 @@ public record OrderDetailResponse(
         OrderResponse summary = OrderResponse.from(order);
         return new OrderDetailResponse(summary.id(), summary.number(), summary.customerName(), summary.customerEmail(),
                 summary.status(), summary.items(), summary.total(), summary.discountCode(),
-                summary.discountAmount(), summary.createdAt(),
+                summary.discountAmount(), summary.refundedAmount(), order.refundable(), order.getLanguage(), summary.createdAt(),
                 order.getHistory().stream().map(StatusChange::from).toList());
     }
 

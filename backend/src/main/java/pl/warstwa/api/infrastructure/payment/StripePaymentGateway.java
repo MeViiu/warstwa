@@ -47,6 +47,64 @@ public class StripePaymentGateway implements PaymentGateway {
         return new Checkout(session.get("url").asText(), session.get("id").asText());
     }
 
+    /**
+     * Zwrot w Stripe idzie do wpłaty (payment_intent). Dla płatności sprzed zapisywania tego identyfikatora
+     * odczytujemy go z sesji Checkout. Klucz idempotencji chroni przed podwójnym zwrotem przy ponowieniu.
+     */
+    @Override
+    public String refund(Payment payment, BigDecimal amount, String idempotencyKey) {
+        try {
+            JsonNode refund = stripe.post().uri("/v1/refunds")
+                    .header("Idempotency-Key", idempotencyKey)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(refundForm(paymentIntent(payment), amount, payment.getPublicId()))
+                    .retrieve()
+                    .body(JsonNode.class);
+            String status = refund == null ? "" : refund.path("status").asText();
+            if (refund == null || "failed".equals(status) || "canceled".equals(status)) {
+                throw new InvalidOperationException("Stripe nie wykonał zwrotu. Sprawdź płatność w panelu Stripe.");
+            }
+            return refund.path("id").asText();
+        } catch (RestClientResponseException e) {
+            throw new InvalidOperationException("Stripe odrzucił zwrot: " + stripeMessage(e));
+        }
+    }
+
+    private String paymentIntent(Payment payment) {
+        if (payment.getProviderPaymentId() != null) {
+            return payment.getProviderPaymentId();
+        }
+        JsonNode session = stripe.get().uri("/v1/checkout/sessions/{id}", payment.getProviderReference())
+                .retrieve()
+                .body(JsonNode.class);
+        String intent = session == null ? null : session.path("payment_intent").asText(null);
+        if (intent == null || intent.isBlank()) {
+            throw new InvalidOperationException("Stripe nie zna wpłaty dla tej płatności, więc nie można jej zwrócić");
+        }
+        payment.attachProviderPayment(intent);
+        return intent;
+    }
+
+    static MultiValueMap<String, String> refundForm(String paymentIntent, BigDecimal amount, String publicId) {
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("payment_intent", paymentIntent);
+        form.add("amount", amount.multiply(GROSZE).toBigIntegerExact().toString());
+        form.add("reason", "requested_by_customer");
+        form.add("metadata[payment]", publicId);
+        return form;
+    }
+
+    /** Tylko komunikat błędu od Stripe, bez reszty odpowiedzi (np. identyfikatorów kont). */
+    private static String stripeMessage(RestClientResponseException e) {
+        try {
+            JsonNode body = e.getResponseBodyAs(JsonNode.class);
+            String message = body == null ? null : body.path("error").path("message").asText(null);
+            return message == null ? "błąd " + e.getStatusCode().value() : message;
+        } catch (RuntimeException ignored) {
+            return "błąd " + e.getStatusCode().value();
+        }
+    }
+
     static MultiValueMap<String, String> sessionForm(Payment payment, String description, String returnUrl) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("mode", "payment");

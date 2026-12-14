@@ -8,6 +8,9 @@ import pl.warstwa.api.domain.notification.EmailMessage;
 import pl.warstwa.api.domain.order.CustomerOrder;
 import pl.warstwa.api.domain.order.OrderItem;
 import pl.warstwa.api.domain.order.OrderStatus;
+import pl.warstwa.api.domain.payment.Refund;
+import pl.warstwa.api.domain.payment.RefundMethod;
+import pl.warstwa.api.domain.payment.Refundable;
 import pl.warstwa.api.domain.quote.PrintRequest;
 import pl.warstwa.api.domain.quote.PrintRequestStatus;
 import pl.warstwa.api.infrastructure.persistence.EmailMessageRepository;
@@ -102,6 +105,21 @@ public class CustomerNotifications {
         queue(request.getCustomerEmail(), mail.text("print.paid.subject", request.getNumber()),
                 mail.greeting(request.getCustomerName()) + mail.text("print.paid.body", mail.money(request.total()), request.getNumber())
                         + "\n\n" + tracking(mail, request) + mail.signature());
+    }
+
+    /** Jeden mail o zwrocie (i ewentualnym anulowaniu), zamiast dwóch osobnych. */
+    public void refunded(Refundable target, Refund refund) {
+        if (target.getCustomerEmail() == null) {
+            return;
+        }
+        Mail mail = new Mail(target.getLanguage());
+        String amount = mail.money(refund.getAmount());
+        queue(target.getCustomerEmail(), mail.text("refund.subject", target.getNumber(), amount),
+                mail.greeting(target.getCustomerName())
+                        + mail.text(refund.isCancelled() ? "refund.cancelled" : "refund.partial", target.getNumber(), amount)
+                        + "\n" + mail.text("refund.reason", refund.getReason()) + "\n\n"
+                        + mail.text(refund.getMethod() == RefundMethod.ONLINE ? "refund.online" : "refund.manual")
+                        + mail.signature());
     }
 
     private String tracking(Mail mail, PrintRequest request) {

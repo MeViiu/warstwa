@@ -16,6 +16,8 @@ import jakarta.persistence.Table;
 import pl.warstwa.api.domain.common.BaseEntity;
 import pl.warstwa.api.domain.common.CustomerLanguage;
 import pl.warstwa.api.domain.common.InvalidOperationException;
+import pl.warstwa.api.domain.payment.RefundRule;
+import pl.warstwa.api.domain.payment.Refundable;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
 
 import java.math.BigDecimal;
@@ -33,7 +35,7 @@ import java.util.Map;
  */
 @Entity
 @Table(name = "print_requests", schema = "sprzedaz")
-public class PrintRequest extends BaseEntity {
+public class PrintRequest extends BaseEntity implements Refundable {
 
     @Column(unique = true, length = 20)
     private String number;
@@ -244,6 +246,30 @@ public class PrintRequest extends BaseEntity {
         return paidAt != null;
     }
 
+    @Override
+    public BigDecimal refundable() {
+        return isPaid() ? RefundRule.remaining(total(), refundedAmount) : BigDecimal.ZERO;
+    }
+
+    @Override
+    public void recordRefund(BigDecimal amount) {
+        if (!isPaid()) {
+            throw new InvalidOperationException("Zlecenie nie zostało opłacone, więc nie ma czego zwracać");
+        }
+        refundedAmount = RefundRule.add(total(), refundedAmount, amount);
+    }
+
+    @Override
+    public boolean canBeCancelled() {
+        return status.canTransitionTo(PrintRequestStatus.CANCELLED);
+    }
+
+    @Override
+    public void cancel(String changedBy, String reason, Clock clock) {
+        changeStatus(PrintRequestStatus.CANCELLED, changedBy, reason, clock);
+    }
+
+    @Override
     public BigDecimal getRefundedAmount() {
         return refundedAmount == null ? BigDecimal.ZERO : refundedAmount;
     }
@@ -262,6 +288,7 @@ public class PrintRequest extends BaseEntity {
         return shippingPrice == null ? goods : goods.add(shippingPrice);
     }
 
+    @Override
     public String getDiscountCode() {
         return discountCode;
     }
@@ -310,6 +337,7 @@ public class PrintRequest extends BaseEntity {
         return base.length() > 120 ? base.substring(base.length() - 120) : base;
     }
 
+    @Override
     public String getNumber() {
         return number;
     }
@@ -361,10 +389,12 @@ public class PrintRequest extends BaseEntity {
         return quote;
     }
 
+    @Override
     public String getCustomerName() {
         return customerName;
     }
 
+    @Override
     public String getCustomerEmail() {
         return customerEmail;
     }
@@ -389,6 +419,7 @@ public class PrintRequest extends BaseEntity {
         return notes;
     }
 
+    @Override
     public CustomerLanguage getLanguage() {
         return CustomerLanguage.orDefault(language);
     }

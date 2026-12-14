@@ -18,4 +18,9 @@ public class DisabledPaymentGateway implements PaymentGateway {
     public Checkout start(Payment payment, String description, String returnUrl) {
         throw new PaymentsDisabledException();
     }
+
+    @Override
+    public String refund(Payment payment, BigDecimal amount, String idempotencyKey) {
+        throw new PaymentsDisabledException();
+    }
 }
