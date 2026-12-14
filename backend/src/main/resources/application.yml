@@ -26,6 +26,11 @@ server:
     include-stacktrace: never
 
 warstwa:
+  # Płatności online. Stripe włącza się kluczem; bez niego i bez trybu testowego płatności są wyłączone.
+  payments:
+    sandbox: false
+    stripe-secret-key: ${WARSTWA_STRIPE_SECRET_KEY:}
+    stripe-webhook-secret: ${WARSTWA_STRIPE_WEBHOOK_SECRET:}
   # Maile do klientów. Bez spring.mail.host trafiają tylko do dziennika serwera.
   mail:
     from: ${WARSTWA_MAIL_FROM:Pracownia Warstwa <sklep@warstwa.local>}

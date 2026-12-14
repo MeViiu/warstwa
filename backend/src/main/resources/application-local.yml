@@ -19,6 +19,9 @@ warstwa:
     key: ZGV2LW9ubHktYWVzLWtleS0zMi1ieXRlcy1sb25nISE=
   shop:
     api-key: lokalny-klucz-sklepu-2026
+  # Testowa strona płatności zamiast operatora (tylko na tym komputerze).
+  payments:
+    sandbox: true
 
 springdoc:
   api-docs:

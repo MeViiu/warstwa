@@ -17,3 +17,6 @@ warstwa:
     key: dGVzdC1vbmx5LWFlcy1rZXktMzItYnl0ZXMtbG9uZyE=
   shop:
     api-key: testowy-klucz-sklepu
+  payments:
+    sandbox: true
+    stripe-webhook-secret: whsec_testowy_sekret
