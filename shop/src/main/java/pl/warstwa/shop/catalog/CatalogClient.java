@@ -2,8 +2,12 @@ package pl.warstwa.shop.catalog;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import pl.warstwa.shop.config.ShopProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,10 +19,16 @@ public class CatalogClient {
     private static final ParameterizedTypeReference<List<CatalogProduct>> PRODUCT_LIST = new ParameterizedTypeReference<>() {
     };
 
-    private final RestClient rest;
+    private static final String KEY_HEADER = "X-Shop-Key";
 
-    public CatalogClient(RestClient warstwaApi) {
+    private final RestClient rest;
+    private final String apiKey;
+    private final ObjectMapper objectMapper;
+
+    public CatalogClient(RestClient warstwaApi, ShopProperties properties, ObjectMapper objectMapper) {
         this.rest = warstwaApi;
+        this.apiKey = properties.apiKey() == null ? "" : properties.apiKey();
+        this.objectMapper = objectMapper;
     }
 
     public List<CatalogProduct> products() {
@@ -40,5 +50,18 @@ public class CatalogClient {
                     throw new ImageNotFoundException();
                 })
                 .body(byte[].class));
+    }
+
+    public PlacedOrder placeOrder(OrderRequest request) {
+        return rest.post()
+                .uri("/api/v1/public/orders")
+                .header(KEY_HEADER, apiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, (httpRequest, response) -> {
+                    throw new OrderRejectedException(ApiProblems.detail(objectMapper, response.getBody().readAllBytes()));
+                })
+                .body(PlacedOrder.class);
     }
 }

@@ -13,6 +13,9 @@ import org.springframework.web.client.ResourceAccessException;
 import pl.warstwa.shop.catalog.CatalogClient;
 import pl.warstwa.shop.catalog.CatalogProduct;
 import pl.warstwa.shop.catalog.ImageNotFoundException;
+import pl.warstwa.shop.catalog.OrderRejectedException;
+import pl.warstwa.shop.catalog.OrderRequest;
+import pl.warstwa.shop.catalog.PlacedOrder;
 import pl.warstwa.shop.catalog.TestProducts;
 
 import java.math.BigDecimal;
@@ -282,6 +285,50 @@ class ShopIntegrationTest {
                 .andExpect(redirectedUrl("/pl/p/BRL-LOGO"));
 
         mvc.perform(get("/pl/cart").session(session)).andExpect(content().string(containsString("Koszyk jest pusty")));
+    }
+
+    @Test
+    void checkoutValidatesForm() throws Exception {
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO"));
+
+        mvc.perform(post("/pl/checkout").session(session).with(csrf()).param("name", "").param("email", "zly"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Podaj imię i nazwisko.")))
+                .andExpect(content().string(containsString("Podaj poprawny adres e-mail.")))
+                .andExpect(content().string(containsString("Zaznacz zgodę")));
+        verify(catalog, never()).placeOrder(any());
+    }
+
+    @Test
+    void checkoutPlacesOrderAndShowsThankYouWhenPaymentsAreOff() throws Exception {
+        when(catalog.placeOrder(any(OrderRequest.class))).thenReturn(new PlacedOrder("W-2611-0042", new BigDecimal("15.00"), null, null));
+        mvc.perform(post("/en/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO"));
+
+        var result = mvc.perform(post("/en/checkout").session(session).with(csrf())
+                        .param("name", "Anna Nowak").param("email", "anna@example.com").param("consent", "true"))
+                .andExpect(redirectedUrl("/en/thanks"))
+                .andReturn();
+
+        mvc.perform(get("/en/thanks").session(session).flashAttrs(result.getFlashMap()))
+                .andExpect(content().string(containsString("W-2611-0042")))
+                .andExpect(content().string(containsString("PLN 15.00")));
+        mvc.perform(get("/en/cart").session(session)).andExpect(content().string(containsString("Your cart is empty")));
+    }
+
+    @Test
+    void rejectedOrderKeepsCartAndExplains() throws Exception {
+        when(catalog.placeOrder(any())).thenThrow(new OrderRejectedException("Za mało: Brelok z logo"));
+        mvc.perform(post("/pl/cart/add").session(session).with(csrf()).param("sku", "BRL-LOGO"));
+
+        mvc.perform(post("/pl/checkout").session(session).with(csrf())
+                        .param("name", "Anna").param("email", "anna@example.com").param("consent", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nie udało się złożyć zamówienia: Za mało: Brelok z logo")));
+    }
+
+    @Test
+    void thanksPageWithoutOrderRedirectsHome() throws Exception {
+        mvc.perform(get("/pl/thanks")).andExpect(redirectedUrl("/pl/"));
     }
 
     @Test

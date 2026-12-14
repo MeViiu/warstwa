@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.warstwa.shop.catalog.CatalogClient;
 import pl.warstwa.shop.catalog.CatalogProduct;
+import pl.warstwa.shop.catalog.OrderRequest;
+import pl.warstwa.shop.catalog.PlacedOrder;
 import pl.warstwa.shop.catalog.TestProducts;
 
 import java.math.BigDecimal;
@@ -13,6 +15,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -184,5 +187,56 @@ class CartServiceTest {
         assertThatThrownBy(() -> service.add(cart, "BRL-IMIE", "Nowe", 1)).hasMessage("cart.full");
         service.add(cart, "BRL-IMIE", "Imię0", 1);
         assertThat(cart.quantityOf(new Cart.Item("BRL-IMIE", "Imię0"))).isEqualTo(2);
+    }
+
+    @Test
+    void checkoutSendsSkusAndQuantitiesAndClearsCart() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 2);
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+        when(catalog.placeOrder(any())).thenReturn(new PlacedOrder("W-2611-0007", new BigDecimal("30.00"), null, null));
+        CheckoutForm form = new CheckoutForm();
+        form.setName(" Anna Nowak ");
+        form.setEmail(" anna@example.com ");
+
+        PlacedOrder placed = new CheckoutService(service, catalog).place(cart, form, Locale.forLanguageTag("pl"));
+
+        assertThat(placed.number()).isEqualTo("W-2611-0007");
+        verify(catalog).placeOrder(new OrderRequest("Anna Nowak", "anna@example.com",
+                List.of(new OrderRequest.Line("BRL-LOGO", 2, null)), null, "PL"));
+        assertThat(cart.isEmpty()).isTrue();
+    }
+
+    @Test
+    void checkoutStopsWhenStockChanged() {
+        cart.add(Cart.Item.of("BRL-LOGO"), 5);
+        when(catalog.products()).thenReturn(List.of(KEYRING));
+
+        assertThatThrownBy(() -> new CheckoutService(service, catalog).place(cart, new CheckoutForm(), Locale.ENGLISH))
+                .isInstanceOf(CartRejectedException.class)
+                .hasMessage("cart.changed");
+        verify(catalog, never()).placeOrder(any());
+    }
+
+    @Test
+    void checkoutSendsTextsAndEnglishLanguage() {
+        CatalogProduct named = TestProducts.personalized("BRL-IMIE", 5);
+        when(catalog.products()).thenReturn(List.of(named));
+        when(catalog.placeOrder(any())).thenReturn(new PlacedOrder("W-2611-0009", new BigDecimal("30.00"), null, null));
+        cart.add(new Cart.Item("BRL-IMIE", "Ania"), 2);
+        CheckoutForm form = new CheckoutForm();
+        form.setName("Anna");
+        form.setEmail("anna@example.com");
+
+        new CheckoutService(service, catalog).place(cart, form, Locale.ENGLISH);
+
+        verify(catalog).placeOrder(new OrderRequest("Anna", "anna@example.com",
+                List.of(new OrderRequest.Line("BRL-IMIE", 2, "Ania")), null, "EN"));
+    }
+
+    @Test
+    void checkoutOfEmptyCartIsRejected() {
+        assertThatThrownBy(() -> new CheckoutService(service, catalog).place(cart, new CheckoutForm(), Locale.ENGLISH))
+                .isInstanceOf(CartRejectedException.class)
+                .hasMessage("cart.empty");
     }
 }

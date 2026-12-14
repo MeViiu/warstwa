@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{thanks.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <section class="panel center">
+        <h1 th:text="#{thanks.title}">Dziękujemy!</h1>
+        <p th:text="#{thanks.text(${order.number()}, ${@prices.format(order.total(), #locale)})}">Przyjęliśmy zamówienie.</p>
+        <a class="button" th:href="@{/{l}/(l=${lang})}" th:text="#{thanks.back}">Wróć do sklepu</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

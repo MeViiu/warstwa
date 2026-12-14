@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{checkout.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <h1 th:text="#{checkout.title}">Zamówienie</h1>
+    <p class="problem" role="alert" th:if="${problem}" th:text="${problem}"></p>
+
+    <div class="checkout">
+        <section class="panel">
+            <h2 th:text="#{checkout.summary}">Podsumowanie</h2>
+            <ul class="summary-lines">
+                <li th:each="line : ${cart.lines()}">
+                    <span><th:block th:text="${line.quantity()} + ' × ' + ${line.product().displayName(#locale)}">1 × Produkt</th:block>
+                        <small class="personal-text" th:if="${line.personalization() != null}"
+                               th:text="#{cart.personalization(${line.personalization()})}">Napis</small></span>
+                    <span th:text="${@prices.format(line.lineTotal(), #locale)}">0,00 zł</span>
+                </li>
+            </ul>
+            <div class="cart-summary">
+                <span th:text="#{cart.total}">Razem</span>
+                <strong class="price large" th:text="${@prices.format(cart.total(), #locale)}">0,00 zł</strong>
+            </div>
+        </section>
+
+        <form class="panel form" method="post" th:action="@{/{l}/checkout(l=${lang})}" th:object="${form}" novalidate>
+            <h2 th:text="#{checkout.details}">Twoje dane</h2>
+
+            <label for="name" th:text="#{checkout.name}">Imię i nazwisko</label>
+            <input id="name" type="text" th:field="*{name}" autocomplete="name" maxlength="120" required
+                   th:attr="aria-invalid=${#fields.hasErrors('name')} ? 'true'">
+            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:text="#{checkout.error.name}"></p>
+
+            <label for="email" th:text="#{checkout.email}">E-mail</label>
+            <input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="160" required
+                   th:attr="aria-invalid=${#fields.hasErrors('email')} ? 'true'">
+            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:text="#{checkout.error.email}"></p>
+
+            <label class="checkbox">
+                <input type="checkbox" th:field="*{consent}">
+                <span th:text="#{checkout.consent}">Zgoda</span>
+            </label>
+            <p class="field-error" th:if="${#fields.hasErrors('consent')}" th:text="#{checkout.error.consent}"></p>
+
+            <p class="note" th:text="#{checkout.paymentNote}"></p>
+            <button type="submit" class="button primary" th:text="#{checkout.submit}">Złóż zamówienie</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
