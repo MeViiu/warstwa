@@ -249,4 +249,61 @@ class PrintPagesIntegrationTest {
                 .andExpect(redirectedUrl("/pl/print/7"));
         verify(client).requote(7L, "tajny-token", new QuoteOptions("PETG", "FINE", 50, 1, null, 100));
     }
+
+    @Test
+    void orderNeedsDeliveryDetailsThenShowsTrackingCode() throws Exception {
+        uploadQuote();
+        mvc.perform(post("/pl/print/7/order").session(session).with(csrf())
+                        .param("name", "Anna Nowak").param("email", "anna@example.com")
+                        .param("shippingMethod", "PARCEL_LOCKER").param("consent", "true"))
+                .andExpect(content().string(containsString("Podaj kod paczkomatu albo pełny adres dostawy.")));
+
+        when(client.order(eq(7L), eq("tajny-token"), any(CustomerRequest.class)))
+                .thenReturn(new OrderedPrint("D-2611-0001", "ABCD2345", new BigDecimal("79.16"),
+                        new BigDecimal("14.99"), new BigDecimal("10.00"), new BigDecimal("84.15")));
+        MvcResult result = mvc.perform(post("/pl/print/7/order").session(session).with(csrf())
+                        .param("name", "Anna Nowak").param("email", "anna@example.com")
+                        .param("shippingMethod", "PARCEL_LOCKER").param("lockerCode", "WAW01M").param("consent", "true"))
+                .andExpect(redirectedUrl("/pl/print/thanks"))
+                .andReturn();
+
+        mvc.perform(get("/pl/print/thanks").session(session).flashAttrs(result.getFlashMap()))
+                .andExpect(content().string(containsString("D-2611-0001")))
+                .andExpect(content().string(containsString("ABCD2345")))
+                .andExpect(content().string(containsString("84,15 zł")))
+                .andExpect(content().string(containsString("Uwzględniliśmy rabat 10,00 zł")));
+        mvc.perform(get("/pl/print/7").session(session)).andExpect(redirectedUrl("/pl/print"));
+    }
+
+    @Test
+    void expiredQuoteRedirectsToUpload() throws Exception {
+        uploadQuote();
+        when(client.quote(7L, "tajny-token")).thenThrow(new QuoteNotFoundException());
+
+        mvc.perform(get("/pl/print/7").session(session)).andExpect(redirectedUrl("/pl/print"));
+    }
+
+    @Test
+    void trackingShowsProgressOnlyForCorrectCode() throws Exception {
+        when(client.track("D-2611-0001", "ABCD2345")).thenReturn(Optional.of(new Tracking("D-2611-0001", "PRINTING",
+                Instant.parse("2026-11-05T10:00:00Z"), Instant.parse("2026-11-05T12:00:00Z"), "Drukujemy jutro",
+                "smok.stl", "PLA", 2, "PARCEL_LOCKER", new BigDecimal("94.15"), false, true, null)));
+        when(client.track("D-2611-0002", "ABCD2345")).thenReturn(Optional.of(new Tracking("D-2611-0002", "CANCELLED",
+                Instant.parse("2026-11-05T10:00:00Z"), Instant.parse("2026-11-05T12:00:00Z"), "Brak filamentu",
+                "smok.stl", "PLA", 2, "PICKUP", new BigDecimal("80.00"), true, false, new BigDecimal("80.00"))));
+        when(client.track("D-2611-0001", "ZLY")).thenReturn(Optional.empty());
+
+        mvc.perform(post("/pl/track").with(csrf()).param("number", "D-2611-0001").param("code", "ABCD2345"))
+                .andExpect(content().string(containsString("W druku")))
+                .andExpect(content().string(containsString("Drukujemy jutro")))
+                .andExpect(content().string(containsString("class=\"done\"")))
+                .andExpect(content().string(containsString("Zapłać teraz")))
+                .andExpect(content().string(containsString("value=\"ABCD2345\"")));
+        mvc.perform(post("/pl/track").with(csrf()).param("number", "D-2611-0002").param("code", "ABCD2345"))
+                .andExpect(content().string(containsString("Zwrócono 80,00 zł")))
+                .andExpect(content().string(containsString("Opłacone")));
+        mvc.perform(post("/pl/track").with(csrf()).param("number", "D-2611-0001").param("code", "ZLY"))
+                .andExpect(content().string(containsString("Nie znaleźliśmy zlecenia")));
+        mvc.perform(get("/en/track")).andExpect(content().string(containsString("Track your order")));
+    }
 }

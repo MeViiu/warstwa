@@ -17,7 +17,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pl.warstwa.shop.print.PrintClient;
+import pl.warstwa.shop.cart.CheckoutService;
 import pl.warstwa.shop.print.PrintModels;
+import pl.warstwa.shop.print.PrintModels.OrderedPrint;
 import pl.warstwa.shop.print.PrintOrderForm;
 import pl.warstwa.shop.print.PrintModels.QuoteView;
 import pl.warstwa.shop.print.PrintQuotes;
@@ -30,7 +32,7 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
 
-/** Druk z pliku klienta: wycena modelu STL lub 3MF i zmiana opcji. */
+/** Druk z pliku klienta: wycena modelu STL lub 3MF, zmiana opcji, zamówienie i śledzenie zlecenia. */
 @Controller
 public class PrintController {
 
@@ -145,6 +147,58 @@ public class PrintController {
 
     private static ResponseEntity<Object> problem(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(Map.of("problem", message));
+    }
+
+    @PostMapping("/{lang:pl|en}/print/{id:\\d{1,18}}/order")
+    public String order(@PathVariable String lang, @PathVariable long id,
+                        @Valid @ModelAttribute("orderForm") PrintOrderForm form, BindingResult errors,
+                        Model model, RedirectAttributes redirect, Locale locale) {
+        try {
+            String token = token(id);
+            if (errors.hasErrors()) {
+                QuoteView quote = client.quote(id, token);
+                return showQuote(quote, QuoteForm.of(quote), model);
+            }
+            OrderedPrint ordered = client.order(id, token, form.toRequest(CheckoutService.language(locale)));
+            quotes.forget(id);
+            redirect.addFlashAttribute("ordered", ordered);
+            return "redirect:/" + lang + "/print/thanks";
+        } catch (QuoteRejectedException e) {
+            QuoteView quote = client.quote(id, token(id));
+            model.addAttribute("problem", messages.getMessage("print.rejected", new Object[]{e.getMessage()}, locale));
+            return showQuote(quote, QuoteForm.of(quote), model);
+        } catch (QuoteNotFoundException e) {
+            return expired(lang, redirect, locale);
+        }
+    }
+
+    @GetMapping("/{lang:pl|en}/print/thanks")
+    public String thanks(@PathVariable String lang, Model model) {
+        return model.containsAttribute("ordered") ? "print-thanks" : "redirect:/" + lang + "/print";
+    }
+
+    @GetMapping("/{lang:pl|en}/track")
+    public String trackForm() {
+        return "track";
+    }
+
+    /** POST, żeby kod zlecenia nie trafiał do adresu strony, historii przeglądarki ani logów. */
+    @PostMapping("/{lang:pl|en}/track")
+    public String track(@RequestParam(defaultValue = "") String number, @RequestParam(defaultValue = "") String code,
+                        Model model, Locale locale) {
+        model.addAttribute("number", number);
+        if (number.isBlank() || code.isBlank() || number.length() > 20 || code.length() > 12) {
+            model.addAttribute("problem", messages.getMessage("track.notFound", null, locale));
+            return "track";
+        }
+        client.track(number, code).ifPresentOrElse(
+                tracking -> {
+                    model.addAttribute("tracking", tracking);
+                    model.addAttribute("code", code);
+                    model.addAttribute("steps", PrintModels.Tracking.STEPS);
+                },
+                () -> model.addAttribute("problem", messages.getMessage("track.notFound", null, locale)));
+        return "track";
     }
 
     private String startWith(String problem, Model model) {

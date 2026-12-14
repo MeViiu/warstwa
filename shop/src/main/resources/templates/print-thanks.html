@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{thanks.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <section class="panel center">
+        <h1 th:text="#{thanks.title}">Dziękujemy!</h1>
+        <p th:text="#{print.thanks.text(${ordered.number()}, ${@prices.format(ordered.total(), #locale)})}">Przyjęliśmy zlecenie.</p>
+        <p class="discount-line" th:if="${ordered.discount() != null}"
+           th:text="#{print.thanks.discount(${@prices.format(ordered.discount(), #locale)})}">Rabat</p>
+        <div class="tracking-box">
+            <span th:text="#{track.number}">Numer</span>
+            <strong class="mono" th:text="${ordered.number()}">D-2611-0001</strong>
+            <span th:text="#{track.code}">Kod</span>
+            <strong class="mono" th:text="${ordered.trackingCode()}">ABCD2345</strong>
+        </div>
+        <p class="muted" th:text="#{print.thanks.save}">Zapisz numer i kod.</p>
+        <a class="button primary" th:href="@{/{l}/track(l=${lang})}" th:text="#{track.title}">Śledź zlecenie</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

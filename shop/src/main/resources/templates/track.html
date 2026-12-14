@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments :: head(title=#{track.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+
+<main id="main" class="wrap narrow">
+    <h1 th:text="#{track.title}">Śledź zlecenie</h1>
+    <p class="muted" th:text="#{track.lead}">Podaj numer i kod.</p>
+
+    <form class="panel form track-form" method="post" th:action="@{/{l}/track(l=${lang})}">
+        <div th:replace="~{fragments :: messages}"></div>
+        <div class="field-pair">
+            <div>
+                <label for="number" th:text="#{track.number}">Numer zlecenia</label>
+                <input id="number" type="text" name="number" th:value="${number}" maxlength="20" placeholder="D-2611-0001"
+                       required autocapitalize="characters">
+            </div>
+            <div>
+                <label for="code" th:text="#{track.code}">Kod</label>
+                <input id="code" type="text" name="code" maxlength="12" placeholder="ABCD2345" required
+                       autocapitalize="characters" autocomplete="off">
+            </div>
+        </div>
+        <button type="submit" class="button primary" th:text="#{track.submit}">Sprawdź status</button>
+    </form>
+
+    <section class="panel" th:if="${tracking}">
+        <h2 th:text="#{track.result(${tracking.number()})}">Zlecenie D-2611-0001</h2>
+        <p class="status-pill" th:classappend="${tracking.stopped()} ? 'stopped'"
+           th:text="#{'status.' + ${tracking.status()}}">Przyjęte</p>
+        <ol class="progress" th:unless="${tracking.stopped()}">
+            <li th:each="step : ${steps}"
+                th:classappend="${tracking.reached(step)} ? 'done'" th:text="#{'status.' + ${step}}">Nowe</li>
+        </ol>
+        <p class="note" th:if="${tracking.staffNote() != null}" th:text="${tracking.staffNote()}">Notatka</p>
+        <p class="status-pill paid-pill" th:if="${tracking.paid()}" th:text="#{track.paid}">Opłacone</p>
+        <p class="status-pill refund-pill" th:if="${tracking.hasRefund()}"
+           th:text="#{track.refunded(${@prices.format(tracking.refundedAmount(), #locale)})}">Zwrócono</p>
+        <form th:if="${tracking.payable()}" class="pay-now" method="post" th:action="@{/{l}/track/pay(l=${lang})}">
+            <input type="hidden" name="number" th:value="${tracking.number()}">
+            <input type="hidden" name="code" th:value="${code}">
+            <div>
+                <strong th:text="#{track.payTitle(${@prices.format(tracking.total(), #locale)})}">Do zapłaty</strong>
+                <span class="muted small" th:text="#{track.payMethods}">BLIK, Przelewy24, karta</span>
+            </div>
+            <button type="submit" class="button primary large shine" th:text="#{track.pay}">Zapłać teraz</button>
+        </form>
+        <dl class="specs">
+            <div><dt th:text="#{track.file}">Plik</dt><dd th:text="${tracking.fileName()}">model.stl</dd></div>
+            <div><dt th:text="#{print.material}">Materiał</dt><dd th:text="#{'material.' + ${tracking.material()}}">PLA</dd></div>
+            <div><dt th:text="#{print.quantity}">Sztuk</dt><dd th:text="${tracking.quantity()}">1</dd></div>
+            <div><dt th:text="#{quote.shipping}">Dostawa</dt><dd th:text="#{'shipping.' + ${tracking.shippingMethod()}}">Paczkomat</dd></div>
+            <div><dt th:text="#{quote.total}">Razem</dt><dd th:text="${@prices.format(tracking.total(), #locale)}">94,15 zł</dd></div>
+        </dl>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
