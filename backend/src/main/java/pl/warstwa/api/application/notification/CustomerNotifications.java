@@ -58,8 +58,10 @@ public class CustomerNotifications {
             lines.append(mail.text("order.placed.line", item.getQuantity(), mail.productName(item.getProduct()),
                     mail.money(item.getUnitPrice()))).append('\n');
         }
+        String discount = order.getDiscountAmount() == null ? ""
+                : mail.text("order.placed.discount", order.getDiscountCode(), mail.money(order.getDiscountAmount())) + "\n";
         queue(order.getCustomerEmail(), mail.text("order.placed.subject", order.getNumber()),
-                mail.greeting(order.getCustomerName()) + mail.text("order.placed.intro", order.getNumber()) + "\n\n" + lines
+                mail.greeting(order.getCustomerName()) + mail.text("order.placed.intro", order.getNumber()) + "\n\n" + lines + discount
                         + "\n" + mail.text("order.placed.total", mail.money(order.total())) + "\n\n"
                         + mail.text("order.placed.next") + mail.signature());
     }

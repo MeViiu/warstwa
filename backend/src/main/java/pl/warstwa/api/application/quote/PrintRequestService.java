@@ -3,9 +3,12 @@ package pl.warstwa.api.application.quote;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.warstwa.api.application.discount.AppliedDiscount;
+import pl.warstwa.api.application.discount.DiscountService;
 import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.common.NotFoundException;
+import pl.warstwa.api.domain.discount.DiscountScope;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
 import pl.warstwa.api.domain.quote.CustomerDetails;
 import pl.warstwa.api.domain.quote.ModelAnalysis;
@@ -50,16 +53,19 @@ public class PrintRequestService {
     private final QuoteCalculator calculator;
     private final PricingService pricing;
     private final CustomerNotifications notifications;
+    private final DiscountService discounts;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public PrintRequestService(PrintRequestRepository repository, ModelAnalyzer analyzer, QuoteCalculator calculator,
-                               PricingService pricing, CustomerNotifications notifications, Clock clock) {
+                               PricingService pricing, CustomerNotifications notifications,
+                               DiscountService discounts, Clock clock) {
         this.repository = repository;
         this.analyzer = analyzer;
         this.calculator = calculator;
         this.pricing = pricing;
         this.notifications = notifications;
+        this.discounts = discounts;
         this.clock = clock;
     }
 
@@ -102,11 +108,14 @@ public class PrintRequestService {
     }
 
     @Transactional
-    public PrintRequest order(Long id, String token, CustomerDetails customer) {
+    public PrintRequest order(Long id, String token, CustomerDetails customer, String discountCode) {
         PrintRequest draft = draft(id, token);
         PricingValues values = pricing.current();
+        Optional<AppliedDiscount> discount = discounts.redeem(discountCode, DiscountScope.PRINT, draft.getQuote().price());
         draft.order(nextNumber(), trackingCode(), customer,
-                values.shippingPrice(customer.shippingMethod(), draft.getQuote().price()), clock);
+                values.shippingPrice(customer.shippingMethod(), draft.getQuote().price()),
+                discount.map(AppliedDiscount::code).orElse(null), discount.map(AppliedDiscount::amount).orElse(null),
+                clock);
         notifications.printOrdered(draft);
         return draft;
     }
@@ -184,6 +193,9 @@ public class PrintRequestService {
     public PrintRequest changeStatus(Long id, PrintRequestStatus next, String changedBy, String note) {
         PrintRequest request = get(id);
         request.changeStatus(next, changedBy, note, clock);
+        if (next == PrintRequestStatus.CANCELLED || next == PrintRequestStatus.REJECTED) {
+            discounts.release(request.getDiscountCode());
+        }
         notifications.printStatusChanged(request);
         return request;
     }

@@ -161,7 +161,7 @@ public class PublicQuoteController {
                               @RequestHeader(value = TOKEN_HEADER, required = false) String token,
                               @PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
         requireShop(key);
-        PrintRequest ordered = service.order(id, token, request.toDetails());
+        PrintRequest ordered = service.order(id, token, request.toDetails(), request.discountCode());
         return new OrderedPrint(ordered.getNumber(), ordered.getTrackingCode(), ordered.getQuote().price(),
                 ordered.getShippingPrice(), ordered.getDiscountAmount(), ordered.total());
     }
@@ -201,7 +201,7 @@ public class PublicQuoteController {
     public record CustomerRequest(@Size(max = 120) String name, @Size(max = 160) String email, @Size(max = 20) String phone,
                                   @NotNull ShippingMethod shippingMethod, @Size(max = 10) String lockerCode,
                                   @Size(max = 200) String address, @Size(max = 1000) String notes,
-                                  CustomerLanguage language) {
+                                  @Size(max = 30) String discountCode, CustomerLanguage language) {
 
         CustomerDetails toDetails() {
             return new CustomerDetails(name, email, phone, shippingMethod, lockerCode, address, notes, language);

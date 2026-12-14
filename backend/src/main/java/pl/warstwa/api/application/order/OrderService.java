@@ -4,15 +4,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.warstwa.api.application.common.SoftDeleteCrudService;
 import pl.warstwa.api.application.inventory.ProductService;
+import pl.warstwa.api.application.discount.AppliedDiscount;
+import pl.warstwa.api.application.discount.DiscountService;
 import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
+import pl.warstwa.api.domain.discount.DiscountScope;
 import pl.warstwa.api.domain.order.CustomerOrder;
 import pl.warstwa.api.domain.order.OrderStatus;
 import pl.warstwa.api.infrastructure.persistence.OrderRepository;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
@@ -22,13 +28,15 @@ public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
 
     private final OrderRepository repository;
     private final ProductService productService;
+    private final DiscountService discounts;
     private final CustomerNotifications notifications;
     private final Clock clock;
 
     public OrderService(OrderRepository repository, ProductService productService,
-                        CustomerNotifications notifications, Clock clock) {
+                        DiscountService discounts, CustomerNotifications notifications, Clock clock) {
         super(repository, clock, "Zamówienie");
         this.repository = repository;
+        this.discounts = discounts;
         this.notifications = notifications;
         this.productService = productService;
         this.clock = clock;
@@ -50,8 +58,15 @@ public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
         }
         CustomerOrder order = new CustomerOrder(nextNumber(), command.customerName(), command.customerEmail(), createdBy);
         order.useLanguage(command.language());
+        // Kod sprawdzamy, zanim cokolwiek zejdzie ze stanu: odrzucony kod nie rusza magazynu.
+        BigDecimal goodsValue = command.lines().stream()
+                .map(line -> productService.getActive(line.productId()).getPrice()
+                        .multiply(BigDecimal.valueOf(line.quantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        Optional<AppliedDiscount> discount = discounts.redeem(command.discountCode(), DiscountScope.SHOP, goodsValue);
         command.lines().forEach(line ->
                 order.addItem(productService.getActive(line.productId()), line.quantity()));
+        discount.ifPresent(applied -> order.applyDiscount(applied.code(), applied.amount()));
         CustomerOrder saved = repository.save(order);
         notifications.orderPlaced(saved);
         return saved;
@@ -61,6 +76,9 @@ public class OrderService extends SoftDeleteCrudService<CustomerOrder> {
     public CustomerOrder changeStatus(Long id, OrderStatus status, String changedBy) {
         CustomerOrder order = getActive(id);
         order.changeStatus(status, changedBy);
+        if (status == OrderStatus.CANCELLED) {
+            discounts.release(order.getDiscountCode());
+        }
         notifications.orderStatusChanged(order);
         return order;
     }

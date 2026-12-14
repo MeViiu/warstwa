@@ -40,6 +40,13 @@ public class CustomerOrder extends SoftDeletableEntity {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
 
+    /** Kod rabatowy użyty przy zamówieniu (null = bez rabatu). */
+    @Column(length = 30)
+    private String discountCode;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal discountAmount;
+
     /** Język maili do klienta; NULL w starszych zamówieniach oznacza polski. */
     @Enumerated(EnumType.STRING)
     @Column(length = 2)
@@ -92,9 +99,29 @@ public class CustomerOrder extends SoftDeletableEntity {
         return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /** Wartość zamówienia: suma pozycji w cenach z chwili zamówienia. */
+    /** Rabat można dodać tylko do nowego zamówienia i nie większy niż wartość towaru. */
+    public void applyDiscount(String code, BigDecimal amount) {
+        if (status != OrderStatus.NEW) {
+            throw new InvalidOperationException("Rabat można dodać tylko do nowego zamówienia");
+        }
+        if (amount == null || amount.signum() < 0 || amount.compareTo(itemsTotal()) > 0) {
+            throw new InvalidOperationException("Rabat nie może przekraczać wartości towaru");
+        }
+        discountCode = code;
+        discountAmount = amount;
+    }
+
+    /** Do zapłaty: wartość pozycji w cenach z chwili zamówienia minus rabat. */
     public BigDecimal total() {
-        return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return discountAmount == null ? itemsTotal() : itemsTotal().subtract(discountAmount);
+    }
+
+    public String getDiscountCode() {
+        return discountCode;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
     }
 
     public String getNumber() {

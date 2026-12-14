@@ -56,20 +56,21 @@ public class PublicOrderController {
                 .map(line -> new OrderCommand.Line(productService.getActiveBySku(line.sku()).getId(), line.quantity()))
                 .toList();
         CustomerOrder order = orderService.place(new OrderCommand(request.customerName(), request.customerEmail(), lines,
-                request.language()), WEB_SHOP);
-        return new PlacedOrder(order.getNumber(), order.total());
+                request.discountCode(), request.language()), WEB_SHOP);
+        return new PlacedOrder(order.getNumber(), order.total(), order.getDiscountCode(), order.getDiscountAmount());
     }
 
     public record ShopOrderRequest(
             @NotBlank @Size(max = 120) String customerName,
             @NotBlank @Email @Size(max = 160) String customerEmail,
             @NotEmpty @Size(max = 20) List<@Valid Line> lines,
+            @Size(max = 30) String discountCode,
             CustomerLanguage language) {
 
         public record Line(@NotBlank @Size(max = 40) String sku, @Positive @Max(50) int quantity) {
         }
     }
 
-    public record PlacedOrder(String number, BigDecimal total) {
+    public record PlacedOrder(String number, BigDecimal total, String discountCode, BigDecimal discountAmount) {
     }
 }

@@ -16,13 +16,15 @@ public record OrderResponse(
         OrderStatus status,
         List<Item> items,
         BigDecimal total,
+        String discountCode,
+        BigDecimal discountAmount,
         Instant createdAt,
         Instant deletedAt) {
 
     public static OrderResponse from(CustomerOrder order) {
         return new OrderResponse(order.getId(), order.getNumber(), order.getCustomerName(), order.getCustomerEmail(),
                 order.getStatus(), order.getItems().stream().map(Item::from).toList(), order.total(),
-                order.getCreatedAt(), order.getDeletedAt());
+                order.getDiscountCode(), order.getDiscountAmount(), order.getCreatedAt(), order.getDeletedAt());
     }
 
     public record Item(Long productId, String productName, int quantity, BigDecimal unitPrice) {

@@ -5,9 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.warstwa.api.application.discount.AppliedDiscount;
+import pl.warstwa.api.application.discount.DiscountService;
 import pl.warstwa.api.application.notification.CustomerNotifications;
 import pl.warstwa.api.domain.common.InvalidOperationException;
 import pl.warstwa.api.domain.common.NotFoundException;
+import pl.warstwa.api.domain.discount.DiscountScope;
 import pl.warstwa.api.domain.inventory.FilamentMaterial;
 import pl.warstwa.api.domain.quote.CustomerDetails;
 import pl.warstwa.api.domain.quote.ModelAnalysis;
@@ -47,12 +50,14 @@ class PrintRequestServiceTest {
     private PricingService pricing;
     @Mock
     private CustomerNotifications notifications;
+    @Mock
+    private DiscountService discounts;
 
     private PrintRequestService service;
 
     @BeforeEach
     void setUp() {
-        service = new PrintRequestService(repository, analyzer, new QuoteCalculator(), pricing, notifications, CLOCK);
+        service = new PrintRequestService(repository, analyzer, new QuoteCalculator(), pricing, notifications, discounts, CLOCK);
     }
 
     private PrintRequest draft() {
@@ -108,7 +113,7 @@ class PrintRequestServiceTest {
         when(repository.countByNumberIsNotNull()).thenReturn(4L);
         when(pricing.current()).thenReturn(PricingValues.defaults());
 
-        PrintRequest ordered = service.order(1L, "token-1", pickup());
+        PrintRequest ordered = service.order(1L, "token-1", pickup(), null);
 
         assertThat(ordered.getNumber()).isEqualTo("D-2611-0005");
         assertThat(ordered.getTrackingCode()).matches("[A-HJ-NP-Z2-9]{8}");
@@ -187,5 +192,24 @@ class PrintRequestServiceTest {
 
         assertThatThrownBy(() -> service.model(9L)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.plateThumbnail(9L, 1)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void discountReducesPrintPriceNotShippingAndIsGivenBackOnRejection() {
+        PrintRequest draft = draft();
+        when(repository.findById(1L)).thenReturn(Optional.of(draft));
+        when(repository.countByNumberIsNotNull()).thenReturn(0L);
+        when(pricing.current()).thenReturn(PricingValues.defaults());
+        var price = draft.getQuote().price();
+        when(discounts.redeem("JESIEN", DiscountScope.PRINT, price))
+                .thenReturn(Optional.of(new AppliedDiscount("JESIEN", new java.math.BigDecimal("5.00"))));
+
+        PrintRequest ordered = service.order(1L, "token-1", pickup(), "JESIEN");
+        assertThat(ordered.getDiscountCode()).isEqualTo("JESIEN");
+        assertThat(ordered.total()).isEqualByComparingTo(price.subtract(new java.math.BigDecimal("5.00")));
+
+        when(repository.findById(2L)).thenReturn(Optional.of(ordered));
+        service.changeStatus(2L, PrintRequestStatus.REJECTED, "kierownik", "Za duży model");
+        verify(discounts).release("JESIEN");
     }
 }

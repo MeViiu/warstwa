@@ -55,6 +55,7 @@ class CustomerNotificationsTest {
         order.useLanguage(language);
         order.addItem(keyring, 1);
         order.addItem(planter, 2);
+        order.applyDiscount("JESIEN-15", new BigDecimal("10.00"));
         return order;
     }
 
@@ -76,7 +77,8 @@ class CustomerNotificationsTest {
         assertThat(mail.getBody())
                 .startsWith("Dzień dobry Anna,\n\ndziękujemy za zamówienie W-2611-0007.")
                 .contains("- 1 × Brelok z imieniem (1 234,50 zł)\n- 2 × Doniczka (39,00 zł)\n")
-                .contains("Razem: 1 312,50 zł")
+                .contains("Rabat (JESIEN-15): -10,00 zł")
+                .contains("Razem: 1 302,50 zł")
                 .endsWith("Pozdrawiamy,\nPracownia Warstwa");
     }
 
@@ -89,7 +91,8 @@ class CustomerNotificationsTest {
         assertThat(mail.getBody())
                 .startsWith("Hello Anna,\n\nthank you for your order W-2611-0007.")
                 .contains("- 1 × Name Keyring (PLN 1,234.50)\n- 2 × Doniczka (PLN 39.00)")
-                .contains("Total: PLN 1,312.50")
+                .contains("Discount (JESIEN-15): -PLN 10.00")
+                .contains("Total: PLN 1,302.50")
                 .endsWith("Kind regards,\nWarstwa print studio");
     }
 
