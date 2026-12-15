@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <EditText
+            android:id="@+id/edit_sku"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_sku"
+            android:importantForAutofill="no"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="40" />
+
+        <EditText
+            android:id="@+id/edit_product_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_name"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="120" />
+
+        <EditText
+            android:id="@+id/edit_product_name_en"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_name_en"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="120" />
+
+        <EditText
+            android:id="@+id/edit_price"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_price"
+            android:importantForAutofill="no"
+            android:digits="0123456789,."
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/edit_product_quantity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_quantity"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/edit_product_min_quantity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_min_quantity"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/edit_product_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_location"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLength="60" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/product_shop_section"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/product_category"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spinner_category"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/product_material"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spinner_material"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <EditText
+            android:id="@+id/edit_product_color"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_color"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLength="40" />
+
+        <EditText
+            android:id="@+id/edit_product_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="@string/product_description"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="2000"
+            android:minLines="2" />
+
+        <EditText
+            android:id="@+id/edit_product_description_en"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="@string/product_description_en"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="2000"
+            android:minLines="2" />
+
+        <EditText
+            android:id="@+id/edit_product_lead_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/product_lead_time"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="2" />
+
+        <CheckBox
+            android:id="@+id/check_product_featured"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/product_featured" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/product_personalization_section"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <CheckBox
+            android:id="@+id/check_personalization"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/product_personalization_enabled" />
+
+        <LinearLayout
+            android:id="@+id/group_personalization"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/edit_personalization_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/product_personalization_label"
+                android:importantForAutofill="no"
+                android:inputType="text|textCapSentences"
+                android:maxLength="60" />
+
+            <EditText
+                android:id="@+id/edit_personalization_label_en"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/product_personalization_label_en"
+                android:importantForAutofill="no"
+                android:inputType="text|textCapSentences"
+                android:maxLength="60" />
+
+            <EditText
+                android:id="@+id/edit_personalization_length"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/product_personalization_length"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="2" />
+
+            <EditText
+                android:id="@+id/edit_personalization_surcharge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/product_personalization_surcharge"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="7" />
+
+            <CheckBox
+                android:id="@+id/check_personalization_required"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/product_personalization_required" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/text_product_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/status_bad"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

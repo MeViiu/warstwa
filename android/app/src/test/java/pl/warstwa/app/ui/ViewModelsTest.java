@@ -18,11 +18,23 @@ import androidx.lifecycle.MutableLiveData;
 import org.junit.Rule;
 import org.junit.Test;
 
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+
 import pl.warstwa.app.common.Event;
 import pl.warstwa.app.common.Resource;
 import pl.warstwa.app.common.UiMessage;
 import pl.warstwa.app.data.remote.dto.LoginResponse;
 import pl.warstwa.app.data.repository.AuthRepository;
+import pl.warstwa.app.data.repository.InventoryRepository;
+import pl.warstwa.app.domain.InventoryItem;
+import pl.warstwa.app.domain.MaterialItem;
+import pl.warstwa.app.domain.ProductItem;
+import pl.warstwa.app.domain.ProductListing;
+import pl.warstwa.app.domain.ProductPersonalization;
+import pl.warstwa.app.domain.Warehouse;
+import pl.warstwa.app.ui.inventory.InventoryViewModel;
 import pl.warstwa.app.ui.login.LoginViewModel;
 
 /** ViewModele testowane bez Androida: repozytoria są atrapami, a LiveData działa synchronicznie. */
@@ -75,5 +87,44 @@ public class ViewModelsTest {
         assertEquals("Nieprawidłowy login lub hasło",
                 latest(viewModel.messages()).getContentIfNotHandled().resolve(null));
         assertNull(latest(viewModel.loggedIn()));
+    }
+
+    @Test
+    public void inventoryShowsSelectedWarehouse() {
+        InventoryRepository repository = mock(InventoryRepository.class);
+        InventoryItem material = new MaterialItem(1, MaterialItem.KIND_ACCESSORY, "Magnes", BigDecimal.TEN,
+                BigDecimal.ONE, "szt.", false, null, null, null, null);
+        InventoryItem product = new ProductItem(2, "BRL", "Brelok", null, BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ONE, false, "IN_STOCK", null,
+                ProductListing.defaults(), ProductPersonalization.NONE, Collections.emptyList());
+        when(repository.observeMaterials()).thenReturn(new MutableLiveData<>(Collections.singletonList(material)));
+        when(repository.observeProducts()).thenReturn(new MutableLiveData<>(Collections.singletonList(product)));
+        when(repository.refresh(Warehouse.SALES)).thenReturn(new MutableLiveData<>(Resource.success(null)));
+        InventoryViewModel viewModel = new InventoryViewModel(repository);
+
+        List<InventoryItem> productionItems = latest(viewModel.items());
+        assertEquals("Magnes", productionItems.get(0).getName());
+
+        viewModel.selectWarehouse(Warehouse.SALES);
+
+        assertEquals("Brelok", latest(viewModel.items()).get(0).getName());
+        verify(repository).refresh(Warehouse.SALES);
+    }
+
+    @Test
+    public void inventoryErrorIsShownButCachedListStays() {
+        InventoryRepository repository = mock(InventoryRepository.class);
+        InventoryItem material = new MaterialItem(1, MaterialItem.KIND_ACCESSORY, "Magnes", BigDecimal.TEN,
+                BigDecimal.ONE, "szt.", false, null, null, null, null);
+        when(repository.observeMaterials()).thenReturn(new MutableLiveData<>(Collections.singletonList(material)));
+        when(repository.observeProducts()).thenReturn(new MutableLiveData<>(Collections.emptyList()));
+        when(repository.refresh(Warehouse.PRODUCTION))
+                .thenReturn(new MutableLiveData<>(Resource.error("Brak połączenia z serwerem. Sprawdź sieć lub VPN.")));
+        InventoryViewModel viewModel = new InventoryViewModel(repository);
+
+        viewModel.refresh();
+
+        assertEquals(1, latest(viewModel.items()).size());
+        assertEquals("Brak połączenia z serwerem. Sprawdź sieć lub VPN.",
+                latest(viewModel.messages()).getContentIfNotHandled().resolve(null));
     }
 }

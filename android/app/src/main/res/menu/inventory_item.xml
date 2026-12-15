@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/item_restock"
+        android:title="@string/item_action_restock" />
+    <item
+        android:id="@+id/item_edit"
+        android:title="@string/item_action_edit" />
+    <item
+        android:id="@+id/item_trash"
+        android:title="@string/item_action_trash" />
+</menu>

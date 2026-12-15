@@ -12,6 +12,7 @@ import pl.warstwa.app.data.session.SessionManager;
 import pl.warstwa.app.data.session.StaffRole;
 import pl.warstwa.app.databinding.ActivityMainBinding;
 import pl.warstwa.app.ui.common.SecureActivity;
+import pl.warstwa.app.ui.inventory.InventoryFragment;
 import pl.warstwa.app.ui.login.LoginActivity;
 
 /** Główny ekran z dolną nawigacją. Zakładki zależą od roli zalogowanego pracownika. */
@@ -48,7 +49,7 @@ public final class MainActivity extends SecureActivity {
             return true;
         });
         if (savedInstanceState == null) {
-            show(new Fragment());
+            binding.bottomNav.setSelectedItemId(R.id.nav_inventory);
         }
         session.sessionExpired().observe(this, event -> {
             if (event.getContentIfNotHandled() != null) {
@@ -58,7 +59,10 @@ public final class MainActivity extends SecureActivity {
     }
 
     private static Fragment fragmentFor(int itemId) {
-        return new Fragment();
+        if (itemId == R.id.nav_inventory) {
+            return new InventoryFragment();
+        }
+        return new InventoryFragment();
     }
 
     /** Zmiana zakładki zamyka otwarte szczegóły (np. zamówienia), żeby „wstecz” nie wracało do innej zakładki. */

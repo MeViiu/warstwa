@@ -6,5 +6,6 @@
     <color name="surface">#181B2E</color>
     <color name="background">#0F1120</color>
     <color name="muted">#9AA0BD</color>
+    <color name="status_warn">#E3B04F</color>
     <color name="status_bad">#F07070</color>
 </resources>

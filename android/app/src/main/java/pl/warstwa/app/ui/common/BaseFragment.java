@@ -11,6 +11,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -19,8 +21,9 @@ import pl.warstwa.app.common.Event;
 import pl.warstwa.app.common.UiMessage;
 import pl.warstwa.app.data.session.SessionManager;
 import pl.warstwa.app.data.session.StaffRole;
+import pl.warstwa.app.databinding.FragmentListBinding;
 
-/** Wspólna obsługa widoku: ViewBinding, ViewModel i komunikaty. */
+/** Wspólna obsługa widoku: ViewBinding, ViewModel, komunikaty i lista z odświeżaniem. */
 public abstract class BaseFragment<B extends ViewBinding> extends Fragment {
 
     private B binding;
@@ -50,6 +53,20 @@ public abstract class BaseFragment<B extends ViewBinding> extends Fragment {
 
     protected StaffRole role() {
         return SessionManager.getInstance(requireContext()).role();
+    }
+
+    protected void setUpList(FragmentListBinding list, RecyclerView.Adapter<?> adapter, int emptyText,
+                             BaseViewModel viewModel, Runnable onRefresh) {
+        list.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        list.recycler.setAdapter(adapter);
+        list.textEmpty.setText(emptyText);
+        list.swipeRefresh.setOnRefreshListener(onRefresh::run);
+        viewModel.busy().observe(getViewLifecycleOwner(), list.swipeRefresh::setRefreshing);
+        observeMessages(viewModel.messages());
+    }
+
+    protected static void showEmpty(FragmentListBinding list, boolean empty) {
+        list.textEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
     }
 
     protected void observeMessages(LiveData<Event<UiMessage>> messages) {
