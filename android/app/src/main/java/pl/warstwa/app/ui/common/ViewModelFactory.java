@@ -11,10 +11,14 @@ import pl.warstwa.app.data.remote.ApiClient;
 import pl.warstwa.app.data.repository.AuthRepository;
 import pl.warstwa.app.data.repository.InventoryRepository;
 import pl.warstwa.app.data.repository.PhotoRepository;
+import pl.warstwa.app.data.repository.PrinterRepository;
+import pl.warstwa.app.data.repository.ProductionRepository;
 import pl.warstwa.app.data.session.SessionManager;
 import pl.warstwa.app.ui.inventory.InventoryViewModel;
 import pl.warstwa.app.ui.inventory.ProductPhotosViewModel;
 import pl.warstwa.app.ui.login.LoginViewModel;
+import pl.warstwa.app.ui.printers.PrintersViewModel;
+import pl.warstwa.app.ui.production.ProductionViewModel;
 import pl.warstwa.app.ui.trash.TrashViewModel;
 
 /** Singleton tworzący ViewModele z ich repozytoriami (ręczne wstrzykiwanie zależności). */
@@ -25,6 +29,8 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
     private final AuthRepository authRepository;
     private final InventoryRepository inventoryRepository;
     private final PhotoRepository photoRepository;
+    private final ProductionRepository productionRepository;
+    private final PrinterRepository printerRepository;
 
     private ViewModelFactory(Application application) {
         ApiClient client = ApiClient.getInstance(application);
@@ -32,6 +38,8 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
         authRepository = new AuthRepository(client.api(), client.gson(), SessionManager.getInstance(application));
         inventoryRepository = new InventoryRepository(client.api(), client.gson(), database.materialDao(), database.productDao());
         photoRepository = new PhotoRepository(application, client.api(), client.gson());
+        productionRepository = new ProductionRepository(client.api(), client.gson(), database.recipeDao());
+        printerRepository = new PrinterRepository(client.api(), client.gson());
     }
 
     public static ViewModelFactory getInstance(Application application) {
@@ -60,6 +68,12 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass == ProductPhotosViewModel.class) {
             return (T) new ProductPhotosViewModel(photoRepository);
+        }
+        if (modelClass == ProductionViewModel.class) {
+            return (T) new ProductionViewModel(productionRepository);
+        }
+        if (modelClass == PrintersViewModel.class) {
+            return (T) new PrintersViewModel(printerRepository);
         }
         throw new IllegalArgumentException("Nieznany ViewModel: " + modelClass.getName());
     }

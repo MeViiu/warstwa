@@ -14,6 +14,8 @@ import pl.warstwa.app.databinding.ActivityMainBinding;
 import pl.warstwa.app.ui.common.SecureActivity;
 import pl.warstwa.app.ui.inventory.InventoryFragment;
 import pl.warstwa.app.ui.login.LoginActivity;
+import pl.warstwa.app.ui.printers.PrintersFragment;
+import pl.warstwa.app.ui.production.ProductionFragment;
 import pl.warstwa.app.ui.trash.TrashFragment;
 
 /** Główny ekran z dolną nawigacją. Zakładki zależą od roli zalogowanego pracownika. */
@@ -66,8 +68,11 @@ public final class MainActivity extends SecureActivity {
     }
 
     private static Fragment fragmentFor(int itemId) {
-        if (itemId == R.id.nav_inventory) {
-            return new InventoryFragment();
+        if (itemId == R.id.nav_production) {
+            return new ProductionFragment();
+        }
+        if (itemId == R.id.nav_printers) {
+            return new PrintersFragment();
         }
         return new InventoryFragment();
     }

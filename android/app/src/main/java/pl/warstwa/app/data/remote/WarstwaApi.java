@@ -8,8 +8,12 @@ import pl.warstwa.app.data.remote.dto.LoginRequest;
 import pl.warstwa.app.data.remote.dto.LoginResponse;
 import pl.warstwa.app.data.remote.dto.MaterialDto;
 import pl.warstwa.app.data.remote.dto.MaterialRequest;
+import pl.warstwa.app.data.remote.dto.PrinterStatusDto;
+import pl.warstwa.app.data.remote.dto.ProduceRequest;
 import pl.warstwa.app.data.remote.dto.ProductDto;
 import pl.warstwa.app.data.remote.dto.ProductRequest;
+import pl.warstwa.app.data.remote.dto.ProductionRunDto;
+import pl.warstwa.app.data.remote.dto.RecipeDto;
 import pl.warstwa.app.data.remote.dto.StockAdjustmentRequest;
 import pl.warstwa.app.data.remote.dto.TrashDto;
 import retrofit2.Call;
@@ -91,4 +95,13 @@ public interface WarstwaApi {
 
     @GET("api/v1/public/images/{id}")
     Call<ResponseBody> downloadImage(@Path("id") long imageId);
+
+    @GET("api/v1/recipes")
+    Call<List<RecipeDto>> getRecipes();
+
+    @POST("api/v1/recipes/{id}/produce")
+    Call<ProductionRunDto> produce(@Path("id") long id, @Body ProduceRequest request);
+
+    @GET("api/v1/printers/status")
+    Call<List<PrinterStatusDto>> getPrinterStatuses();
 }

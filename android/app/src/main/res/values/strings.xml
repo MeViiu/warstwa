@@ -89,4 +89,18 @@
     <string name="photos_make_main">Ustaw jako główne</string>
     <string name="photos_delete">Usuń zdjęcie</string>
     <string name="photos_delete_confirm">Czy na pewno chcesz usunąć to zdjęcie?</string>
+
+    <string name="production_empty">Brak receptur produkcyjnych</string>
+    <string name="production_produce">Produkuj</string>
+    <string name="production_units_title">Produkcja: %1$s</string>
+    <string name="production_units_hint">Liczba sztuk</string>
+    <string name="production_done">Wyprodukowano: %1$d szt.</string>
+    <string name="production_capacity">Można wykonać: %1$d szt.</string>
+    <string name="production_bottleneck">Wąskie gardło: %1$s</string>
+
+    <string name="printers_empty">Brak skonfigurowanych drukarek</string>
+    <string name="printer_title">%1$s (%2$s)</string>
+    <string name="printer_layers">Warstwa %1$d / %2$d · pozostało %3$d min</string>
+    <string name="printer_temperatures">Dysza %1$d°C · Stół %2$d°C</string>
+    <string name="printer_ams_empty">Pusty</string>
 </resources>

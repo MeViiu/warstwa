@@ -14,10 +14,10 @@
         android:title="@string/nav_orders" />
     <item
         android:id="@+id/nav_production"
-        android:icon="@drawable/ic_logo"
+        android:icon="@drawable/ic_production"
         android:title="@string/nav_production" />
     <item
         android:id="@+id/nav_printers"
-        android:icon="@drawable/ic_logo"
+        android:icon="@drawable/ic_printer"
         android:title="@string/nav_printers" />
 </menu>
