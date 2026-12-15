@@ -1,0 +1,76 @@
+package pl.warstwa.app.ui.main;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+
+import pl.warstwa.app.R;
+import pl.warstwa.app.data.session.SessionManager;
+import pl.warstwa.app.data.session.StaffRole;
+import pl.warstwa.app.databinding.ActivityMainBinding;
+import pl.warstwa.app.ui.common.SecureActivity;
+import pl.warstwa.app.ui.login.LoginActivity;
+
+/** Główny ekran z dolną nawigacją. Zakładki zależą od roli zalogowanego pracownika. */
+public final class MainActivity extends SecureActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        SessionManager session = SessionManager.getInstance(this);
+        if (!session.isLoggedIn()) {
+            openLogin();
+            return;
+        }
+        ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        StaffRole role = session.role();
+        binding.toolbar.setSubtitle(session.fullName() + " · " + role.displayName());
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_logout) {
+                session.clear();
+                openLogin();
+                return true;
+            }
+            return false;
+        });
+
+        Menu menu = binding.bottomNav.getMenu();
+        menu.findItem(R.id.nav_orders).setVisible(role.canHandleOrders());
+        menu.findItem(R.id.nav_production).setVisible(role.canSeeProductionWarehouse());
+        menu.findItem(R.id.nav_printers).setVisible(role.canSeeProductionWarehouse());
+        binding.bottomNav.setOnItemSelectedListener(item -> {
+            show(fragmentFor(item.getItemId()));
+            return true;
+        });
+        if (savedInstanceState == null) {
+            show(new Fragment());
+        }
+        session.sessionExpired().observe(this, event -> {
+            if (event.getContentIfNotHandled() != null) {
+                openLogin();
+            }
+        });
+    }
+
+    private static Fragment fragmentFor(int itemId) {
+        return new Fragment();
+    }
+
+    /** Zmiana zakładki zamyka otwarte szczegóły (np. zamówienia), żeby „wstecz” nie wracało do innej zakładki. */
+    private void show(Fragment fragment) {
+        FragmentManager fragments = getSupportFragmentManager();
+        fragments.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fragments.beginTransaction().replace(R.id.fragment_container, fragment).commit();
+    }
+
+    private void openLogin() {
+        startActivity(new Intent(this, LoginActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));
+        finish();
+    }
+}

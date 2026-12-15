@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider;
 import pl.warstwa.app.data.remote.ApiClient;
 import pl.warstwa.app.data.repository.AuthRepository;
 import pl.warstwa.app.data.session.SessionManager;
+import pl.warstwa.app.ui.login.LoginViewModel;
 
 public final class ViewModelFactory implements ViewModelProvider.Factory {
 
@@ -36,6 +37,9 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+        if (modelClass == LoginViewModel.class) {
+            return (T) new LoginViewModel(authRepository);
+        }
         throw new IllegalArgumentException("Nieznany ViewModel: " + modelClass.getName());
     }
 }

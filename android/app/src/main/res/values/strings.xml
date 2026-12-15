@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Warstwa</string>
+
+    <string name="login_title">Warstwa</string>
+    <string name="login_subtitle">Zarządzanie pracownią druku 3D</string>
+    <string name="login_username">Login</string>
+    <string name="login_password">Hasło</string>
+    <string name="login_button">Zaloguj</string>
+    <string name="login_missing_fields">Wpisz login i hasło</string>
+
+    <string name="nav_dashboard">Pulpit</string>
+    <string name="nav_inventory">Magazyn</string>
+    <string name="nav_orders">Zamówienia</string>
+    <string name="nav_production">Produkcja</string>
+    <string name="nav_printers">Drukarki</string>
+    <string name="action_logout">Wyloguj</string>
+
+    <string name="form_cancel">Anuluj</string>
+    <string name="amount_invalid">Podaj liczbę większą od zera</string>
 </resources>

@@ -2,7 +2,6 @@ package pl.warstwa.app.data.session;
 
 import java.util.Locale;
 
-/** Role pracowników w aplikacji mobilnej odpowiadające uprawnieniom na serwerze. */
 public enum StaffRole {
     OWNER("Właściciel"),
     MANAGER("Kierownik"),
@@ -51,15 +50,27 @@ public enum StaffRole {
         return this != SALES;
     }
 
-    public boolean canManagePurchasing() {
+    public boolean canHandleOrders() {
+        return this == OWNER || this == MANAGER || this == SALES;
+    }
+
+    public boolean canSeeEmployees() {
+        return this == OWNER || this == MANAGER;
+    }
+
+    public boolean canPurchase() {
         return this == OWNER || this == MANAGER || this == WAREHOUSE;
     }
 
-    public boolean canManagePrintJobs() {
+    public boolean canHandlePrintJobs() {
         return this == OWNER || this == MANAGER || this == OPERATOR;
     }
 
-    public boolean canManageAdmin() {
+    public boolean canEditPricing() {
+        return this == OWNER || this == MANAGER;
+    }
+
+    public boolean canSeeReports() {
         return this == OWNER || this == MANAGER;
     }
 }

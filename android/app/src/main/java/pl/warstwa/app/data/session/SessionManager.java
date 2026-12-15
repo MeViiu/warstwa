@@ -3,7 +3,11 @@ package pl.warstwa.app.data.session;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Przechowuje dane zalogowanego pracownika oraz zaszyfrowany token dostępu. */
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import pl.warstwa.app.common.Event;
+
 public final class SessionManager {
 
     private static final String PREFS_NAME = "warstwa_session";
@@ -16,6 +20,7 @@ public final class SessionManager {
 
     private final SharedPreferences prefs;
     private final TokenCipher cipher;
+    private final MutableLiveData<Event<Boolean>> sessionExpired = new MutableLiveData<>();
 
     private SessionManager(Context context) {
         this.prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -67,6 +72,15 @@ public final class SessionManager {
 
     public synchronized StaffRole role() {
         return StaffRole.fromName(prefs.getString(KEY_ROLE, StaffRole.SALES.name()));
+    }
+
+    public LiveData<Event<Boolean>> sessionExpired() {
+        return sessionExpired;
+    }
+
+    public synchronized void notifyExpired() {
+        clear();
+        sessionExpired.postValue(new Event<>(true));
     }
 
     public synchronized void clear() {
