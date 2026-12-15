@@ -14,6 +14,7 @@
     <string name="nav_orders">Zamówienia</string>
     <string name="nav_production">Produkcja</string>
     <string name="nav_printers">Drukarki</string>
+    <string name="nav_trash">Kosz</string>
     <string name="action_logout">Wyloguj</string>
 
     <string name="warehouse_production">Produkcyjny</string>
@@ -24,6 +25,7 @@
 
     <string name="item_action_restock">Przyjmij na stan</string>
     <string name="item_action_edit">Edytuj</string>
+    <string name="item_action_photos">Zdjęcia produktu</string>
     <string name="item_action_trash">Przenieś do kosza</string>
     <string name="restock_title">Przyjęcie: %1$s</string>
     <string name="restock_hint">Ilość (%1$s)</string>
@@ -65,4 +67,26 @@
     <string name="product_personalization_length">Maksymalna długość napisu (1–40 znaków)</string>
     <string name="product_personalization_surcharge">Dopłata za napis w zł (opcjonalnie)</string>
     <string name="product_personalization_required">Wymagane przed dodaniem do koszyka</string>
+
+    <string name="trash_tab_materials">Materiały</string>
+    <string name="trash_tab_products">Produkty</string>
+    <string name="trash_empty">Kosz jest pusty</string>
+    <string name="trash_deleted_at">Usunięto: %1$s</string>
+    <string name="trash_restore">Przywróć</string>
+    <string name="trash_delete">Usuń trwale</string>
+    <string name="trash_confirm_title">Trwałe usunięcie</string>
+    <string name="trash_confirm_message">Czy na pewno chcesz trwale usunąć „%1$s”? Tej operacji nie można cofnąć.</string>
+
+    <string name="photos_title">Zdjęcia: %1$s</string>
+    <string name="photos_hint">Pierwsze zdjęcie wyświetla się jako główne w sklepie WWW</string>
+    <string name="photos_camera">Aparat</string>
+    <string name="photos_gallery">Galeria</string>
+    <string name="photos_empty">Brak zdjęć tego produktu</string>
+    <string name="photos_camera_failed">Nie udało się uruchomić aparatu</string>
+    <string name="photos_photo">Zdjęcie produktu</string>
+    <string name="photos_main_photo">Zdjęcie główne</string>
+    <string name="photos_main_badge">Główne</string>
+    <string name="photos_make_main">Ustaw jako główne</string>
+    <string name="photos_delete">Usuń zdjęcie</string>
+    <string name="photos_delete_confirm">Czy na pewno chcesz usunąć to zdjęcie?</string>
 </resources>

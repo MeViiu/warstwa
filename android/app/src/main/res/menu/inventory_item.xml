@@ -7,6 +7,9 @@
         android:id="@+id/item_edit"
         android:title="@string/item_action_edit" />
     <item
+        android:id="@+id/item_photos"
+        android:title="@string/item_action_photos" />
+    <item
         android:id="@+id/item_trash"
         android:title="@string/item_action_trash" />
 </menu>

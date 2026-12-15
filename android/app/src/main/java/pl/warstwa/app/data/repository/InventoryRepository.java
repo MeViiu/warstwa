@@ -9,6 +9,7 @@ import com.google.gson.Gson;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -24,14 +25,16 @@ import pl.warstwa.app.data.remote.dto.MaterialRequest;
 import pl.warstwa.app.data.remote.dto.ProductDto;
 import pl.warstwa.app.data.remote.dto.ProductRequest;
 import pl.warstwa.app.data.remote.dto.StockAdjustmentRequest;
+import pl.warstwa.app.data.remote.dto.TrashDto;
 import pl.warstwa.app.domain.InventoryItem;
 import pl.warstwa.app.domain.MaterialItem;
+import pl.warstwa.app.domain.TrashEntry;
 import pl.warstwa.app.domain.Warehouse;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-/** Synchronizuje magazyn produkcyjny i sprzedażowy z bazą Room. */
+/** Synchronizuje magazyn produkcyjny i sprzedażowy z bazą Room oraz obsługuje kosz. */
 public class InventoryRepository extends BaseRepository {
 
     private final WarstwaApi api;
@@ -150,6 +153,61 @@ public class InventoryRepository extends BaseRepository {
             return thenRefresh(api.deleteMaterial(item.getId()), Warehouse.PRODUCTION);
         }
         return thenRefresh(api.deleteProduct(item.getId()), Warehouse.SALES);
+    }
+
+    public LiveData<Resource<List<TrashEntry>>> trash(Warehouse warehouse) {
+        MutableLiveData<Resource<List<TrashEntry>>> result = new MutableLiveData<>(Resource.loading());
+        Call<List<TrashDto>> call = warehouse == Warehouse.SALES ? api.getProductsTrash() : api.getMaterialsTrash();
+        call.enqueue(new Callback<>() {
+            @Override
+            public void onResponse(@NonNull Call<List<TrashDto>> c, @NonNull Response<List<TrashDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    List<TrashEntry> entries = new ArrayList<>(response.body().size());
+                    for (TrashDto dto : response.body()) {
+                        entries.add(dto.toDomain(warehouse));
+                    }
+                    result.postValue(Resource.success(entries));
+                } else {
+                    result.postValue(Resource.error(parseError(response)));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<TrashDto>> c, @NonNull Throwable t) {
+                result.postValue(Resource.error(mapFailure(t)));
+            }
+        });
+        return result;
+    }
+
+    public LiveData<Resource<Void>> restore(TrashEntry entry) {
+        Call<Void> call = entry.warehouse() == Warehouse.SALES
+                ? api.restoreProduct(entry.id())
+                : api.restoreMaterial(entry.id());
+        return thenRefresh(call, entry.warehouse());
+    }
+
+    public LiveData<Resource<Void>> deletePermanently(TrashEntry entry) {
+        MutableLiveData<Resource<Void>> result = new MutableLiveData<>(Resource.loading());
+        Call<Void> call = entry.warehouse() == Warehouse.SALES
+                ? api.deleteProductPermanently(entry.id())
+                : api.deleteMaterialPermanently(entry.id());
+        call.enqueue(new Callback<>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> c, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    result.postValue(Resource.success(null));
+                } else {
+                    result.postValue(Resource.error(parseError(response)));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> c, @NonNull Throwable t) {
+                result.postValue(Resource.error(mapFailure(t)));
+            }
+        });
+        return result;
     }
 
     private <T> LiveData<Resource<Void>> thenRefresh(Call<T> call, Warehouse warehouse) {

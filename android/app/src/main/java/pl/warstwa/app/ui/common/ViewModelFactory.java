@@ -10,9 +10,12 @@ import pl.warstwa.app.data.local.AppDatabase;
 import pl.warstwa.app.data.remote.ApiClient;
 import pl.warstwa.app.data.repository.AuthRepository;
 import pl.warstwa.app.data.repository.InventoryRepository;
+import pl.warstwa.app.data.repository.PhotoRepository;
 import pl.warstwa.app.data.session.SessionManager;
 import pl.warstwa.app.ui.inventory.InventoryViewModel;
+import pl.warstwa.app.ui.inventory.ProductPhotosViewModel;
 import pl.warstwa.app.ui.login.LoginViewModel;
+import pl.warstwa.app.ui.trash.TrashViewModel;
 
 /** Singleton tworzący ViewModele z ich repozytoriami (ręczne wstrzykiwanie zależności). */
 public final class ViewModelFactory implements ViewModelProvider.Factory {
@@ -21,12 +24,14 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
 
     private final AuthRepository authRepository;
     private final InventoryRepository inventoryRepository;
+    private final PhotoRepository photoRepository;
 
     private ViewModelFactory(Application application) {
         ApiClient client = ApiClient.getInstance(application);
         AppDatabase database = AppDatabase.getInstance(application);
         authRepository = new AuthRepository(client.api(), client.gson(), SessionManager.getInstance(application));
         inventoryRepository = new InventoryRepository(client.api(), client.gson(), database.materialDao(), database.productDao());
+        photoRepository = new PhotoRepository(application, client.api(), client.gson());
     }
 
     public static ViewModelFactory getInstance(Application application) {
@@ -49,6 +54,12 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass == InventoryViewModel.class) {
             return (T) new InventoryViewModel(inventoryRepository);
+        }
+        if (modelClass == TrashViewModel.class) {
+            return (T) new TrashViewModel(inventoryRepository);
+        }
+        if (modelClass == ProductPhotosViewModel.class) {
+            return (T) new ProductPhotosViewModel(photoRepository);
         }
         throw new IllegalArgumentException("Nieznany ViewModel: " + modelClass.getName());
     }

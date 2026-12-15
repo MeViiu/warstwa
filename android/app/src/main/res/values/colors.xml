@@ -8,4 +8,5 @@
     <color name="muted">#5B6078</color>
     <color name="status_warn">#B7791F</color>
     <color name="status_bad">#C53030</color>
+    <color name="photo_placeholder">#E2E5F0</color>
 </resources>

@@ -68,6 +68,7 @@ public final class InventoryFragment extends BaseFragment<FragmentInventoryBindi
         PopupMenu popup = new PopupMenu(requireContext(), anchor);
         popup.inflate(R.menu.inventory_item);
         popup.getMenu().findItem(R.id.item_trash).setVisible(role.canUseTrash());
+        popup.getMenu().findItem(R.id.item_photos).setVisible(item instanceof ProductItem);
         popup.setOnMenuItemClickListener(menuItem -> onAction(menuItem, item));
         popup.show();
     }
@@ -84,6 +85,13 @@ public final class InventoryFragment extends BaseFragment<FragmentInventoryBindi
         }
         if (id == R.id.item_edit) {
             edit(item);
+            return true;
+        }
+        if (id == R.id.item_photos) {
+            getParentFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, ProductPhotosFragment.newInstance(item.getId(), item.getName()))
+                    .addToBackStack(null)
+                    .commit();
             return true;
         }
         if (id == R.id.item_trash) {

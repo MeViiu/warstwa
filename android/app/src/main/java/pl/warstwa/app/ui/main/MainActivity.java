@@ -14,6 +14,7 @@ import pl.warstwa.app.databinding.ActivityMainBinding;
 import pl.warstwa.app.ui.common.SecureActivity;
 import pl.warstwa.app.ui.inventory.InventoryFragment;
 import pl.warstwa.app.ui.login.LoginActivity;
+import pl.warstwa.app.ui.trash.TrashFragment;
 
 /** Główny ekran z dolną nawigacją. Zakładki zależą od roli zalogowanego pracownika. */
 public final class MainActivity extends SecureActivity {
@@ -31,7 +32,13 @@ public final class MainActivity extends SecureActivity {
 
         StaffRole role = session.role();
         binding.toolbar.setSubtitle(session.fullName() + " · " + role.displayName());
+        Menu toolbarMenu = binding.toolbar.getMenu();
+        toolbarMenu.findItem(R.id.action_trash).setVisible(role.canUseTrash());
         binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_trash) {
+                openOnTop(new TrashFragment());
+                return true;
+            }
             if (item.getItemId() == R.id.action_logout) {
                 session.clear();
                 openLogin();
@@ -70,6 +77,14 @@ public final class MainActivity extends SecureActivity {
         FragmentManager fragments = getSupportFragmentManager();
         fragments.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         fragments.beginTransaction().replace(R.id.fragment_container, fragment).commit();
+    }
+
+    /** Ekran spoza dolnej nawigacji: „wstecz” wraca do bieżącej zakładki. */
+    private void openOnTop(Fragment fragment) {
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
+                .commit();
     }
 
     private void openLogin() {
