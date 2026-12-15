@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <EditText
+            android:id="@+id/edit_discount_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_code"
+            android:importantForAutofill="no"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="30" />
+
+        <EditText
+            android:id="@+id/edit_discount_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_description"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="120" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/discounts_type"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spinner_discount_type"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <EditText
+            android:id="@+id/edit_discount_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_value"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:digits="0123456789,." />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/discounts_scope"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spinner_discount_scope"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <EditText
+            android:id="@+id/edit_discount_min"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_min"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:digits="0123456789,." />
+
+        <EditText
+            android:id="@+id/edit_discount_max_uses"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_max_uses"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/edit_discount_from"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_from"
+            android:importantForAutofill="no"
+            android:inputType="date" />
+
+        <EditText
+            android:id="@+id/edit_discount_until"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/discounts_until"
+            android:importantForAutofill="no"
+            android:inputType="date" />
+
+        <CheckBox
+            android:id="@+id/check_discount_active"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/discounts_active_check" />
+    </LinearLayout>
+</ScrollView>

@@ -2,6 +2,26 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_print_jobs"
+        android:title="@string/nav_print_jobs"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_pricing"
+        android:title="@string/nav_pricing"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_purchasing"
+        android:title="@string/nav_purchasing"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_discounts"
+        android:title="@string/nav_discounts"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_employees"
+        android:title="@string/nav_employees"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_reports"
         android:title="@string/nav_reports"
         app:showAsAction="never" />

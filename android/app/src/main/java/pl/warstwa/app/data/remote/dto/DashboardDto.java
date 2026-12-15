@@ -6,13 +6,13 @@ import java.util.List;
 
 public record DashboardDto(
         BigDecimal salesToday,
-        Integer ordersToHandle,
+        Long ordersToHandle,
         Integer printersRunning,
         Integer printersTotal,
-        Integer lowMaterials,
+        Long lowMaterials,
         List<Alert> alerts
 ) {
-    public record Alert(String severity, String message) {
+    public record Alert(String severity, String code, String message) {
     }
 
     public List<Alert> safeAlerts() {

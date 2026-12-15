@@ -13,11 +13,16 @@ import pl.warstwa.app.data.session.StaffRole;
 import pl.warstwa.app.databinding.ActivityMainBinding;
 import pl.warstwa.app.ui.common.SecureActivity;
 import pl.warstwa.app.ui.dashboard.DashboardFragment;
+import pl.warstwa.app.ui.discounts.DiscountsFragment;
+import pl.warstwa.app.ui.employees.EmployeesFragment;
 import pl.warstwa.app.ui.inventory.InventoryFragment;
 import pl.warstwa.app.ui.login.LoginActivity;
 import pl.warstwa.app.ui.orders.OrdersFragment;
 import pl.warstwa.app.ui.printers.PrintersFragment;
+import pl.warstwa.app.ui.printjobs.PricingFragment;
+import pl.warstwa.app.ui.printjobs.PrintJobsFragment;
 import pl.warstwa.app.ui.production.ProductionFragment;
+import pl.warstwa.app.ui.purchasing.PurchasingFragment;
 import pl.warstwa.app.ui.reports.ReportsFragment;
 import pl.warstwa.app.ui.trash.TrashFragment;
 
@@ -38,10 +43,35 @@ public final class MainActivity extends SecureActivity {
         StaffRole role = session.role();
         binding.toolbar.setSubtitle(session.fullName() + " · " + role.displayName());
         Menu toolbarMenu = binding.toolbar.getMenu();
+        toolbarMenu.findItem(R.id.action_print_jobs).setVisible(role.canHandlePrintJobs());
+        toolbarMenu.findItem(R.id.action_pricing).setVisible(role.canEditPricing());
+        toolbarMenu.findItem(R.id.action_purchasing).setVisible(role.canPurchase());
+        toolbarMenu.findItem(R.id.action_discounts).setVisible(role.canManageDiscounts());
+        toolbarMenu.findItem(R.id.action_employees).setVisible(role.canSeeEmployees());
         toolbarMenu.findItem(R.id.action_reports).setVisible(role.canSeeReports());
         toolbarMenu.findItem(R.id.action_trash).setVisible(role.canUseTrash());
         binding.toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
+            if (id == R.id.action_print_jobs) {
+                openOnTop(new PrintJobsFragment());
+                return true;
+            }
+            if (id == R.id.action_pricing) {
+                openOnTop(new PricingFragment());
+                return true;
+            }
+            if (id == R.id.action_purchasing) {
+                openOnTop(new PurchasingFragment());
+                return true;
+            }
+            if (id == R.id.action_discounts) {
+                openOnTop(new DiscountsFragment());
+                return true;
+            }
+            if (id == R.id.action_employees) {
+                openOnTop(new EmployeesFragment());
+                return true;
+            }
             if (id == R.id.action_reports) {
                 openOnTop(new ReportsFragment());
                 return true;

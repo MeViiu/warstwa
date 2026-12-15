@@ -5,22 +5,34 @@ import java.util.List;
 import okhttp3.MultipartBody;
 import okhttp3.ResponseBody;
 import pl.warstwa.app.data.remote.dto.DashboardDto;
+import pl.warstwa.app.data.remote.dto.DiscountDto;
+import pl.warstwa.app.data.remote.dto.DiscountRequest;
+import pl.warstwa.app.data.remote.dto.EmployeeDto;
+import pl.warstwa.app.data.remote.dto.EmployeeRequest;
 import pl.warstwa.app.data.remote.dto.LoginRequest;
 import pl.warstwa.app.data.remote.dto.LoginResponse;
 import pl.warstwa.app.data.remote.dto.MaterialDto;
 import pl.warstwa.app.data.remote.dto.MaterialRequest;
 import pl.warstwa.app.data.remote.dto.OrderDto;
 import pl.warstwa.app.data.remote.dto.OrderStatusRequest;
+import pl.warstwa.app.data.remote.dto.PricingDto;
+import pl.warstwa.app.data.remote.dto.PrintJobStatusRequest;
+import pl.warstwa.app.data.remote.dto.PrintRequestDto;
 import pl.warstwa.app.data.remote.dto.PrinterStatusDto;
 import pl.warstwa.app.data.remote.dto.ProduceRequest;
 import pl.warstwa.app.data.remote.dto.ProductDto;
 import pl.warstwa.app.data.remote.dto.ProductRequest;
 import pl.warstwa.app.data.remote.dto.ProductionRunDto;
+import pl.warstwa.app.data.remote.dto.PurchaseOrderDto;
+import pl.warstwa.app.data.remote.dto.PurchaseStatusRequest;
 import pl.warstwa.app.data.remote.dto.RecipeDto;
 import pl.warstwa.app.data.remote.dto.RefundDto;
 import pl.warstwa.app.data.remote.dto.RefundRequest;
 import pl.warstwa.app.data.remote.dto.SalesReportDto;
 import pl.warstwa.app.data.remote.dto.StockAdjustmentRequest;
+import pl.warstwa.app.data.remote.dto.SuggestionDto;
+import pl.warstwa.app.data.remote.dto.SupplierDto;
+import pl.warstwa.app.data.remote.dto.SupplierRequest;
 import pl.warstwa.app.data.remote.dto.TrashDto;
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -136,4 +148,61 @@ public interface WarstwaApi {
 
     @GET("api/v1/reports/sales/csv")
     Call<ResponseBody> exportSalesReportCsv(@Query("from") String from, @Query("to") String to);
+
+    @GET("api/v1/purchasing/orders")
+    Call<List<PurchaseOrderDto>> getPurchaseOrders();
+
+    @GET("api/v1/purchasing/suggestions")
+    Call<List<SuggestionDto>> getPurchaseSuggestions();
+
+    @GET("api/v1/purchasing/suppliers")
+    Call<List<SupplierDto>> getSuppliers();
+
+    @POST("api/v1/purchasing/suppliers")
+    Call<SupplierDto> createSupplier(@Body SupplierRequest request);
+
+    @POST("api/v1/purchasing/orders/from-suggestions")
+    Call<PurchaseOrderDto> createPurchaseFromSuggestions(@Query("supplierId") long supplierId);
+
+    @PATCH("api/v1/purchasing/orders/{id}/status")
+    Call<PurchaseOrderDto> changePurchaseOrderStatus(@Path("id") long id, @Body PurchaseStatusRequest request);
+
+    @GET("api/v1/discounts")
+    Call<List<DiscountDto>> getDiscountCodes();
+
+    @POST("api/v1/discounts")
+    Call<DiscountDto> createDiscountCode(@Body DiscountRequest request);
+
+    @PUT("api/v1/discounts/{id}")
+    Call<DiscountDto> updateDiscountCode(@Path("id") long id, @Body DiscountRequest request);
+
+    @DELETE("api/v1/discounts/{id}")
+    Call<Void> deleteDiscountCode(@Path("id") long id);
+
+    @GET("api/v1/employees")
+    Call<List<EmployeeDto>> getEmployees();
+
+    @POST("api/v1/employees")
+    Call<EmployeeDto> createEmployee(@Body EmployeeRequest request);
+
+    @PUT("api/v1/employees/{id}")
+    Call<EmployeeDto> updateEmployee(@Path("id") long id, @Body EmployeeRequest request);
+
+    @GET("api/v1/print-requests")
+    Call<List<PrintRequestDto>> getPrintRequests();
+
+    @PATCH("api/v1/print-requests/{id}/status")
+    Call<PrintRequestDto> changePrintRequestStatus(@Path("id") long id, @Body PrintJobStatusRequest request);
+
+    @POST("api/v1/print-requests/{id}/refunds")
+    Call<RefundDto> refundPrintRequest(@Path("id") long id, @Body RefundRequest request);
+
+    @GET("api/v1/print-requests/{id}/plates/{plate}/thumbnail")
+    Call<ResponseBody> getPrintRequestPlateThumbnail(@Path("id") long id, @Path("plate") int plate);
+
+    @GET("api/v1/pricing")
+    Call<PricingDto> getPricing();
+
+    @PUT("api/v1/pricing")
+    Call<PricingDto> updatePricing(@Body PricingDto pricing);
 }

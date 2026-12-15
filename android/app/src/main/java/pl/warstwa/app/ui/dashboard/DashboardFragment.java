@@ -1,10 +1,8 @@
 package pl.warstwa.app.ui.dashboard;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,19 +19,21 @@ import pl.warstwa.app.databinding.FragmentDashboardBinding;
 import pl.warstwa.app.domain.Numbers;
 import pl.warstwa.app.ui.common.BaseFragment;
 
-/** Pulpit: najważniejsze liczby i lista spraw wymagających uwagi, odświeżane co 30 sekund. */
+/**
+ * Pulpit pracownika: dzisiejsza sprzedaż, zamówienia do zrobienia, drukarki i alerty.
+ * Odświeża się automatycznie co 30 s, dopóki ekran jest na wierzchu.
+ */
 public final class DashboardFragment extends BaseFragment<FragmentDashboardBinding> {
 
-    private static final long REFRESH_INTERVAL_MS = 30_000;
-    private static final int DOT_SIZE_DP = 10;
+    private static final long POLL_INTERVAL_MS = 30_000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private DashboardViewModel viewModel;
-    private final Runnable poll = new Runnable() {
+    private final Runnable pollTask = new Runnable() {
         @Override
         public void run() {
             viewModel.refresh();
-            handler.postDelayed(this, REFRESH_INTERVAL_MS);
+            handler.postDelayed(this, POLL_INTERVAL_MS);
         }
     };
 
@@ -46,76 +46,63 @@ public final class DashboardFragment extends BaseFragment<FragmentDashboardBindi
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = viewModel(DashboardViewModel.class);
+        observeMessages(viewModel.messages());
         binding().swipeRefresh.setOnRefreshListener(viewModel::refresh);
         viewModel.busy().observe(getViewLifecycleOwner(), binding().swipeRefresh::setRefreshing);
-        observeMessages(viewModel.messages());
         viewModel.dashboard().observe(getViewLifecycleOwner(), this::show);
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
-        handler.post(poll);
+    public void onStart() {
+        super.onStart();
+        handler.removeCallbacks(pollTask);
+        pollTask.run();
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
-        handler.removeCallbacks(poll);
+    public void onStop() {
+        handler.removeCallbacks(pollTask);
+        super.onStop();
     }
 
-    private void show(DashboardDto dashboard) {
-        FragmentDashboardBinding binding = binding();
-        showValue(binding.cardSales, binding.textSales,
-                dashboard.salesToday() == null ? null : Numbers.formatMoney(dashboard.salesToday()) + " zł");
-        showValue(binding.cardOrders, binding.textOrders,
-                dashboard.ordersToHandle() == null ? null : String.valueOf(dashboard.ordersToHandle()));
-        showValue(binding.cardPrinters, binding.textPrinters, dashboard.printersTotal() == null ? null
-                : getString(R.string.dashboard_printers_value, dashboard.printersRunning(), dashboard.printersTotal()));
-        showValue(binding.cardMaterials, binding.textLowMaterials,
-                dashboard.lowMaterials() == null ? null : String.valueOf(dashboard.lowMaterials()));
+    private void show(DashboardDto data) {
+        binding().textSales.setText(Numbers.formatMoney(data.salesToday()) + " zł");
+        binding().textOrders.setText(String.valueOf(data.ordersToHandle()));
+        binding().textPrinters.setText(getString(R.string.dashboard_printers_value,
+                data.printersRunning(), data.printersTotal()));
+        binding().textLowMaterials.setText(String.valueOf(data.lowMaterials()));
 
-        binding.containerAlerts.removeAllViews();
-        if (dashboard.safeAlerts().isEmpty()) {
-            binding.containerAlerts.addView(alertRow(requireContext(), getString(R.string.dashboard_no_alerts), R.color.status_ok));
+        binding().containerAlerts.removeAllViews();
+        if (data.safeAlerts().isEmpty()) {
+            TextView empty = new TextView(requireContext());
+            empty.setText(R.string.dashboard_no_alerts);
+            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.muted));
+            binding().containerAlerts.addView(empty);
+            return;
         }
-        for (DashboardDto.Alert alert : dashboard.safeAlerts()) {
-            binding.containerAlerts.addView(alertRow(requireContext(), alert.message(), severityColor(alert.severity())));
+        for (DashboardDto.Alert alert : data.safeAlerts()) {
+            binding().containerAlerts.addView(alertRow(alert));
         }
     }
 
-    /** Karta znika, gdy rola nie ma dostępu do tej liczby (serwer przysyła null). */
-    private static void showValue(View card, TextView value, String text) {
-        card.setVisibility(text == null ? View.GONE : View.VISIBLE);
-        value.setText(text);
-    }
-
-    private static int severityColor(String severity) {
-        return switch (severity == null ? "" : severity) {
-            case "CRITICAL" -> R.color.status_bad;
-            case "WARNING" -> R.color.status_warn;
-            default -> R.color.brand_blue;
-        };
-    }
-
-    private static LinearLayout alertRow(Context context, String message, int colorRes) {
-        float density = context.getResources().getDisplayMetrics().density;
-        LinearLayout row = new LinearLayout(context);
+    private View alertRow(DashboardDto.Alert alert) {
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout row = new LinearLayout(requireContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        int padding = Math.round(6 * density);
-        row.setPadding(padding, padding, padding, padding);
+        row.setPadding(0, (int) (8 * density), 0, (int) (8 * density));
 
-        View dot = new View(context);
-        int size = Math.round(DOT_SIZE_DP * density);
+        View dot = new View(requireContext());
+        int size = (int) (10 * density);
         LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(size, size);
-        dotParams.setMarginEnd(Math.round(10 * density));
+        dotParams.setMargins(0, (int) (6 * density), (int) (10 * density), 0);
         dot.setLayoutParams(dotParams);
         dot.setBackgroundResource(R.drawable.bg_dot);
-        dot.getBackground().mutate().setTint(ContextCompat.getColor(context, colorRes));
+        dot.getBackground().setTint(ContextCompat.getColor(requireContext(),
+                "CRITICAL".equals(alert.severity()) ? R.color.status_bad : R.color.status_warn));
 
-        TextView text = new TextView(context);
-        text.setText(message);
+        TextView text = new TextView(requireContext());
+        text.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        text.setText(alert.message());
         row.addView(dot);
         row.addView(text);
         return row;

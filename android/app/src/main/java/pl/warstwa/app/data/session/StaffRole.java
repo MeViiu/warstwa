@@ -66,12 +66,24 @@ public enum StaffRole {
         return this == OWNER;
     }
 
-    public boolean canManagePurchasing() {
+    public boolean canPurchase() {
         return this == OWNER || this == MANAGER || this == WAREHOUSE;
     }
 
-    public boolean canManagePrintRequests() {
+    public boolean canHandlePrintJobs() {
         return this == OWNER || this == MANAGER || this == OPERATOR || this == SALES;
+    }
+
+    public boolean canEditPricing() {
+        return isManagerOrOwner();
+    }
+
+    public boolean canManageDiscounts() {
+        return isManagerOrOwner();
+    }
+
+    public boolean canSeeEmployees() {
+        return isManagerOrOwner();
     }
 
     public boolean canManageEmployees() {
