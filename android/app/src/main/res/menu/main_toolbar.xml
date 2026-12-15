@@ -2,6 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_reports"
+        android:title="@string/nav_reports"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_trash"
         android:icon="@drawable/ic_trash"
         android:title="@string/nav_trash"

@@ -12,10 +12,13 @@ import pl.warstwa.app.data.session.SessionManager;
 import pl.warstwa.app.data.session.StaffRole;
 import pl.warstwa.app.databinding.ActivityMainBinding;
 import pl.warstwa.app.ui.common.SecureActivity;
+import pl.warstwa.app.ui.dashboard.DashboardFragment;
 import pl.warstwa.app.ui.inventory.InventoryFragment;
 import pl.warstwa.app.ui.login.LoginActivity;
+import pl.warstwa.app.ui.orders.OrdersFragment;
 import pl.warstwa.app.ui.printers.PrintersFragment;
 import pl.warstwa.app.ui.production.ProductionFragment;
+import pl.warstwa.app.ui.reports.ReportsFragment;
 import pl.warstwa.app.ui.trash.TrashFragment;
 
 /** Główny ekran z dolną nawigacją. Zakładki zależą od roli zalogowanego pracownika. */
@@ -35,13 +38,19 @@ public final class MainActivity extends SecureActivity {
         StaffRole role = session.role();
         binding.toolbar.setSubtitle(session.fullName() + " · " + role.displayName());
         Menu toolbarMenu = binding.toolbar.getMenu();
+        toolbarMenu.findItem(R.id.action_reports).setVisible(role.canSeeReports());
         toolbarMenu.findItem(R.id.action_trash).setVisible(role.canUseTrash());
         binding.toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_trash) {
+            int id = item.getItemId();
+            if (id == R.id.action_reports) {
+                openOnTop(new ReportsFragment());
+                return true;
+            }
+            if (id == R.id.action_trash) {
                 openOnTop(new TrashFragment());
                 return true;
             }
-            if (item.getItemId() == R.id.action_logout) {
+            if (id == R.id.action_logout) {
                 session.clear();
                 openLogin();
                 return true;
@@ -58,7 +67,7 @@ public final class MainActivity extends SecureActivity {
             return true;
         });
         if (savedInstanceState == null) {
-            binding.bottomNav.setSelectedItemId(R.id.nav_inventory);
+            binding.bottomNav.setSelectedItemId(R.id.nav_dashboard);
         }
         session.sessionExpired().observe(this, event -> {
             if (event.getContentIfNotHandled() != null) {
@@ -68,6 +77,12 @@ public final class MainActivity extends SecureActivity {
     }
 
     private static Fragment fragmentFor(int itemId) {
+        if (itemId == R.id.nav_dashboard) {
+            return new DashboardFragment();
+        }
+        if (itemId == R.id.nav_orders) {
+            return new OrdersFragment();
+        }
         if (itemId == R.id.nav_production) {
             return new ProductionFragment();
         }

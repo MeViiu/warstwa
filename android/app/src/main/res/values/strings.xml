@@ -15,6 +15,7 @@
     <string name="nav_production">Produkcja</string>
     <string name="nav_printers">Drukarki</string>
     <string name="nav_trash">Kosz</string>
+    <string name="nav_reports">Raporty</string>
     <string name="action_logout">Wyloguj</string>
 
     <string name="warehouse_production">Produkcyjny</string>
@@ -103,4 +104,71 @@
     <string name="printer_layers">Warstwa %1$d / %2$d · pozostało %3$d min</string>
     <string name="printer_temperatures">Dysza %1$d°C · Stół %2$d°C</string>
     <string name="printer_ams_empty">Pusty</string>
+
+    <string name="orders_active">Do realizacji</string>
+    <string name="orders_all">Wszystkie</string>
+    <string name="orders_empty">Brak zamówień</string>
+    <string name="order_customer">Klient</string>
+    <string name="order_customer_english">Język klienta: angielski</string>
+    <string name="order_email_action">Napisz e-mail</string>
+    <string name="order_email_subject">Zamówienie %1$s — Warstwa</string>
+    <string name="order_email_subject_en">Order %1$s — Warstwa</string>
+    <string name="order_email_unavailable">Brak aplikacji pocztowej na urządzeniu</string>
+    <string name="order_items">Pozycje zamówienia</string>
+    <string name="order_line">%1$d × %2$s</string>
+    <string name="order_line_personalization">Napis: %1$s</string>
+    <string name="order_total">Razem</string>
+    <string name="order_history">Historia zmian statusu</string>
+    <string name="order_no_history">Brak historii zmian</string>
+    <string name="order_actions">Zmień status</string>
+    <string name="order_no_actions">Zamówienie jest już zakończone</string>
+    <string name="order_cancel_title">Anulowanie %1$s</string>
+    <string name="order_cancel_message">Anulowanie zamówienia zwróci zarezerwowany towar na stan. Kontynuować?</string>
+
+    <string name="refund_section">Zwroty</string>
+    <string name="refund_action">Zwróć środki</string>
+    <string name="refund_title">Zwrot: %1$s</string>
+    <string name="refund_left">Do zwrotu zostało: %1$s zł</string>
+    <string name="refund_amount">Kwota zwrotu (zł)</string>
+    <string name="refund_reason">Powód zwrotu (widoczny dla klienta)</string>
+    <string name="refund_cancel_order">Anuluj też zamówienie</string>
+    <string name="refund_hint">Zwrot zostanie zapisany w historii zamówienia i wysłany mailem do klienta.</string>
+    <string name="refund_confirm">Zwróć</string>
+    <string name="refund_done">Zwrócono łącznie: %1$s zł</string>
+    <string name="refund_none">Brak zwrotów dla tego zamówienia</string>
+    <string name="refund_none_unpaid">Zamówienie nie zostało jeszcze opłacone</string>
+    <string name="refund_line">%1$s · %2$s (%3$s): %4$s</string>
+    <string name="refund_online">Zwrot online</string>
+    <string name="refund_manual">Zwrot ręczny</string>
+
+    <string name="dashboard_sales_today">Sprzedaż dziś</string>
+    <string name="dashboard_orders_to_handle">Do realizacji</string>
+    <string name="dashboard_printers">Drukarki</string>
+    <string name="dashboard_printers_value">%1$d / %2$d</string>
+    <string name="dashboard_low_materials">Niski stan</string>
+    <string name="dashboard_alerts">Wymaga uwagi</string>
+    <string name="dashboard_no_alerts">Brak pilnych spraw</string>
+
+    <string name="reports_period">Okres: %1$s – %2$s</string>
+    <string name="reports_net">Sprzedaż netto (po zwrotach)</string>
+    <string name="reports_gross">Wpłaty brutto</string>
+    <string name="reports_refunds">Zwroty (%1$d)</string>
+    <string name="reports_orders">Sklep WWW (%1$d)</string>
+    <string name="reports_prints">Druk z pliku (%1$d)</string>
+    <string name="reports_average">Średnia wartość</string>
+    <string name="reports_discounts">Udzielone rabaty</string>
+    <string name="reports_chart">Sprzedaż dzień po dniu</string>
+    <string name="reports_chart_description">Wykres sprzedaży: wpłaty %1$s, zwroty %2$s</string>
+    <string name="reports_legend">Pomarańczowy: sklep · Niebieski: druk z pliku · Czerwony: zwroty</string>
+    <string name="reports_top">Najlepsze produkty</string>
+    <string name="reports_product_line">%1$s (%2$d szt.)</string>
+    <string name="reports_codes">Kody rabatowe</string>
+    <string name="reports_code_line">%1$s · %2$d użyć (rabat %3$s)</string>
+    <string name="reports_methods">Metody płatności</string>
+    <string name="reports_online">Online (%1$d wpłat, %2$d zwrotów)</string>
+    <string name="reports_manual">Ręcznie (%1$d wpłat, %2$d zwrotów)</string>
+    <string name="reports_empty_list">Brak danych w wybranym okresie</string>
+    <string name="reports_export">Eksportuj do CSV</string>
+    <string name="reports_share">Udostępnij raport CSV</string>
+    <string name="reports_share_unavailable">Brak aplikacji do otwarcia pliku CSV</string>
 </resources>

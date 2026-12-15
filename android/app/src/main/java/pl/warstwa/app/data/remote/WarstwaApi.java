@@ -4,16 +4,22 @@ import java.util.List;
 
 import okhttp3.MultipartBody;
 import okhttp3.ResponseBody;
+import pl.warstwa.app.data.remote.dto.DashboardDto;
 import pl.warstwa.app.data.remote.dto.LoginRequest;
 import pl.warstwa.app.data.remote.dto.LoginResponse;
 import pl.warstwa.app.data.remote.dto.MaterialDto;
 import pl.warstwa.app.data.remote.dto.MaterialRequest;
+import pl.warstwa.app.data.remote.dto.OrderDto;
+import pl.warstwa.app.data.remote.dto.OrderStatusRequest;
 import pl.warstwa.app.data.remote.dto.PrinterStatusDto;
 import pl.warstwa.app.data.remote.dto.ProduceRequest;
 import pl.warstwa.app.data.remote.dto.ProductDto;
 import pl.warstwa.app.data.remote.dto.ProductRequest;
 import pl.warstwa.app.data.remote.dto.ProductionRunDto;
 import pl.warstwa.app.data.remote.dto.RecipeDto;
+import pl.warstwa.app.data.remote.dto.RefundDto;
+import pl.warstwa.app.data.remote.dto.RefundRequest;
+import pl.warstwa.app.data.remote.dto.SalesReportDto;
 import pl.warstwa.app.data.remote.dto.StockAdjustmentRequest;
 import pl.warstwa.app.data.remote.dto.TrashDto;
 import retrofit2.Call;
@@ -21,16 +27,21 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Multipart;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Part;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 /** Interfejs REST API backendu Warstwa. */
 public interface WarstwaApi {
 
     @POST("api/v1/auth/login")
     Call<LoginResponse> login(@Body LoginRequest request);
+
+    @GET("api/v1/dashboard")
+    Call<DashboardDto> getDashboard();
 
     @GET("api/v1/materials")
     Call<List<MaterialDto>> getMaterials();
@@ -104,4 +115,25 @@ public interface WarstwaApi {
 
     @GET("api/v1/printers/status")
     Call<List<PrinterStatusDto>> getPrinterStatuses();
+
+    @GET("api/v1/orders")
+    Call<List<OrderDto>> getOrders();
+
+    @GET("api/v1/orders/{id}")
+    Call<OrderDto> getOrder(@Path("id") long id);
+
+    @PATCH("api/v1/orders/{id}/status")
+    Call<OrderDto> changeOrderStatus(@Path("id") long id, @Body OrderStatusRequest request);
+
+    @GET("api/v1/orders/{id}/refunds")
+    Call<List<RefundDto>> getOrderRefunds(@Path("id") long id);
+
+    @POST("api/v1/orders/{id}/refunds")
+    Call<RefundDto> refundOrder(@Path("id") long id, @Body RefundRequest request);
+
+    @GET("api/v1/reports/sales")
+    Call<SalesReportDto> getSalesReport(@Query("from") String from, @Query("to") String to);
+
+    @GET("api/v1/reports/sales/csv")
+    Call<ResponseBody> exportSalesReportCsv(@Query("from") String from, @Query("to") String to);
 }

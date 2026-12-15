@@ -1,7 +1,6 @@
 package pl.warstwa.app.data.session;
 
-import java.util.Locale;
-
+/** Role pracowników na backendzie i odpowiadające im uprawnienia w aplikacji mobilnej. */
 public enum StaffRole {
     OWNER("Właściciel"),
     MANAGER("Kierownik"),
@@ -19,23 +18,24 @@ public enum StaffRole {
         return displayName;
     }
 
-    public static StaffRole fromName(String raw) {
-        if (raw == null || raw.isBlank()) {
+    public static StaffRole fromName(String name) {
+        if (name == null) {
             return SALES;
         }
-        try {
-            return StaffRole.valueOf(raw.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ignored) {
-            return SALES;
+        for (StaffRole role : values()) {
+            if (role.name().equalsIgnoreCase(name)) {
+                return role;
+            }
         }
+        return SALES;
     }
 
-    public boolean canDeletePermanently() {
-        return this == OWNER;
-    }
-
-    public boolean canUseTrash() {
+    public boolean isManagerOrOwner() {
         return this == OWNER || this == MANAGER;
+    }
+
+    public boolean canSeeProductionWarehouse() {
+        return this == OWNER || this == MANAGER || this == OPERATOR || this == WAREHOUSE;
     }
 
     public boolean canEditInventory() {
@@ -46,31 +46,35 @@ public enum StaffRole {
         return this == OWNER || this == MANAGER || this == OPERATOR;
     }
 
-    public boolean canSeeProductionWarehouse() {
-        return this != SALES;
-    }
-
     public boolean canHandleOrders() {
-        return this == OWNER || this == MANAGER || this == SALES;
+        return this == OWNER || this == MANAGER || this == WAREHOUSE || this == SALES;
     }
 
-    public boolean canSeeEmployees() {
-        return this == OWNER || this == MANAGER;
-    }
-
-    public boolean canPurchase() {
-        return this == OWNER || this == MANAGER || this == WAREHOUSE;
-    }
-
-    public boolean canHandlePrintJobs() {
-        return this == OWNER || this == MANAGER || this == OPERATOR;
-    }
-
-    public boolean canEditPricing() {
-        return this == OWNER || this == MANAGER;
+    public boolean canRefund() {
+        return isManagerOrOwner();
     }
 
     public boolean canSeeReports() {
-        return this == OWNER || this == MANAGER;
+        return isManagerOrOwner();
+    }
+
+    public boolean canUseTrash() {
+        return isManagerOrOwner();
+    }
+
+    public boolean canDeletePermanently() {
+        return this == OWNER;
+    }
+
+    public boolean canManagePurchasing() {
+        return this == OWNER || this == MANAGER || this == WAREHOUSE;
+    }
+
+    public boolean canManagePrintRequests() {
+        return this == OWNER || this == MANAGER || this == OPERATOR || this == SALES;
+    }
+
+    public boolean canManageEmployees() {
+        return this == OWNER;
     }
 }
