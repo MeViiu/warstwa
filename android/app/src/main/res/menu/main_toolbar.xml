@@ -18,6 +18,10 @@
         android:title="@string/nav_discounts"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_emails"
+        android:title="@string/action_emails"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_employees"
         android:title="@string/nav_employees"
         app:showAsAction="never" />

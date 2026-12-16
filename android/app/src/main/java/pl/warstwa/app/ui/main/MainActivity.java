@@ -14,6 +14,7 @@ import pl.warstwa.app.databinding.ActivityMainBinding;
 import pl.warstwa.app.ui.common.SecureActivity;
 import pl.warstwa.app.ui.dashboard.DashboardFragment;
 import pl.warstwa.app.ui.discounts.DiscountsFragment;
+import pl.warstwa.app.ui.emails.EmailsFragment;
 import pl.warstwa.app.ui.employees.EmployeesFragment;
 import pl.warstwa.app.ui.inventory.InventoryFragment;
 import pl.warstwa.app.ui.login.LoginActivity;
@@ -47,6 +48,7 @@ public final class MainActivity extends SecureActivity {
         toolbarMenu.findItem(R.id.action_pricing).setVisible(role.canEditPricing());
         toolbarMenu.findItem(R.id.action_purchasing).setVisible(role.canPurchase());
         toolbarMenu.findItem(R.id.action_discounts).setVisible(role.canManageDiscounts());
+        toolbarMenu.findItem(R.id.action_emails).setVisible(role.canSeeEmployees());
         toolbarMenu.findItem(R.id.action_employees).setVisible(role.canSeeEmployees());
         toolbarMenu.findItem(R.id.action_reports).setVisible(role.canSeeReports());
         toolbarMenu.findItem(R.id.action_trash).setVisible(role.canUseTrash());
@@ -66,6 +68,10 @@ public final class MainActivity extends SecureActivity {
             }
             if (id == R.id.action_discounts) {
                 openOnTop(new DiscountsFragment());
+                return true;
+            }
+            if (id == R.id.action_emails) {
+                openOnTop(new EmailsFragment());
                 return true;
             }
             if (id == R.id.action_employees) {

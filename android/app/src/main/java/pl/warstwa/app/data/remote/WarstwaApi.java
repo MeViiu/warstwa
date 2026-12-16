@@ -7,6 +7,7 @@ import okhttp3.ResponseBody;
 import pl.warstwa.app.data.remote.dto.DashboardDto;
 import pl.warstwa.app.data.remote.dto.DiscountDto;
 import pl.warstwa.app.data.remote.dto.DiscountRequest;
+import pl.warstwa.app.data.remote.dto.EmailDto;
 import pl.warstwa.app.data.remote.dto.EmployeeDto;
 import pl.warstwa.app.data.remote.dto.EmployeeRequest;
 import pl.warstwa.app.data.remote.dto.LoginRequest;
@@ -178,6 +179,9 @@ public interface WarstwaApi {
 
     @DELETE("api/v1/discount-codes/{id}")
     Call<Void> deleteDiscountCode(@Path("id") long id);
+
+    @GET("api/v1/emails")
+    Call<List<EmailDto>> emails();
 
     @GET("api/v1/employees")
     Call<List<EmployeeDto>> getEmployees();

@@ -254,4 +254,8 @@
     <string name="pricing_title">Cennik druku z plików</string>
     <string name="pricing_hint">Zmiany obowiązują natychmiast dla nowych wycen składanych przez klientów w sklepie WWW.</string>
     <string name="pricing_save">Zapisz cennik</string>
+    <string name="action_emails">Maile do klientów</string>
+    <string name="emails_empty">Jeszcze nie wysłano żadnego maila. Pojawią się po pierwszym zamówieniu ze sklepu.</string>
+    <string name="emails_to">Do: %1$s</string>
+    <string name="emails_error">Ostatni błąd: %1$s</string>
 </resources>

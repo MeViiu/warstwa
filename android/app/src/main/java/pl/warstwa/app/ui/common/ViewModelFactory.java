@@ -11,6 +11,7 @@ import pl.warstwa.app.data.remote.ApiClient;
 import pl.warstwa.app.data.repository.AuthRepository;
 import pl.warstwa.app.data.repository.DashboardRepository;
 import pl.warstwa.app.data.repository.DiscountRepository;
+import pl.warstwa.app.data.repository.EmailRepository;
 import pl.warstwa.app.data.repository.EmployeeRepository;
 import pl.warstwa.app.data.repository.InventoryRepository;
 import pl.warstwa.app.data.repository.OrderRepository;
@@ -23,6 +24,7 @@ import pl.warstwa.app.data.repository.ReportRepository;
 import pl.warstwa.app.data.session.SessionManager;
 import pl.warstwa.app.ui.dashboard.DashboardViewModel;
 import pl.warstwa.app.ui.discounts.DiscountsViewModel;
+import pl.warstwa.app.ui.emails.EmailsViewModel;
 import pl.warstwa.app.ui.employees.EmployeesViewModel;
 import pl.warstwa.app.ui.inventory.InventoryViewModel;
 import pl.warstwa.app.ui.inventory.ProductPhotosViewModel;
@@ -52,6 +54,7 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
     private final ReportRepository reportRepository;
     private final PurchasingRepository purchasingRepository;
     private final DiscountRepository discountRepository;
+    private final EmailRepository emailRepository;
     private final EmployeeRepository employeeRepository;
     private final PrintJobRepository printJobRepository;
 
@@ -68,6 +71,7 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
         reportRepository = new ReportRepository(application, client.api(), client.gson());
         purchasingRepository = new PurchasingRepository(client.api(), client.gson());
         discountRepository = new DiscountRepository(client.api(), client.gson());
+        emailRepository = new EmailRepository(client.api(), client.gson());
         employeeRepository = new EmployeeRepository(client.api(), client.gson());
         printJobRepository = new PrintJobRepository(client.api(), client.gson());
     }
@@ -87,6 +91,9 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+        if (modelClass == EmailsViewModel.class) {
+            return (T) new EmailsViewModel(emailRepository);
+        }
         if (modelClass == LoginViewModel.class) {
             return (T) new LoginViewModel(authRepository);
         }
