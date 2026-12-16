@@ -66,11 +66,14 @@ public final class DashboardFragment extends BaseFragment<FragmentDashboardBindi
     }
 
     private void show(DashboardDto data) {
-        binding().textSales.setText(Numbers.formatMoney(data.salesToday()) + " zł");
-        binding().textOrders.setText(String.valueOf(data.ordersToHandle()));
-        binding().textPrinters.setText(getString(R.string.dashboard_printers_value,
-                data.printersRunning(), data.printersTotal()));
-        binding().textLowMaterials.setText(String.valueOf(data.lowMaterials()));
+        showValue(binding().cardSales, binding().textSales,
+                data.salesToday() == null ? null : Numbers.formatMoney(data.salesToday()) + " zł");
+        showValue(binding().cardOrders, binding().textOrders,
+                data.ordersToHandle() == null ? null : String.valueOf(data.ordersToHandle()));
+        showValue(binding().cardPrinters, binding().textPrinters, data.printersTotal() == null ? null
+                : getString(R.string.dashboard_printers_value, data.printersRunning(), data.printersTotal()));
+        showValue(binding().cardMaterials, binding().textLowMaterials,
+                data.lowMaterials() == null ? null : String.valueOf(data.lowMaterials()));
 
         binding().containerAlerts.removeAllViews();
         if (data.safeAlerts().isEmpty()) {
@@ -83,6 +86,12 @@ public final class DashboardFragment extends BaseFragment<FragmentDashboardBindi
         for (DashboardDto.Alert alert : data.safeAlerts()) {
             binding().containerAlerts.addView(alertRow(alert));
         }
+    }
+
+    /** Karta znika, gdy rola nie ma dostępu do tej liczby (serwer przysyła null). */
+    private static void showValue(View card, TextView value, String text) {
+        card.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        value.setText(text);
     }
 
     private View alertRow(DashboardDto.Alert alert) {
