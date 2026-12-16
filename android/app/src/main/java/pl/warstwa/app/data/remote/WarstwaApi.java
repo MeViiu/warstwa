@@ -117,7 +117,7 @@ public interface WarstwaApi {
     @DELETE("api/v1/products/{id}/images/{imageId}")
     Call<ProductDto> deleteProductImage(@Path("id") long id, @Path("imageId") long imageId);
 
-    @GET("api/v1/public/images/{id}")
+    @GET("api/v1/public/images/{id}?size=thumb")
     Call<ResponseBody> downloadImage(@Path("id") long imageId);
 
     @GET("api/v1/recipes")
