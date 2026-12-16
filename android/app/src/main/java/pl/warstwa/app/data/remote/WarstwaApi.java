@@ -149,34 +149,34 @@ public interface WarstwaApi {
     @GET("api/v1/reports/sales/csv")
     Call<ResponseBody> exportSalesReportCsv(@Query("from") String from, @Query("to") String to);
 
-    @GET("api/v1/purchasing/orders")
+    @GET("api/v1/purchase-orders")
     Call<List<PurchaseOrderDto>> getPurchaseOrders();
 
-    @GET("api/v1/purchasing/suggestions")
+    @GET("api/v1/purchase-orders/suggestions")
     Call<List<SuggestionDto>> getPurchaseSuggestions();
 
-    @GET("api/v1/purchasing/suppliers")
+    @GET("api/v1/suppliers")
     Call<List<SupplierDto>> getSuppliers();
 
-    @POST("api/v1/purchasing/suppliers")
+    @POST("api/v1/suppliers")
     Call<SupplierDto> createSupplier(@Body SupplierRequest request);
 
-    @POST("api/v1/purchasing/orders/from-suggestions")
+    @POST("api/v1/purchase-orders/from-suggestions")
     Call<PurchaseOrderDto> createPurchaseFromSuggestions(@Query("supplierId") long supplierId);
 
-    @PATCH("api/v1/purchasing/orders/{id}/status")
+    @PATCH("api/v1/purchase-orders/{id}/status")
     Call<PurchaseOrderDto> changePurchaseOrderStatus(@Path("id") long id, @Body PurchaseStatusRequest request);
 
-    @GET("api/v1/discounts")
+    @GET("api/v1/discount-codes")
     Call<List<DiscountDto>> getDiscountCodes();
 
-    @POST("api/v1/discounts")
+    @POST("api/v1/discount-codes")
     Call<DiscountDto> createDiscountCode(@Body DiscountRequest request);
 
-    @PUT("api/v1/discounts/{id}")
+    @PUT("api/v1/discount-codes/{id}")
     Call<DiscountDto> updateDiscountCode(@Path("id") long id, @Body DiscountRequest request);
 
-    @DELETE("api/v1/discounts/{id}")
+    @DELETE("api/v1/discount-codes/{id}")
     Call<Void> deleteDiscountCode(@Path("id") long id);
 
     @GET("api/v1/employees")

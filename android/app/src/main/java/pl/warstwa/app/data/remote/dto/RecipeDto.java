@@ -19,7 +19,7 @@ public final class RecipeDto {
     public static final class Item {
         public long materialId;
         public String materialName;
-        public BigDecimal quantityPerUnit;
+        public BigDecimal amountPerUnit;
         public String unit;
     }
 
@@ -43,7 +43,7 @@ public final class RecipeDto {
             entity.recipeId = id;
             entity.materialId = item.materialId;
             entity.materialName = item.materialName != null ? item.materialName : "";
-            entity.quantityPerUnit = item.quantityPerUnit != null ? item.quantityPerUnit.stripTrailingZeros().toPlainString() : "0";
+            entity.quantityPerUnit = item.amountPerUnit != null ? item.amountPerUnit.stripTrailingZeros().toPlainString() : "0";
             entity.unit = item.unit != null ? item.unit : "";
             result.add(entity);
         }
