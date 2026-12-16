@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <RadioGroup
+            android:id="@+id/radio_kind"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@id/radio_filament"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radio_filament"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/form_kind_filament" />
+
+            <RadioButton
+                android:id="@+id/radio_accessory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/form_kind_accessory" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/edit_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_name"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="120" />
+
+        <LinearLayout
+            android:id="@+id/group_filament"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/form_material"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
+
+            <Spinner
+                android:id="@+id/spinner_material"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/edit_color"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/form_color"
+                android:importantForAutofill="no"
+                android:inputType="textCapCharacters"
+                android:maxLength="7" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/edit_category"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_category"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="60"
+            android:visibility="gone" />
+
+        <EditText
+            android:id="@+id/edit_quantity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_quantity"
+            android:importantForAutofill="no"
+            android:digits="0123456789,."
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/edit_min_quantity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_min_quantity"
+            android:importantForAutofill="no"
+            android:digits="0123456789,."
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/edit_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/form_location"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLength="60" />
+
+        <TextView
+            android:id="@+id/text_form_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/status_bad"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

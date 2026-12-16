@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_orange">#FF7A3D</color>
+    <color name="brand_blue">#7D95FF</color>
+    <color name="ink">#E9EBF5</color>
+    <color name="surface">#181B2E</color>
+    <color name="background">#0F1120</color>
+    <color name="muted">#9AA0BD</color>
+    <color name="status_ok">#3AC47D</color>
+    <color name="status_warn">#E3B04F</color>
+    <color name="status_bad">#F07070</color>
+    <color name="photo_placeholder">#252A44</color>
+</resources>
