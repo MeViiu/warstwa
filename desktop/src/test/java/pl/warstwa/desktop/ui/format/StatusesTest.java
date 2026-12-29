@@ -28,6 +28,35 @@ class StatusesTest {
         assertThat(status.action().isBlank()).isEqualTo(status == OrderStatus.NEW);
     }
 
+    @ParameterizedTest
+    @EnumSource(PurchaseStatus.class)
+    void everyPurchaseStatusIsReadBackAndLabelled(PurchaseStatus status) {
+        assertThat(PurchaseStatus.of(status.name())).isEqualTo(status);
+        assertThat(status.label()).isNotBlank();
+        assertThat(status.action().isBlank()).isEqualTo(status == PurchaseStatus.DRAFT);
+    }
+
+    @Test
+    void badgesMarkFinishedAndBrokenStates() {
+        assertThat(PrintStatus.SHIPPED.badge()).isEqualTo("success");
+        assertThat(PrintStatus.REJECTED.badge()).isEqualTo("error");
+        assertThat(PrintStatus.ACCEPTED.badge()).isEmpty();
+        assertThat(PrintStatus.NEW.badge()).isEqualTo("contrast");
+        assertThat(OrderStatus.SHIPPED.badge()).isEqualTo("success");
+        assertThat(OrderStatus.CANCELLED.badge()).isEqualTo("error");
+        assertThat(OrderStatus.PAID.badge()).isEmpty();
+        assertThat(PurchaseStatus.RECEIVED.badge()).isEqualTo("success");
+        assertThat(PurchaseStatus.CANCELLED.badge()).isEqualTo("error");
+        assertThat(PurchaseStatus.ORDERED.badge()).isEmpty();
+        assertThat(PrintStatus.PRINTING.label()).isEqualTo("W druku");
+        assertThat(PrintStatus.ACCEPTED.action()).isEqualTo("Przyjmij");
+        assertThat(OrderStatus.PAID.action()).isEqualTo("Oznacz jako opłacone");
+        assertThat(PurchaseStatus.ORDERED.action()).isEqualTo("Wyślij do dostawcy");
+        assertThat(PurchaseStatus.DRAFT.label()).isEqualTo("Szkic");
+        assertThat(OrderStatus.of(null)).isEqualTo(OrderStatus.NEW);
+        assertThat(PrintStatus.of(null)).isEqualTo(PrintStatus.NEW);
+    }
+
     @Test
     void labelsAndBambuLinks() {
         assertThat(Labels.of("OFFLINE")).isEqualTo("Brak łączności");
