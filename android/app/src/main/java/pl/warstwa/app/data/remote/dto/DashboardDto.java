@@ -1,5 +1,7 @@
 package pl.warstwa.app.data.remote.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
@@ -12,7 +14,7 @@ public record DashboardDto(
         Long lowMaterials,
         List<Alert> alerts
 ) {
-    public record Alert(String severity, String code, String message) {
+    public record Alert(String severity, @SerializedName("type") String code, String message) {
     }
 
     public List<Alert> safeAlerts() {
