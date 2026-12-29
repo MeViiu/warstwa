@@ -1,10 +1,12 @@
 package pl.warstwa.desktop.ui;
 
 import org.junit.jupiter.api.Test;
+import pl.warstwa.desktop.api.dto.ManagementDtos.Discount;
 import pl.warstwa.desktop.api.dto.ManagementDtos.PurchaseLine;
 import pl.warstwa.desktop.api.dto.ManagementDtos.PurchaseOrder;
 import pl.warstwa.desktop.api.dto.ManagementDtos.Recipe;
 import pl.warstwa.desktop.api.dto.ManagementDtos.RecipeItem;
+import pl.warstwa.desktop.ui.format.Labels;
 import pl.warstwa.desktop.ui.format.PurchaseStatus;
 
 import java.math.BigDecimal;
@@ -17,6 +19,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RulesTest {
 
     private static final LocalDate DAY = LocalDate.parse("2026-11-08");
+
+    @Test
+    void discountRulesAndLabels() {
+        assertThat(DiscountsView.problem("", "PERCENT", BigDecimal.TEN, null, null)).isPresent();
+        assertThat(DiscountsView.problem("A", "PERCENT", BigDecimal.ZERO, null, null)).isPresent();
+        assertThat(DiscountsView.problem("A", "PERCENT", new BigDecimal("101"), null, null)).isPresent();
+        assertThat(DiscountsView.problem("A", "PERCENT", new BigDecimal("100"), null, null)).isEmpty();
+        assertThat(DiscountsView.problem("A", "AMOUNT", new BigDecimal("150"), null, null)).isEmpty();
+        assertThat(DiscountsView.problem("A", "AMOUNT", BigDecimal.ONE, DAY, DAY.minusDays(1))).isPresent();
+        assertThat(DiscountsView.problem("A", "AMOUNT", BigDecimal.ONE, DAY, DAY)).isEmpty();
+
+        Discount percent = new Discount(1, "WIOSNA10", null, "PERCENT", BigDecimal.TEN, "SHOP", new BigDecimal("50"),
+                100, 3, null, DAY, true, null);
+        assertThat(DiscountsView.valueLabel(percent)).isEqualTo("10%");
+        assertThat(DiscountsView.conditions(percent)).isEqualTo("Sklep · od 50,00 zł · do 2026-11-08");
+        Discount amount = new Discount(2, "DRUK5", null, "AMOUNT", new BigDecimal("5"), "PRINT", null, null, 0,
+                DAY, null, false, null);
+        assertThat(DiscountsView.valueLabel(amount)).isEqualTo("5,00 zł");
+        assertThat(DiscountsView.conditions(amount)).isEqualTo("Druk z pliku · od 2026-11-08");
+    }
 
     @Test
     void refundRules() {
@@ -67,4 +89,14 @@ class RulesTest {
         assertThat(PrintersView.remaining(125)).isEqualTo("2 h 5 min");
     }
 
+    @Test
+    void labelsAndEmailStatuses() {
+        assertThat(Labels.of("PLANTERS")).isEqualTo("Doniczki");
+        assertThat(Labels.of("NIEZNANE")).isEqualTo("NIEZNANE");
+        assertThat(Labels.of(null)).isEqualTo("–");
+        assertThat(Labels.isOneOf(Labels.CATEGORIES, null)).isFalse();
+        assertThat(Labels.isOneOf(Labels.CATEGORIES, "LAMPS")).isTrue();
+        assertThat(EmailsView.status("FAILED")).isEqualTo("Błąd wysyłki");
+        assertThat(EmailsView.status("SENT")).isEqualTo("Wysłany");
+    }
 }
