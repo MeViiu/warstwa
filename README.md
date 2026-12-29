@@ -6,7 +6,7 @@ System do obsługi sklepu z wydrukami 3D: magazyn produkcyjny i sprzedażowy, re
 |---|---|---|
 | Mikroserwis REST API | Java 21, Spring Boot 3.5, Spring Security (JWT), JPA, PostgreSQL / H2 | `backend/` |
 | Aplikacja dla pracowników | Java 17, Android, MVVM, Room, Retrofit | `android/` |
-| Ta sama aplikacja na komputer | Java 21, Spring Boot, Vaadin, JavaFX | `desktop/` |
+| Ta sama aplikacja na komputer | Java 21, Spring Boot, Vaadin | `desktop/` |
 | Sklep internetowy dla klientów | Java 21, Spring Boot, Thymeleaf; PL/EN, tryb jasny/ciemny | `shop/` |
 | Projekt i makiety | strona HTML | [projekt-systemu-druk3d.html](projekt-systemu-druk3d.html) |
 
@@ -33,6 +33,18 @@ Testy i testy mutacyjne (próg 70%):
 ./gradlew test
 ./gradlew pitest
 ```
+
+## Uruchomienie aplikacji na komputer
+
+Przy działającym serwerze:
+
+```bash
+cd desktop
+./gradlew bootRun
+```
+
+Aplikacja działa w przeglądarce pod adresem http://127.0.0.1:8083 i jest dostępna tylko z tego komputera.
+Loguje się tymi samymi kontami co aplikacja na telefonie. Testy: `./gradlew test pitest`.
 
 ## Zakres backendu
 
