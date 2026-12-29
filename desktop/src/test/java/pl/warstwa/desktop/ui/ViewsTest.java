@@ -43,6 +43,8 @@ class ViewsTest extends BrowserlessTest {
     private final WarstwaClient client = mock(WarstwaClient.class);
     private final CurrentStaff staff = mock(CurrentStaff.class);
 
+
+
     private static StaffSession as(Role role) {
         return new StaffSession("t", LATER, "anna", "Anna Nowak", role);
     }
@@ -182,6 +184,16 @@ class ViewsTest extends BrowserlessTest {
         test(find(Button.class, view).withText("Oznacz jako wysłane").single()).click();
         verify(client).changeOrderStatus(9, "SHIPPED");
         assertThat(find(Button.class, view).withText("Oznacz jako opłacone").all()).isEmpty();
+    }
+
+    @Test
+    void inventorySearchMatchesNameSkuOrPlace() {
+        assertThat(InventoryView.matches("", (String) null)).isTrue();
+        assertThat(InventoryView.matches("brl", "Brelok", "BRL-IMIE", null)).isTrue();
+        assertThat(InventoryView.matches("regał", "PLA", null, "Regał B")).isTrue();
+        assertThat(InventoryView.matches("xyz", "PLA", null, "Regał B")).isFalse();
+        assertThat(DashboardView.severity("CRITICAL")).isEqualTo("Pilne");
+        assertThat(DashboardView.severity(null)).isEqualTo("Info");
     }
 
     private static String texts(com.vaadin.flow.component.Component root) {
