@@ -1,5 +1,7 @@
 package pl.warstwa.app.data.remote.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
@@ -15,7 +17,7 @@ public record OrderDto(
         String status,
         List<Item> items,
         BigDecimal total,
-        BigDecimal paidAmount,
+        @SerializedName("refundable") BigDecimal refundableAmount,
         BigDecimal refundedAmount,
         String language,
         String createdAt,
@@ -37,8 +39,8 @@ public record OrderDto(
     }
 
     public record StatusChange(
-            String oldStatus,
-            String status,
+            @SerializedName("fromStatus") String oldStatus,
+            @SerializedName("toStatus") String status,
             String changedBy,
             String changedAt
     ) {
@@ -71,14 +73,12 @@ public record OrderDto(
     }
 
     public BigDecimal refundable() {
-        BigDecimal paid = paidAmount != null ? paidAmount : (total != null ? total : BigDecimal.ZERO);
-        BigDecimal refunded = refundedAmount != null ? refundedAmount : BigDecimal.ZERO;
-        BigDecimal left = paid.subtract(refunded);
-        return left.signum() > 0 ? left : BigDecimal.ZERO;
+        // Kwotę do zwrotu liczy serwer: dla nieopłaconych jest zerem, a lista zamówień jej nie podaje.
+        return refundableAmount != null ? refundableAmount : BigDecimal.ZERO;
     }
 
     public boolean canRefund() {
-        return paidAmount != null && paidAmount.signum() > 0 && refundable().signum() > 0;
+        return refundable().signum() > 0;
     }
 
     public boolean hasRefunds() {

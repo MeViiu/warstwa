@@ -203,7 +203,7 @@ public class MoreViewModelsTest {
                 null, BigDecimal.ZERO, BigDecimal.TEN, BigDecimal.TEN, null, null, "2026-11-13T10:00:00Z", null, null,
                 "PL", null, null, 0, null);
         when(repository.refund(any(Long.class), any())).thenReturn(ok(new RefundDto(1, new BigDecimal("5"), "x",
-                true, false, "k", null)));
+                "ONLINE", false, "k", null)));
         when(repository.requests()).thenReturn(ok(Collections.singletonList(request)));
         PrintJobsViewModel viewModel = new PrintJobsViewModel(repository);
 

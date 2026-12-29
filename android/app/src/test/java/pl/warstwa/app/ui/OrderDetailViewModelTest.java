@@ -84,7 +84,7 @@ public class OrderDetailViewModelTest {
 
     @Test
     public void refundIsSentAndDetailsWithRefundListAreReloaded() {
-        RefundDto refund = new RefundDto(1, new BigDecimal("4.50"), "Rysa", true, true, "kierownik",
+        RefundDto refund = new RefundDto(1, new BigDecimal("4.50"), "Rysa", "ONLINE", true, "kierownik",
                 "2026-11-06T10:00:00Z");
         when(repository.order(7)).thenReturn(new MutableLiveData<>(Resource.success(order("PAID"))));
         when(repository.refunds(7)).thenReturn(new MutableLiveData<>(Resource.success(Collections.emptyList())))
