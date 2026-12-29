@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -121,6 +122,31 @@ class ScreensTest extends BrowserlessTest {
         assertThat(edit.toRequest().category()).isEqualTo("kółka");
         assertThat(edit.toRequest().purchasePricePerUnit()).isEqualByComparingTo("0.20");
         assertThat(edit.toRequest().colorHex()).isNull();
+    }
+
+    @Test
+    void onlyOwnerDeletesForeverFromTrash() {
+        when(management.productsTrash()).thenReturn(List.of(product(false)));
+        when(management.materialsTrash()).thenReturn(List.of());
+        when(management.discountsTrash()).thenReturn(List.of());
+        signedInAs(Role.MANAGER);
+        TrashView manager = new TrashView(management, staff);
+        UI.getCurrent().add(manager);
+        TrashView.Entry entry = new TrashView.Entry("products", 5, "Produkt", "Brelok", null);
+        com.vaadin.flow.component.Component managerActions = manager.actions(entry);
+        UI.getCurrent().add(managerActions);
+        assertThat(find(Button.class, managerActions).withText("Usuń na zawsze").all()).isEmpty();
+        test(find(Button.class, managerActions).withText("Przywróć").single()).click();
+        verify(management).restore("products", 5);
+        UI.getCurrent().remove(manager);
+
+        signedInAs(Role.OWNER);
+        TrashView owner = new TrashView(management, staff);
+        UI.getCurrent().add(owner);
+        com.vaadin.flow.component.Component ownerActions = owner.actions(entry);
+        UI.getCurrent().add(ownerActions);
+        assertThat(find(Button.class, ownerActions).withText("Usuń na zawsze").all()).hasSize(1);
+        verify(management, never()).deleteForever("products", 5);
     }
 
 }

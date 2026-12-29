@@ -63,7 +63,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
                 entry(pl.warstwa.desktop.session.Section.PRODUCTION, "Produkcja", ProductionView.class, VaadinIcon.FACTORY)));
         nav.addItem(group(current, "Magazyn i zakupy",
                 entry(pl.warstwa.desktop.session.Section.INVENTORY, "Magazyn", InventoryView.class, VaadinIcon.STOCK),
-                entry(pl.warstwa.desktop.session.Section.PURCHASING, "Dostawy", PurchasingView.class, VaadinIcon.TRUCK)));
+                entry(pl.warstwa.desktop.session.Section.PURCHASING, "Dostawy", PurchasingView.class, VaadinIcon.TRUCK),
+                entry(pl.warstwa.desktop.session.Section.TRASH, "Kosz", TrashView.class, VaadinIcon.TRASH)));
         nav.addItem(group(current, "Sprzedaż i ustawienia"));
     }
 
