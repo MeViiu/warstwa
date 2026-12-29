@@ -30,6 +30,17 @@ class RulesTest {
     }
 
     @Test
+    void reportPeriodAndBars() {
+        assertThat(ReportsView.problem(null, DAY)).isNotNull();
+        assertThat(ReportsView.problem(DAY, DAY.minusDays(1))).contains("wcześniejsza");
+        assertThat(ReportsView.problem(DAY.minusDays(366), DAY)).isNull();
+        assertThat(ReportsView.problem(DAY.minusDays(367), DAY)).contains("rok");
+        assertThat(ReportsView.percent(new BigDecimal("50"), new BigDecimal("200"))).isEqualTo(25);
+        assertThat(ReportsView.percent(BigDecimal.ONE, BigDecimal.ZERO)).isZero();
+        assertThat(ReportsView.percent(null, BigDecimal.TEN)).isZero();
+    }
+
+    @Test
     void productionPurchasingAndPrinters() {
         Recipe recipe = new Recipe(1, 2L, "Doniczka", List.of(
                 new RecipeItem(1L, "PLA biały", new BigDecimal("85"), "g", new BigDecimal("900"), 10),
