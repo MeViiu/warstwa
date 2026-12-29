@@ -1,5 +1,7 @@
 package pl.warstwa.app.data.remote.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,23 +18,23 @@ public record PrintRequestDto(
         String customerName,
         String customerEmail,
         String customerPhone,
-        String deliveryMethod,
-        String parcelLockerCode,
-        String shippingAddress,
+        @SerializedName("shippingMethod") String deliveryMethod,
+        @SerializedName("lockerCode") String parcelLockerCode,
+        @SerializedName("address") String shippingAddress,
         String notes,
         String fileName,
         BigDecimal volumeCm3,
         int sizeX,
         int sizeY,
         int sizeZ,
-        int triangleCount,
+        @SerializedName("triangles") int triangleCount,
         String material,
         String quality,
-        int infillPercent,
+        @SerializedName("infill") int infillPercent,
         int quantity,
         String color,
-        int scalePercent,
-        int partCount,
+        @SerializedName("scale") int scalePercent,
+        @SerializedName("parts") int partCount,
         Quote quote,
         BigDecimal shippingPrice,
         BigDecimal total,
@@ -43,16 +45,16 @@ public record PrintRequestDto(
         String orderedAt,
         String shippedAt,
         String language,
-        Integer selectedPlate,
-        String selectedPlateName,
+        @SerializedName("plate") Integer selectedPlate,
+        @SerializedName("plateName") String selectedPlateName,
         int plateCount,
         List<PlateInfo> plates
 ) {
     public record PlateInfo(
             int number,
             String name,
-            int objects,
-            boolean hasThumbnail
+            @SerializedName("parts") int objects,
+            @SerializedName("thumbnail") boolean hasThumbnail
     ) {
     }
 
