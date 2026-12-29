@@ -8,7 +8,7 @@ plugins {
 
 group = 'pl.warstwa'
 ext.javafxVersion = '23.0.2'
-version = '0.1.0'
+version = '0.1.1'
 
 java {
     toolchain {

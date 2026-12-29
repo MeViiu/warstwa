@@ -436,7 +436,7 @@ Integracja działa tylko w trybie odczytu. Protokół MQTT Bambu nie jest oficja
 Ustaw zmienne z `.env.example` i uruchom bez profilu `local`:
 
 ```bash
-java -jar backend/build/libs/warstwa-api-0.1.0.jar
+java -jar backend/build/libs/warstwa-api-0.1.1.jar
 ```
 
 Zalecany układ sieci (strefa publiczna, VPN do API, VLAN drukarek) jest opisany w projekcie HTML.
