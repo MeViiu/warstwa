@@ -20,6 +20,7 @@ import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.component.Component;
 import pl.warstwa.desktop.api.ApiProperties;
+import pl.warstwa.desktop.platform.DesktopShell;
 import pl.warstwa.desktop.api.WarstwaClient;
 import com.vaadin.flow.component.html.Image;
 import pl.warstwa.desktop.api.dto.StaffDtos.PlateInfo;
@@ -47,12 +48,14 @@ public class PrintRequestsView extends SplitLayout {
     private final WarstwaClient client;
     private final CurrentStaff staff;
     private final ApiProperties api;
+    private final DesktopShell shell;
     private final Grid<PrintRequest> grid = new Grid<>();
     private final Checkbox onlyOpen = new Checkbox("Tylko do zrobienia", true);
     private final VerticalLayout details = new VerticalLayout();
     private List<PrintRequest> all = List.of();
 
-    public PrintRequestsView(WarstwaClient client, CurrentStaff staff, ApiProperties api) {
+    public PrintRequestsView(WarstwaClient client, CurrentStaff staff, ApiProperties api, DesktopShell shell) {
+        this.shell = shell;
         this.client = client;
         this.staff = staff;
         this.api = api;
@@ -130,7 +133,7 @@ public class PrintRequestsView extends SplitLayout {
         }
         Button bambu = new Button("Otwórz w Bambu Studio", VaadinIcon.EXTERNAL_LINK.create(), click -> openInBambu(r));
         bambu.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        Component download = Links.download("Pobierz plik", () -> r.number() + "-" + r.fileName(),
+        Component download = Links.download(shell, staff, "Pobierz plik", () -> r.number() + "-" + r.fileName(),
                 "application/octet-stream", () -> client.model(r.id()));
         HorizontalLayout actions = new HorizontalLayout(bambu, download);
         actions.setAlignItems(Alignment.CENTER);
@@ -169,7 +172,7 @@ public class PrintRequestsView extends SplitLayout {
     }
 
     private Div customerSection(PrintRequest r) {
-        Component email = Links.email(r.customerEmail());
+        Component email = Links.email(shell, r.customerEmail());
         return Ui.section("Klient",
                 Ui.row("Imię i nazwisko", Formats.text(r.customerName())),
                 Ui.row("E-mail", email),
@@ -249,7 +252,11 @@ public class PrintRequestsView extends SplitLayout {
     void openInBambu(PrintRequest request) {
         Feedback.load(staff, () -> client.modelLink(request.id())).ifPresent(link -> {
             String open = BambuStudio.openLink(api.publicAddress(link.path()));
-            getUI().ifPresent(ui -> ui.getPage().executeJs("window.location.href = $0", open));
+            if (shell.isNative()) {
+                shell.openExternal(java.net.URI.create(open));
+            } else {
+                getUI().ifPresent(ui -> ui.getPage().executeJs("window.location.href = $0", open));
+            }
             Feedback.success("Otwieram " + link.fileName() + " w Bambu Studio. Link działa 15 minut.");
         });
     }

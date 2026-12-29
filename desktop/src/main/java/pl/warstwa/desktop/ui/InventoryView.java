@@ -21,6 +21,7 @@ import pl.warstwa.desktop.api.WarstwaClient;
 import pl.warstwa.desktop.api.dto.ManagementDtos.AmountRequest;
 import pl.warstwa.desktop.api.dto.StaffDtos.Material;
 import pl.warstwa.desktop.api.dto.StaffDtos.Product;
+import pl.warstwa.desktop.platform.DesktopShell;
 import pl.warstwa.desktop.session.CurrentStaff;
 import pl.warstwa.desktop.session.Permission;
 import pl.warstwa.desktop.session.Section;
@@ -48,6 +49,7 @@ public class InventoryView extends VerticalLayout {
     private final WarstwaClient client;
     private final ManagementClient management;
     private final CurrentStaff staff;
+    private final DesktopShell shell;
     private final boolean canEdit;
     private final boolean canSeeMaterials;
     private final boolean canSeePrices;
@@ -57,7 +59,8 @@ public class InventoryView extends VerticalLayout {
     private List<Product> allProducts = List.of();
     private List<Material> allMaterials = List.of();
 
-    public InventoryView(WarstwaClient client, ManagementClient management, CurrentStaff staff) {
+    public InventoryView(WarstwaClient client, ManagementClient management, CurrentStaff staff, DesktopShell shell) {
+        this.shell = shell;
         this.client = client;
         this.management = management;
         this.staff = staff;
@@ -214,7 +217,7 @@ public class InventoryView extends VerticalLayout {
     }
 
     private void photos(Product product) {
-        PhotosDialog dialog = new PhotosDialog(management, staff, product);
+        PhotosDialog dialog = new PhotosDialog(management, staff, product, shell);
         dialog.addOpenedChangeListener(event -> {
             if (!event.isOpened()) {
                 reload();

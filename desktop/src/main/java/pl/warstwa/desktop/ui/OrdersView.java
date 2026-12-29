@@ -17,6 +17,7 @@ import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import pl.warstwa.desktop.api.WarstwaClient;
+import pl.warstwa.desktop.platform.DesktopShell;
 import pl.warstwa.desktop.api.dto.StaffDtos.Order;
 import pl.warstwa.desktop.api.dto.StaffDtos.OrderItem;
 import pl.warstwa.desktop.api.dto.StaffDtos.StatusChange;
@@ -42,8 +43,10 @@ public class OrdersView extends SplitLayout {
     private final VerticalLayout details = new VerticalLayout();
     private List<Order> all = List.of();
 
+    private final DesktopShell shell;
 
-    public OrdersView(WarstwaClient client, CurrentStaff staff) {
+    public OrdersView(WarstwaClient client, CurrentStaff staff, DesktopShell shell) {
+        this.shell = shell;
         this.client = client;
         this.staff = staff;
         setSizeFull();
@@ -130,7 +133,7 @@ public class OrdersView extends SplitLayout {
         }
         Div customer = Ui.section("Klient",
                 Ui.row("Imię i nazwisko", Formats.text(order.customerName())),
-                Ui.row("E-mail", Links.email(order.customerEmail())),
+                Ui.row("E-mail", Links.email(shell, order.customerEmail())),
                 Ui.row("Język maili", order.inEnglish() ? "angielski" : "polski"));
         Div history = Ui.section("Historia");
         for (StatusChange change : order.safeHistory()) {

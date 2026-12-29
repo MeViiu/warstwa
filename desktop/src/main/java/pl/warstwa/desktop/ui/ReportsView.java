@@ -15,6 +15,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.component.Component;
 import pl.warstwa.desktop.api.ManagementClient;
+import pl.warstwa.desktop.platform.DesktopShell;
 import pl.warstwa.desktop.api.dto.ManagementDtos.CodeLine;
 import pl.warstwa.desktop.api.dto.ManagementDtos.Day;
 import pl.warstwa.desktop.api.dto.ManagementDtos.MethodLine;
@@ -48,7 +49,7 @@ public class ReportsView extends VerticalLayout {
     private final DatePicker to = new DatePicker("Do");
     private final Div content = new Div();
 
-    public ReportsView(ManagementClient client, CurrentStaff staff, Clock clock) {
+    public ReportsView(ManagementClient client, CurrentStaff staff, Clock clock, DesktopShell shell) {
         this.client = client;
         this.staff = staff;
         LocalDate today = LocalDate.now(clock.withZone(Formats.ZONE));
@@ -60,7 +61,7 @@ public class ReportsView extends VerticalLayout {
         Button thisMonth = new Button("Ten miesiąc", click -> period(today.withDayOfMonth(1), today));
         Button show = new Button("Pokaż", click -> load());
         show.addThemeVariants(com.vaadin.flow.component.button.ButtonVariant.LUMO_PRIMARY);
-        Component csv = Links.download("Pobierz CSV (Excel)",
+        Component csv = Links.download(shell, staff, "Pobierz CSV (Excel)",
                 () -> "sprzedaz-" + from.getValue() + "-" + to.getValue() + ".csv", "text/csv",
                 () -> client.salesReportCsv(from.getValue(), to.getValue()));
         HorizontalLayout filters = new HorizontalLayout(from, to, show, week, month, thisMonth, csv);

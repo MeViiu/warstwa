@@ -6,8 +6,11 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import pl.warstwa.desktop.api.ApiJson;
+import pl.warstwa.desktop.platform.BrowserShell;
+import pl.warstwa.desktop.platform.DesktopShell;
 
 import java.time.Clock;
 
@@ -43,5 +46,12 @@ public class DesktopConfig {
         FilterRegistrationBean<Filter> registration = new FilterRegistrationBean<>(filter);
         registration.addUrlPatterns("/*");
         return registration;
+    }
+
+    /** Tryb przeglądarki; program na komputer rejestruje przy starcie własną powłokę okna. */
+    @Bean
+    @ConditionalOnMissingBean(DesktopShell.class)
+    public DesktopShell browserShell() {
+        return new BrowserShell();
     }
 }

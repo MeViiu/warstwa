@@ -13,6 +13,7 @@ import pl.warstwa.desktop.api.dto.ManagementDtos.MaterialRequest;
 import pl.warstwa.desktop.api.dto.ManagementDtos.ProductRequest;
 import pl.warstwa.desktop.api.dto.StaffDtos.Material;
 import pl.warstwa.desktop.api.dto.StaffDtos.Product;
+import pl.warstwa.desktop.platform.BrowserShell;
 import pl.warstwa.desktop.session.CurrentStaff;
 import pl.warstwa.desktop.session.Role;
 import pl.warstwa.desktop.session.StaffSession;
@@ -57,13 +58,13 @@ class ScreensTest extends BrowserlessTest {
         when(client.products()).thenReturn(List.of(product(true)));
         when(client.materials()).thenReturn(List.of());
         signedInAs(Role.WAREHOUSE);
-        InventoryView warehouse = new InventoryView(client, management, staff);
+        InventoryView warehouse = new InventoryView(client, management, staff, new BrowserShell());
         UI.getCurrent().add(warehouse);
         assertThat(find(Button.class, warehouse).withText("Nowy produkt").all()).hasSize(1);
         UI.getCurrent().remove(warehouse);
 
         signedInAs(Role.SALES);
-        InventoryView sales = new InventoryView(client, management, staff);
+        InventoryView sales = new InventoryView(client, management, staff, new BrowserShell());
         UI.getCurrent().add(sales);
         assertThat(find(Button.class, sales).withText("Nowy produkt").all()).isEmpty();
         // Sprzedawca nie widzi magazynu produkcyjnego, więc aplikacja nawet nie pyta o materiały.

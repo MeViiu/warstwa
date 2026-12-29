@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.UploadI18N;
 import com.vaadin.flow.server.streams.DownloadHandler;
@@ -15,11 +16,13 @@ import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.server.streams.UploadHandler;
 import pl.warstwa.desktop.api.ManagementClient;
 import pl.warstwa.desktop.api.dto.StaffDtos.Product;
+import pl.warstwa.desktop.platform.DesktopShell;
 import pl.warstwa.desktop.session.CurrentStaff;
 import pl.warstwa.desktop.ui.Feedback;
 import pl.warstwa.desktop.ui.Forms;
 
 import java.io.ByteArrayInputStream;
+import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
@@ -38,20 +41,34 @@ public class PhotosDialog extends Dialog {
     private final Div gallery = new Div();
     private final Component adder;
 
-    public PhotosDialog(ManagementClient client, CurrentStaff staff, Product product) {
+    public PhotosDialog(ManagementClient client, CurrentStaff staff, Product product, DesktopShell shell) {
         this.client = client;
         this.staff = staff;
         this.product = product;
         setHeaderTitle("Zdjęcia: " + product.name());
         setWidth("min(52rem, 95vw)");
         gallery.addClassName("photo-gallery");
-        adder = upload();
+        adder = shell.isNative() ? fromDisk(shell) : upload();
         add(new Paragraph("Pierwsze zdjęcie jest główne: pokazuje się na liście produktów w sklepie."), gallery, adder);
         getFooter().add(new Button("Zamknij", click -> close()));
         show(product.safeImageIds());
     }
 
-    /** Pole wysyłania z przeciąganiem pliku. */
+    /** Okno programu: systemowe okno „Otwórz” (silnik okna nie wysyła plików z pola formularza). */
+    private Button fromDisk(DesktopShell shell) {
+        Button button = new Button("Dodaj zdjęcie z dysku…", VaadinIcon.UPLOAD.create(), click -> {
+            try {
+                shell.openFile("Wybierz zdjęcie produktu (JPG lub PNG, do 10 MB)", EXTENSIONS, MAX_BYTES)
+                        .ifPresent(file -> add(file.name(), file.content()));
+            } catch (IllegalArgumentException | UncheckedIOException e) {
+                Feedback.error(e.getMessage());
+            }
+        });
+        button.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        return button;
+    }
+
+    /** Przeglądarka: pole wysyłania z przeciąganiem pliku. */
     private Upload upload() {
         Upload upload = new Upload();
         upload.setUploadHandler(UploadHandler.inMemory((metadata, data) -> getUI().ifPresent(ui -> ui.access(() -> {

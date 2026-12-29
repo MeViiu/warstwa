@@ -10,6 +10,7 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import org.junit.jupiter.api.Test;
 import pl.warstwa.desktop.api.ApiException;
 import pl.warstwa.desktop.api.ApiProperties;
+import pl.warstwa.desktop.platform.BrowserShell;
 import pl.warstwa.desktop.api.WarstwaClient;
 import pl.warstwa.desktop.api.dto.StaffDtos.LoginResult;
 import pl.warstwa.desktop.api.dto.StaffDtos.ModelLink;
@@ -115,7 +116,7 @@ class ViewsTest extends BrowserlessTest {
         when(client.printRequests()).thenReturn(List.of(printRequest(1, "NEW", 2), printRequest(2, "SHIPPED", null)));
         when(client.modelLink(1)).thenReturn(new ModelLink("/api/v1/public/model-links/abc/D-1-projekt.3mf",
                 "D-1-projekt.3mf", LATER));
-        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties("http://localhost:8080", null));
+        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties("http://localhost:8080", null), new BrowserShell());
         UI.getCurrent().add(view);
 
         @SuppressWarnings("unchecked")
@@ -131,7 +132,7 @@ class ViewsTest extends BrowserlessTest {
 
     @Test
     void operatorSeesThumbnailOfTheChosenPlateOrAllPlates() {
-        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties(null, null));
+        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties(null, null), new BrowserShell());
         UI.getCurrent().add(view);
 
         assertThat(printRequest(1, "NEW", 2).platesToPrint()).extracting(PlateInfo::number).containsExactly(2);
@@ -149,7 +150,7 @@ class ViewsTest extends BrowserlessTest {
     void rejectingNeedsReasonForTheCustomer() {
         when(client.printRequests()).thenReturn(List.of(printRequest(1, "NEW", null)));
         when(client.changePrintStatus(anyLong(), anyString(), any())).thenReturn(printRequest(1, "REJECTED", null));
-        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties(null, null));
+        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties(null, null), new BrowserShell());
         UI.getCurrent().add(view);
         @SuppressWarnings("unchecked")
         Grid<PrintRequest> grid = find(Grid.class, view).single();
@@ -174,7 +175,7 @@ class ViewsTest extends BrowserlessTest {
         when(client.changeOrderStatus(9, "SHIPPED")).thenReturn(order);
         assertThat(OrdersView.summary(order)).isEqualTo("1 × Brelok z imieniem „Zoë”, 2 × Doniczka");
 
-        OrdersView view = new OrdersView(client, staff);
+        OrdersView view = new OrdersView(client, staff, new BrowserShell());
         UI.getCurrent().add(view);
         @SuppressWarnings("unchecked")
         Grid<Order> grid = find(Grid.class, view).single();
