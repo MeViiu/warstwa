@@ -1,0 +1,35 @@
+# Aplikacja pracowni na komputer. Łączy się z serwerem Warstwa tak samo jak aplikacja na telefonie.
+spring:
+  application:
+    name: warstwa-desktop
+  main:
+    banner-mode: off
+
+server:
+  port: ${WARSTWA_DESKTOP_PORT:8083}
+  # Domyślnie tylko ten komputer. Żeby otwierać panel z innych komputerów w pracowni,
+  # ustaw WARSTWA_DESKTOP_ADDRESS=0.0.0.0 i postaw przed nim HTTPS (patrz README).
+  address: ${WARSTWA_DESKTOP_ADDRESS:127.0.0.1}
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        # Własna nazwa: sklep na tym samym komputerze używa JSESSIONID, a ciasteczka nie rozróżniają portów.
+        name: WARSTWA_PANEL
+        http-only: true
+        same-site: strict
+        secure: ${WARSTWA_DESKTOP_SECURE_COOKIE:false}
+
+vaadin:
+  launch-browser: false
+  # Tylko klasy z tego pakietu są przeszukiwane (szybszy start).
+  allowed-packages: pl.warstwa.desktop,com.vaadin
+
+warstwa:
+  api:
+    url: ${WARSTWA_API_URL:http://localhost:8080}
+    # Adres serwera, pod którym Bambu Studio na tym komputerze pobierze plik modelu.
+    public-url: ${WARSTWA_API_PUBLIC_URL:}

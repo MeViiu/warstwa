@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.vaadin' version '25.3.5'
+    id 'info.solidsoft.pitest' version '1.15.0'
+}
+
+group = 'pl.warstwa'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    imports {
+        mavenBom 'com.vaadin:vaadin-bom:25.3.5'
+    }
+}
+
+dependencies {
+    implementation 'com.vaadin:vaadin-spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // Narzędzia trybu deweloperskiego Vaadina tylko przy ./gradlew bootRun; nie trafiają do wersji dla pracowni.
+    developmentOnly 'com.vaadin:vaadin-dev'
+
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'com.vaadin:browserless-test-junit6'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters', '-Xlint:unchecked', '-Xlint:deprecation']
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Wersja do instalacji w pracowni: ./gradlew build -Pvaadin.productionMode=true
+vaadin {
+    productionMode = project.hasProperty('vaadin.productionMode')
+}

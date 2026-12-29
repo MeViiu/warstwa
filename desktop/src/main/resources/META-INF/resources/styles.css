@@ -1,0 +1,311 @@
+/* Wygląd aplikacji pracowni: kolory jak w sklepie i aplikacji na telefonie (pomarańcz Warstwy). */
+html {
+  --lumo-primary-color: #c94f17;
+  --lumo-primary-color-50pct: rgba(201, 79, 23, 0.5);
+  --lumo-primary-color-10pct: rgba(201, 79, 23, 0.1);
+  --lumo-primary-text-color: #b2440f;
+  --warstwa-warning-bg: #fff4e5;
+  --warstwa-warning-border: #f0a050;
+}
+
+[theme~="dark"] {
+  --lumo-primary-color: #ef7a3e;
+  --lumo-primary-color-50pct: rgba(239, 122, 62, 0.5);
+  --lumo-primary-color-10pct: rgba(239, 122, 62, 0.14);
+  --lumo-primary-text-color: #f39462;
+  --warstwa-warning-bg: rgba(239, 122, 62, 0.12);
+  --warstwa-warning-border: #ef7a3e;
+}
+
+.app-title {
+  font-size: var(--lumo-font-size-l);
+  margin: 0;
+}
+
+.top-bar {
+  padding-inline-end: var(--lumo-space-m);
+}
+
+.who {
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+.login-view {
+  background: var(--lumo-contrast-5pct);
+}
+
+.login-hint {
+  max-width: 22rem;
+  text-align: center;
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+.master-detail > vaadin-vertical-layout {
+  height: 100%;
+}
+
+.details {
+  overflow: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.details h2 {
+  margin: 0;
+}
+
+.detail-section {
+  width: 100%;
+  border-top: 1px solid var(--lumo-contrast-10pct);
+  padding-top: var(--lumo-space-s);
+}
+
+.detail-section h3 {
+  font-size: var(--lumo-font-size-m);
+  margin: var(--lumo-space-xs) 0 var(--lumo-space-s);
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr;
+  gap: var(--lumo-space-m);
+  padding: 2px 0;
+  font-size: var(--lumo-font-size-s);
+}
+
+.row-label {
+  color: var(--lumo-secondary-text-color);
+}
+
+.row-value {
+  overflow-wrap: anywhere;
+}
+
+.callout {
+  border: 1px solid var(--warstwa-warning-border);
+  background: var(--warstwa-warning-bg);
+  border-radius: var(--lumo-border-radius-m);
+  padding: var(--lumo-space-s) var(--lumo-space-m);
+  margin-bottom: var(--lumo-space-s);
+  font-weight: 600;
+}
+
+.download-link {
+  font-weight: 600;
+}
+
+.order-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--lumo-font-size-s);
+}
+
+.personal-text {
+  display: block;
+  color: var(--lumo-primary-text-color);
+  font-weight: 700;
+  font-size: var(--lumo-font-size-s);
+  margin: 0 0 var(--lumo-space-xs) var(--lumo-space-m);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--lumo-space-m);
+  width: 100%;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumo-space-xs);
+  padding: var(--lumo-space-m);
+  border-radius: var(--lumo-border-radius-l);
+  background: var(--lumo-contrast-5pct);
+}
+
+.tile-value {
+  font-size: var(--lumo-font-size-xxl);
+  font-weight: 700;
+}
+
+.tile-label,
+.muted {
+  color: var(--lumo-secondary-text-color);
+  font-size: var(--lumo-font-size-s);
+}
+
+.alerts {
+  display: grid;
+  gap: var(--lumo-space-xs);
+  width: 100%;
+}
+
+.alert-row {
+  display: flex;
+  gap: var(--lumo-space-s);
+  align-items: center;
+}
+
+vaadin-grid::part(low) {
+  color: var(--lumo-error-text-color);
+  font-weight: 600;
+}
+
+.photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--lumo-space-m);
+  margin-bottom: var(--lumo-space-m);
+}
+
+.photo-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumo-space-xs);
+  align-items: flex-start;
+}
+
+.photo-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--lumo-border-radius-m);
+  background: var(--lumo-contrast-5pct);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 12rem;
+  padding: var(--lumo-space-s);
+  border-radius: var(--lumo-border-radius-l);
+  background: var(--lumo-contrast-5pct);
+  overflow-x: auto;
+}
+
+.bar-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  min-width: 1.1rem;
+  flex: 1;
+  font-size: var(--lumo-font-size-xxs);
+  color: var(--lumo-secondary-text-color);
+}
+
+.bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--lumo-primary-color);
+}
+
+.printer-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--lumo-space-m);
+  width: 100%;
+}
+
+.printer-card {
+  padding: var(--lumo-space-m);
+  border-radius: var(--lumo-border-radius-l);
+  background: var(--lumo-contrast-5pct);
+}
+
+.printer-card h3 {
+  margin: 0 0 var(--lumo-space-xs);
+  font-size: var(--lumo-font-size-l);
+}
+
+.printer-card p {
+  margin: var(--lumo-space-xs) 0;
+  font-size: var(--lumo-font-size-s);
+}
+
+.ams-slots {
+  display: grid;
+  gap: var(--lumo-space-xs);
+  margin-top: var(--lumo-space-s);
+}
+
+.ams-slot {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--lumo-space-s);
+  align-items: center;
+  font-size: var(--lumo-font-size-s);
+}
+
+.ams-slot.low {
+  color: var(--lumo-error-text-color);
+  font-weight: 600;
+}
+
+.ams-slot.active {
+  font-weight: 700;
+}
+
+.swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1px solid var(--lumo-contrast-30pct);
+  background: var(--lumo-contrast-10pct);
+}
+
+.email-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--lumo-font-size-s);
+  background: var(--lumo-contrast-5pct);
+  padding: var(--lumo-space-m);
+  border-radius: var(--lumo-border-radius-m);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nav-group {
+  font-weight: 600;
+}
+
+.plate-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lumo-space-s);
+  margin-bottom: var(--lumo-space-s);
+}
+
+.plate-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumo-space-xs);
+  font-size: var(--lumo-font-size-s);
+  color: var(--lumo-secondary-text-color);
+}
+
+.plate-thumb img {
+  border-radius: var(--lumo-border-radius-m);
+  background: var(--lumo-contrast-5pct);
+  object-fit: contain;
+}
+
+.plate-thumbs.single img {
+  width: 14rem;
+  height: 14rem;
+}
+
+.plate-thumbs.many img {
+  width: 7rem;
+  height: 7rem;
+}
+
+.photo-none {
+  grid-column: 1 / -1;
+}
