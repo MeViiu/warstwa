@@ -78,3 +78,48 @@ pitest {
     outputFormats = ['HTML']
     timestampedReports = false
 }
+
+// Program dla Windows: ./gradlew programWindows -Pvaadin.productionMode=true
+// Wynik: build/program/Warstwa/Warstwa.exe (z wbudowaną Javą, bez instalacji Javy na komputerze).
+// Skróty w menu Start i na pulpicie zakłada skrypt src/packaging/zainstaluj.ps1.
+def jpackageTool = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    .map { it.metadata.installationPath.file('bin/jpackage.exe').asFile.absolutePath }
+
+tasks.register('programWindows', Exec) {
+    group = 'distribution'
+    description = 'Buduje program Warstwa.exe we własnym oknie (folder build/program/Warstwa).'
+    dependsOn tasks.named('bootJar')
+    def input = layout.buildDirectory.dir('program-input')
+    def output = layout.buildDirectory.dir('program')
+    def jar = tasks.named('bootJar').flatMap { it.archiveFile }
+    doFirst {
+        if (!project.hasProperty('vaadin.productionMode')) {
+            throw new GradleException('Program buduj w trybie produkcyjnym: -Pvaadin.productionMode=true')
+        }
+        project.delete(input, output)
+        project.copy {
+            from jar
+            into input
+        }
+        executable = jpackageTool.get()
+        args '--type', 'app-image',
+                '--name', 'Warstwa',
+                '--app-version', project.version,
+                '--vendor', 'Warstwa',
+                '--description', 'Warstwa – pracownia druku 3D',
+                '--input', input.get().asFile.absolutePath,
+                '--main-jar', jar.get().asFile.name,
+                '--icon', file('src/packaging/warstwa.ico').absolutePath,
+                '--java-options', '-Dfile.encoding=UTF-8',
+                '--dest', output.get().asFile.absolutePath
+    }
+    doLast {
+        // Instalator i deinstalator dla bieżącego użytkownika obok folderu programu.
+        project.copy {
+            from 'src/packaging'
+            include 'zainstaluj.ps1', 'odinstaluj.ps1'
+            into output
+        }
+        output.get().file('wersja.txt').asFile.text = project.version.toString()
+    }
+}
