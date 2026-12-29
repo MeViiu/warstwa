@@ -56,3 +56,20 @@ jobs:
         run: ./gradlew testDebugUnitTest lintDebug
       - name: Testy mutacyjne (próg 70%)
         run: ./gradlew pitestDebug
+
+  desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Testy jednostkowe i ekranów
+        run: ./gradlew.bat test
+      - name: Testy mutacyjne (próg 70%)
+        run: ./gradlew.bat pitest
