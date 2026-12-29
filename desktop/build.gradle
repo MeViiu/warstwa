@@ -52,3 +52,16 @@ tasks.named('test') {
 vaadin {
     productionMode = project.hasProperty('vaadin.productionMode')
 }
+
+// Testy mutacyjne: ./gradlew pitest  (raport: build/reports/pitest/index.html)
+pitest {
+    junit5PluginVersion = '1.2.1'
+    pitestVersion = '1.17.0'
+    targetClasses = ['pl.warstwa.desktop.api.*', 'pl.warstwa.desktop.session.*', 'pl.warstwa.desktop.ui.format.*']
+    // Domyślnie PIT uruchamia tylko testy z tych samych pakietów; testy ekranów (pakiet ui) też zabijają mutanty.
+    targetTests = ['pl.warstwa.desktop.*']
+    mutationThreshold = 70
+    threads = 4
+    outputFormats = ['HTML']
+    timestampedReports = false
+}
