@@ -6,8 +6,11 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import org.springframework.core.Ordered;
 import pl.warstwa.desktop.api.ApiJson;
 import pl.warstwa.desktop.platform.BrowserShell;
 import pl.warstwa.desktop.platform.DesktopShell;
@@ -53,5 +56,16 @@ public class DesktopConfig {
     @ConditionalOnMissingBean(DesktopShell.class)
     public DesktopShell browserShell() {
         return new BrowserShell();
+    }
+
+    /** Tylko w programie na komputer: interfejs przyjmuje zapytania wyłącznie z okna programu. */
+    @Bean
+    @ConditionalOnProperty(name = "warstwa.desktop.launch-token")
+    public FilterRegistrationBean<LaunchTokenFilter> launchToken(
+            @Value("${warstwa.desktop.launch-token}") String token) {
+        FilterRegistrationBean<LaunchTokenFilter> registration = new FilterRegistrationBean<>(new LaunchTokenFilter(token));
+        registration.addUrlPatterns("/*");
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
     }
 }
