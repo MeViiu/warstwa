@@ -1,0 +1,37 @@
+{
+  "id": 9,
+  "number": "W-2612-0009",
+  "customerName": "Anna Test",
+  "customerEmail": "anna@example.com",
+  "status": "PAID",
+  "items": [
+    {
+      "productId": 6,
+      "productName": "Brelok z imieniem",
+      "quantity": 1,
+      "unitPrice": 12.0,
+      "personalization": "Ania"
+    }
+  ],
+  "total": 12.0,
+  "discountCode": null,
+  "discountAmount": null,
+  "refundedAmount": 0,
+  "refundable": 12.0,
+  "language": "EN",
+  "createdAt": "2026-12-29T13:24:37.462617Z",
+  "history": [
+    {
+      "fromStatus": null,
+      "toStatus": "NEW",
+      "changedBy": "sklep WWW",
+      "changedAt": "2026-12-29T13:24:37.462617Z"
+    },
+    {
+      "fromStatus": "NEW",
+      "toStatus": "PAID",
+      "changedBy": "płatność online",
+      "changedAt": "2026-12-29T13:24:37.475156Z"
+    }
+  ]
+}

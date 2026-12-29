@@ -1,0 +1,14 @@
+{
+  "alerts": [
+    {
+      "severity": "INFO",
+      "type": "NEW_ORDERS",
+      "message": "Nowe zamówienia do obsługi: 3"
+    },
+    {
+      "severity": "INFO",
+      "type": "PRINT_REQUESTS",
+      "message": "Zlecenia druku z plików klientów do sprawdzenia: 1"
+    }
+  ]
+}
