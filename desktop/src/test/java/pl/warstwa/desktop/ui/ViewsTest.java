@@ -5,10 +5,14 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.login.LoginForm;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.router.BeforeEnterEvent;
 import org.junit.jupiter.api.Test;
 import pl.warstwa.desktop.api.ApiException;
+import pl.warstwa.desktop.api.ApiProperties;
 import pl.warstwa.desktop.api.WarstwaClient;
 import pl.warstwa.desktop.api.dto.StaffDtos.LoginResult;
+import pl.warstwa.desktop.api.dto.StaffDtos.ModelLink;
 import pl.warstwa.desktop.api.dto.StaffDtos.Order;
 import pl.warstwa.desktop.api.dto.StaffDtos.OrderItem;
 import pl.warstwa.desktop.api.dto.StaffDtos.PlateInfo;
@@ -20,9 +24,12 @@ import pl.warstwa.desktop.session.StaffSession;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -51,6 +58,39 @@ class ViewsTest extends BrowserlessTest {
     }
 
     @Test
+    void guardSendsStrangersToLoginAndOthersToTheirDashboard() {
+        AccessGuard guard = new AccessGuard(staff);
+        BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+        when(event.getNavigationTarget()).thenAnswer(invocation -> PrintRequestsView.class);
+
+        when(staff.get()).thenReturn(Optional.empty());
+        guard.check(event);
+        verify(event).rerouteTo(LoginView.class);
+
+        when(staff.get()).thenReturn(Optional.of(as(Role.WAREHOUSE)));
+        guard.check(event);
+        verify(event).rerouteTo(DashboardView.class);
+
+        BeforeEnterEvent allowed = mock(BeforeEnterEvent.class);
+        when(allowed.getNavigationTarget()).thenAnswer(invocation -> PrintRequestsView.class);
+        when(staff.get()).thenReturn(Optional.of(as(Role.OPERATOR)));
+        guard.check(allowed);
+        verify(allowed, never()).rerouteTo(org.mockito.ArgumentMatchers.<Class<? extends com.vaadin.flow.component.Component>>any());
+
+        BeforeEnterEvent login = mock(BeforeEnterEvent.class);
+        when(login.getNavigationTarget()).thenAnswer(invocation -> LoginView.class);
+        when(staff.get()).thenReturn(Optional.empty());
+        guard.check(login);
+        verify(login, never()).rerouteTo(org.mockito.ArgumentMatchers.<Class<? extends com.vaadin.flow.component.Component>>any());
+
+        BeforeEnterEvent unmarked = mock(BeforeEnterEvent.class);
+        when(unmarked.getNavigationTarget()).thenAnswer(invocation -> MainLayout.class);
+        when(staff.get()).thenReturn(Optional.of(as(Role.OWNER)));
+        guard.check(unmarked);
+        verify(unmarked).rerouteTo(DashboardView.class);
+    }
+
+    @Test
     void loginShowsServerMessageOrSignsIn() {
         when(client.login("anna", "zle")).thenThrow(new ApiException(401, "Nieprawidłowy login lub hasło"));
         when(client.login("anna", "dobre")).thenReturn(new LoginResult("t", LATER, "anna", "Anna", "MANAGER"));
@@ -66,6 +106,59 @@ class ViewsTest extends BrowserlessTest {
 
         view.signIn("anna", "dobre");
         verify(staff).signIn(new StaffSession("t", LATER, "anna", "Anna", Role.MANAGER));
+    }
+
+    @Test
+    void printRequestShowsChosenPlateAndOpensBambuStudio() {
+        when(client.printRequests()).thenReturn(List.of(printRequest(1, "NEW", 2), printRequest(2, "SHIPPED", null)));
+        when(client.modelLink(1)).thenReturn(new ModelLink("/api/v1/public/model-links/abc/D-1-projekt.3mf",
+                "D-1-projekt.3mf", LATER));
+        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties("http://localhost:8080", null));
+        UI.getCurrent().add(view);
+
+        @SuppressWarnings("unchecked")
+        Grid<PrintRequest> grid = find(Grid.class, view).single();
+        assertThat(grid.getGenericDataView().getItems().toList()).extracting(PrintRequest::id).containsExactly(1L);
+        grid.select(grid.getGenericDataView().getItem(0));
+
+        assertThat(texts(view))
+                .contains("Klient zamówił tylko: Płyta 2: Obudowa (z 3 w projekcie)");
+        test(find(Button.class, view).withText("Otwórz w Bambu Studio").single()).click();
+        verify(client).modelLink(1);
+    }
+
+    @Test
+    void operatorSeesThumbnailOfTheChosenPlateOrAllPlates() {
+        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties(null, null));
+        UI.getCurrent().add(view);
+
+        assertThat(printRequest(1, "NEW", 2).platesToPrint()).extracting(PlateInfo::number).containsExactly(2);
+        com.vaadin.flow.component.html.Div chosen = view.plateThumbnails(printRequest(1, "NEW", 2));
+        assertThat(chosen.getClassNames()).contains("single");
+        assertThat(texts(chosen)).contains("Płyta 2: Obudowa · części: 1");
+
+        com.vaadin.flow.component.html.Div all = view.plateThumbnails(printRequest(1, "NEW", null));
+        assertThat(all.getClassNames()).contains("many");
+        assertThat(all.getChildren().count()).isEqualTo(2);
+        assertThat(view.plateThumbnails(printRequest(1, "NEW", 3))).isNull();
+    }
+
+    @Test
+    void rejectingNeedsReasonForTheCustomer() {
+        when(client.printRequests()).thenReturn(List.of(printRequest(1, "NEW", null)));
+        when(client.changePrintStatus(anyLong(), anyString(), any())).thenReturn(printRequest(1, "REJECTED", null));
+        PrintRequestsView view = new PrintRequestsView(client, staff, new ApiProperties(null, null));
+        UI.getCurrent().add(view);
+        @SuppressWarnings("unchecked")
+        Grid<PrintRequest> grid = find(Grid.class, view).single();
+        grid.select(grid.getGenericDataView().getItem(0));
+
+        test(find(Button.class, view).withText("Odrzuć").single()).click();
+        verify(client, never()).changePrintStatus(anyLong(), anyString(), any());
+
+        find(TextArea.class, view).single().setValue("Ścianki są za cienkie");
+        test(find(Button.class, view).withText("Odrzuć").single()).click();
+        verify(client).changePrintStatus(1, "REJECTED", "Ścianki są za cienkie");
     }
 
     @Test

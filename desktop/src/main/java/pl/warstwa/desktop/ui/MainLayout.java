@@ -57,7 +57,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         nav.removeAll();
         nav.addItem(group(current, "Codzienna praca",
                 entry(pl.warstwa.desktop.session.Section.DASHBOARD, "Pulpit", DashboardView.class, VaadinIcon.DASHBOARD),
-                entry(pl.warstwa.desktop.session.Section.ORDERS, "Zamówienia", OrdersView.class, VaadinIcon.CART)));
+                entry(pl.warstwa.desktop.session.Section.ORDERS, "Zamówienia", OrdersView.class, VaadinIcon.CART),
+                entry(pl.warstwa.desktop.session.Section.PRINT_REQUESTS, "Zlecenia druku", PrintRequestsView.class, VaadinIcon.PRINT)));
         nav.addItem(group(current, "Magazyn i zakupy"));
         nav.addItem(group(current, "Sprzedaż i ustawienia"));
     }

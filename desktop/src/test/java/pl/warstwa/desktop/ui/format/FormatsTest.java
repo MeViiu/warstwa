@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FormatsTest {
 
@@ -25,4 +26,36 @@ class FormatsTest {
         assertThat(Formats.time(null)).isEqualTo("–");
     }
 
+    @Test
+    void statusTransitionsMatchTheServer() {
+        assertThat(PrintStatus.NEW.next()).containsExactly(PrintStatus.ACCEPTED, PrintStatus.REJECTED, PrintStatus.CANCELLED);
+        assertThat(PrintStatus.PRINTING.next()).containsExactly(PrintStatus.SHIPPED, PrintStatus.CANCELLED);
+        assertThat(PrintStatus.SHIPPED.open()).isFalse();
+        assertThat(PrintStatus.ACCEPTED.open()).isTrue();
+        assertThat(PrintStatus.REJECTED.needsNote()).isTrue();
+        assertThat(PrintStatus.CANCELLED.needsNote()).isFalse();
+        assertThat(PrintStatus.of("cokolwiek")).isEqualTo(PrintStatus.NEW);
+        assertThat(OrderStatus.PAID.next()).containsExactly(OrderStatus.IN_PRODUCTION, OrderStatus.SHIPPED, OrderStatus.CANCELLED);
+        assertThat(OrderStatus.CANCELLED.open()).isFalse();
+        assertThat(OrderStatus.of("IN_PRODUCTION").label()).isEqualTo("W produkcji");
+    }
+
+    @Test
+    void bambuStudioLinkEncodesTheFileAddress() {
+        assertThat(BambuStudio.openLink("http://localhost:8080/api/v1/public/model-links/a.b/D-1-projekt%20x.3mf"))
+                .isEqualTo("bambustudio://open?file=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fv1%2Fpublic%2Fmodel-links"
+                        + "%2Fa.b%2FD-1-projekt%2520x.3mf");
+        assertThatThrownBy(() -> BambuStudio.openLink("file:///C:/Windows/system32/calc.exe"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> BambuStudio.openLink("http:///bez-hosta")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void plateLabelsForTheOperator() {
+        assertThat(BambuStudio.plateLabel(2, "Obudowa", 3)).isEqualTo("Płyta 2: Obudowa (z 3 w projekcie)");
+        assertThat(BambuStudio.plateLabel(1, null, 2)).isEqualTo("Płyta 1 (z 2 w projekcie)");
+        assertThat(BambuStudio.plateLabel(1, " ", 1)).isEqualTo("Płyta 1");
+        assertThat(BambuStudio.plateLabel(null, null, 3)).isEqualTo("Wszystkie płyty (3)");
+        assertThat(BambuStudio.plateLabel(null, null, 0)).isEqualTo("Cały plik");
+    }
 }
