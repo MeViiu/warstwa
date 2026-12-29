@@ -7,6 +7,7 @@ plugins {
 }
 
 group = 'pl.warstwa'
+ext.javafxVersion = '23.0.2'
 version = '0.1.0'
 
 java {
@@ -33,6 +34,10 @@ dependencies {
     // Narzędzia trybu deweloperskiego Vaadina tylko przy ./gradlew bootRun; nie trafiają do wersji dla pracowni.
     developmentOnly 'com.vaadin:vaadin-dev'
 
+    // Własne okno programu (bez przeglądarki): JavaFX z wbudowanym silnikiem wyświetlania stron.
+    ['base', 'graphics', 'controls', 'media', 'web'].each { module ->
+        implementation "org.openjfx:javafx-$module:${javafxVersion}:win"
+    }
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.vaadin:browserless-test-junit6'
@@ -48,6 +53,11 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
+// Program startuje we własnym oknie (Warstwa.exe); klasa DesktopApplication uruchamia sam serwer interfejsu.
+springBoot {
+    mainClass = 'pl.warstwa.desktop.nativeapp.NativeLauncher'
+}
+
 // Wersja do instalacji w pracowni: ./gradlew build -Pvaadin.productionMode=true
 vaadin {
     productionMode = project.hasProperty('vaadin.productionMode')
@@ -57,7 +67,10 @@ vaadin {
 pitest {
     junit5PluginVersion = '1.2.1'
     pitestVersion = '1.17.0'
-    targetClasses = ['pl.warstwa.desktop.api.*', 'pl.warstwa.desktop.session.*', 'pl.warstwa.desktop.ui.format.*']
+    targetClasses = ['pl.warstwa.desktop.api.*', 'pl.warstwa.desktop.session.*', 'pl.warstwa.desktop.ui.format.*',
+                     'pl.warstwa.desktop.platform.*', 'pl.warstwa.desktop.config.LaunchTokenFilter',
+                     'pl.warstwa.desktop.nativeapp.ExternalLinks', 'pl.warstwa.desktop.nativeapp.NativeSettings',
+                     'pl.warstwa.desktop.nativeapp.SingleInstance*', 'pl.warstwa.desktop.nativeapp.WindowState']
     // Domyślnie PIT uruchamia tylko testy z tych samych pakietów; testy ekranów (pakiet ui) też zabijają mutanty.
     targetTests = ['pl.warstwa.desktop.*']
     mutationThreshold = 70
