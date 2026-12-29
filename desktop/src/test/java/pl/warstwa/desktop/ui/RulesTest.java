@@ -21,6 +21,17 @@ class RulesTest {
     private static final LocalDate DAY = LocalDate.parse("2026-11-08");
 
     @Test
+    void employeePasswordRules() {
+        assertThat(EmployeesView.problem("anna", "Anna", "", true)).contains("Nowe konto potrzebuje hasła.");
+        assertThat(EmployeesView.problem("anna", "Anna", "krotkie", true)).get().asString().contains("12");
+        assertThat(EmployeesView.problem("anna", "Anna", "", false)).isEmpty();
+        assertThat(EmployeesView.problem("anna", "Anna", "dokladnie12zn", false)).isEmpty();
+        assertThat(EmployeesView.problem("anna", "Anna", "11znakow-ab", false)).isPresent();
+        assertThat(EmployeesView.problem(" ", "Anna", "dokladnie12zn", true)).isPresent();
+        assertThat(EmployeesView.problem("anna", null, "dokladnie12zn", true)).isPresent();
+    }
+
+    @Test
     void discountRulesAndLabels() {
         assertThat(DiscountsView.problem("", "PERCENT", BigDecimal.TEN, null, null)).isPresent();
         assertThat(DiscountsView.problem("A", "PERCENT", BigDecimal.ZERO, null, null)).isPresent();

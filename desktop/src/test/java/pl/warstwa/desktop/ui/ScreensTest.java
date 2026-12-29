@@ -8,6 +8,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.Test;
 import pl.warstwa.desktop.api.ManagementClient;
 import pl.warstwa.desktop.api.WarstwaClient;
+import pl.warstwa.desktop.api.dto.ManagementDtos.Employee;
 import pl.warstwa.desktop.api.dto.ManagementDtos.MaterialRequest;
 import pl.warstwa.desktop.api.dto.ManagementDtos.ProductRequest;
 import pl.warstwa.desktop.api.dto.StaffDtos.Material;
@@ -37,6 +38,8 @@ class ScreensTest extends BrowserlessTest {
     private final WarstwaClient client = mock(WarstwaClient.class);
     private final ManagementClient management = mock(ManagementClient.class);
     private final CurrentStaff staff = mock(CurrentStaff.class);
+
+
 
     private void signedInAs(Role role) {
         when(staff.get()).thenReturn(Optional.of(new StaffSession("t", LATER, "x", "X", role)));
@@ -149,4 +152,18 @@ class ScreensTest extends BrowserlessTest {
         verify(management, never()).deleteForever("products", 5);
     }
 
+    @Test
+    void managerSeesEmployeesButOnlyOwnerChangesThem() {
+        when(management.employees()).thenReturn(List.of(new Employee(1, "anna", "Anna", "SALES", true)));
+        signedInAs(Role.MANAGER);
+        EmployeesView manager = new EmployeesView(management, staff);
+        UI.getCurrent().add(manager);
+        assertThat(find(Button.class, manager).withText("Nowe konto").all()).isEmpty();
+        UI.getCurrent().remove(manager);
+
+        signedInAs(Role.OWNER);
+        EmployeesView owner = new EmployeesView(management, staff);
+        UI.getCurrent().add(owner);
+        assertThat(find(Button.class, owner).withText("Nowe konto").all()).hasSize(1);
+    }
 }
